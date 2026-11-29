@@ -1,0 +1,70 @@
+{
+  "name": "@crossly/buyer-sdk",
+  "version": "0.2.0",
+  "description": "Official TypeScript SDK for the Crossly Buyer API — carts, orders, wishlists, offers and cashback for shoppers.",
+  "license": "MIT",
+  "homepage": "https://crossly.net",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crossly-dev/crossly-sdk.git",
+    "directory": "buyer"
+  },
+  "bugs": {
+    "url": "https://github.com/crossly-dev/crossly-sdk/issues"
+  },
+  "keywords": [
+    "crossly",
+    "buyer",
+    "shopping",
+    "cart",
+    "wishlist",
+    "cashback",
+    "marketplace",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./api-types": {
+      "types": "./dist/api-types.d.ts",
+      "import": "./dist/api-types.js"
+    },
+    "./operations": {
+      "types": "./dist/operations.d.ts",
+      "import": "./dist/operations.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsgo --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
+    "typecheck:tsc": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "node ../../tools/lint/lint.mjs",
+    "lint:typed": "node ../../tools/lint/lint.mjs --type-aware",
+    "lint:prune": "node ../../tools/lint/lint.mjs --prune"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "crossly": {
+    "sourceHash": "b4340ddb9ac688e357d54b3dd1695aa25e5474287033b7575ee5b09b595fe42f"
+  }
+}

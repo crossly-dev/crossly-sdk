@@ -1,0 +1,300 @@
+/**
+ * The SDK entry point's plain re-exports (errors, client config, webhook
+ * verification, seller resource types), kept here so index.ts stays under the
+ * 650-line file cap. Names are listed explicitly so nothing collides silently.
+ */
+export type { ClientConfig, QueryParams, RequestOptions } from './client.js';
+export { defaultBaseUrlFor, SANDBOX_BASE_URL } from './client.js';
+export type { CrosslyErrorPayload } from './errors.js';
+export { CrosslyAPIError, CrosslyConfigError } from './errors.js';
+export type {
+  BrandDrop,
+  BrandDropCreate,
+  BrandDropListing,
+  BrandDropPartner,
+  BrandDropPartnerSummary,
+  BrandDropStatus,
+  BrandDropUpdate,
+} from './resources/brand-drops.js';
+export type {
+  BrandingConfigProblem,
+  BrandingDefaults,
+  BrandingDrop,
+  BrandingDropControl,
+  BrandingDropInput,
+  BrandingDropPhase,
+  BusinessVerification,
+} from './resources/branding.js';
+export type {
+  CanonicalCategory,
+  CanonicalCategoryDetail,
+  CategoryAspect,
+  CategoryAspectList,
+  CategoryBranch,
+  CategorySearchResult,
+  ChannelListingFields,
+  EbayShippingDetails,
+  MarketplaceCategory,
+} from './resources/categories.js';
+export { CategoriesResource } from './resources/categories.js';
+export type {
+  BuyerProfile,
+  CustomerBestRating,
+  CustomerDetail,
+  CustomerListRow,
+  CustomerProfileRefresh,
+  CustomerStats,
+} from './resources/customers-types.js';
+export type {
+  DetectedEventRecord,
+  DetectedEventsOverview,
+  DetectedEventStatus,
+  DetectedEventStatusFilter,
+  DetectionActionInput,
+  DetectionChoiceCard,
+  DetectionCondition,
+  DetectionCopyRuleResult,
+  DetectionExecutionMode,
+  DetectionGuardNote,
+  DetectionImpactReport,
+  DetectionPlanStep,
+  DetectionRule,
+  DetectionRuleDetail,
+  DetectionRuleInput,
+  DetectionSimulation,
+  DetectionSituation,
+  DetectionStartingPoint,
+  DetectionStartingPointPreview,
+  DetectionTopic,
+} from './resources/detected-events.js';
+export type * from './resources/developer-app-health.js';
+export type { EbayCharity } from './resources/discovery.js';
+export type {
+  EventPolicyAction,
+  EventPolicyDecision,
+  EventPolicyDecisionRecord,
+  EventPolicyEvent,
+  EventPolicyMatrix,
+  EventPolicyOwnership,
+  EventPolicyRule,
+  EventPolicyRuleInput,
+  EventPolicyScope,
+} from './resources/event-policies.js';
+export type {
+  LocationCheckAddress,
+  LocationCheckRequest,
+  LocationCheckResult,
+  LocationFacts,
+  LocationNoShipReason,
+  LocationRule,
+  LocationRules,
+  Metro,
+  MetroList,
+  MetroStatus,
+  PolicyManagementAccount,
+  PolicyManagementList,
+  PostalLookup,
+  UsGroup,
+} from './resources/geo-types.js';
+export type { ListingRowPrice, ListingRowPricing } from './resources/listing-pricing.js';
+export type {
+  LookbookAudience,
+  LookbookCampaignCreate,
+  LookbookCreate,
+  LookbookDesignDocument,
+  LookbookTemplateId,
+  PrintFormat,
+  PrintJobDraft,
+} from './resources/lookbooks.js';
+export type { OrderChatMessage, OrderChatThread } from './resources/order-chat.js';
+export { OrderChatResource } from './resources/order-chat.js';
+export type { TrackingCorrection } from './resources/order-tracking.js';
+export { OrderTrackingResource } from './resources/order-tracking.js';
+export { PolicyManagementResource } from './resources/policy-presets.js';
+export type {
+  AdCampaignCreate,
+  AdCampaignListingInput,
+  AdCampaignStatus,
+  AdCampaignReportRow,
+  AdCampaignUpdate,
+  AdCatalogReportRow,
+  AdKeyword,
+  AdKpis,
+  AdPlacement,
+  AdRange,
+  AdDevice,
+  AdGoal,
+  AdsAutoTopUp,
+  AdsHistoryKind,
+  AdsReport,
+  AdsSettingsUpdate,
+} from './resources/sponsored-ads.js';
+export type {
+  TradeDrop,
+  TradeDropCreate,
+  TradeDropReservation,
+  TradeDropReservationTotals,
+  TradeDropUpdate,
+  WholesaleReserve,
+} from './resources/wholesale.js';
+export type {
+  BuyerPrebook,
+  BuyerTradeDrop,
+  PrebookReservation,
+  PrebookStatus,
+  TradeDropAudience,
+  TradeDropKind,
+  TradeDropListing,
+} from './resources/buyer/trade-drops.js';
+export type {
+  StorefrontDesign,
+  StorefrontDesignUpdate,
+  StorefrontSection,
+  StorefrontSectionCreate,
+  StorefrontSectionKind,
+  StorefrontSectionUpdate,
+  StorefrontSocialLinks,
+  StorefrontTheme,
+} from './resources/storefront.js';
+export type {
+  ListingCustoms,
+  ListingCustomsUpdate,
+  ShipFromAddressInput,
+  StorefrontShipping,
+  StorefrontShippingPolicy,
+  StorefrontShippingUpdate,
+} from './resources/storefront-shipping.js';
+export type {
+  Storefront,
+  StorefrontCreate,
+  StorefrontNameSuggestion,
+  StorefrontOnboarding,
+  StorefrontOnboardingStep,
+  StorefrontRequirement,
+  StorefrontRequirements,
+  StorefrontSettings,
+  StorefrontSettingsUpdate,
+  StorefrontSlugAvailability,
+  StorefrontStatus,
+  StorefrontTeamGrant,
+  StorefrontTeamGrantInput,
+  StorefrontTeamRevokeInput,
+} from './resources/storefronts.js';
+export type { JsonObject, Paginated, PaginationParams, Platform } from './types.js';
+// Analytics + Books payload mirrors (docs/ANALYTICS-API.md).
+export type {
+  AnalyticsInsight,
+  AnalyticsPage,
+  AnalyticsPeriod,
+  AnalyticsQueryParams,
+  BooksLine,
+  BooksPayload,
+  BooksPeriod,
+  BooksQueryParams,
+  CompareColumn,
+  ComparePayload,
+  CompareParams,
+  CreateExperimentInput,
+  DataEnvelope,
+  DataHealth,
+  Delta,
+  DeltaState,
+  ExpenseInput,
+  ExperimentArmResult,
+  ExperimentDetail,
+  ExperimentField,
+  ExperimentKind,
+  ExperimentMetric,
+  ExperimentListRow,
+  ExperimentSummary,
+  Form1099kInput,
+  InventoryAnalyticsParams,
+  InventoryAnalyticsPayload,
+  ItemAnalyticsPayload,
+  MarketplaceDetailPayload,
+  MarketplaceRow,
+  MarketplacesParams,
+  MarketplacesPayload,
+  MetricValue,
+  OverviewPayload,
+  PerformanceParams,
+  PerformancePayload,
+  SegmentDetailPayload,
+  SegmentDim,
+  SegmentsParams,
+  SegmentsPayload,
+  SellThroughCohort,
+  StatResult,
+  TaxProfileInput,
+} from './types.js';
+export type {
+  ExperimentDeclaration,
+  ExperimentDeleted,
+  ExperimentEnvelope,
+  ExperimentList,
+  ExperimentPatch,
+  ExperimentsListParams,
+} from './resources/analytics-experiments.js';
+export type {
+  Books1099kResponse,
+  BooksDeletedResponse,
+  BooksExpensesParams,
+  BooksResponse,
+  BooksRowResponse,
+  BooksRowsResponse,
+  BooksTransactionsParams,
+} from './resources/books.js';
+export type {
+  AnalyticsProgram,
+  HubSetup,
+  HubSetupResponse,
+  HubSetupSection,
+  HubSetupStep,
+  ProgramAnalytics,
+  ProgramAnalyticsParams,
+  ProgramAnalyticsResponse,
+  ProgramKpi,
+  ProgramUnit,
+} from './resources/hub-programs.js';
+export type {
+  AnalyticsCompareResponse,
+  AnalyticsInventoryResponse,
+  AnalyticsItemResponse,
+  AnalyticsMarketplaceResponse,
+  AnalyticsMarketplacesResponse,
+  AnalyticsOverviewResponse,
+  AnalyticsPerformanceResponse,
+  AnalyticsSegmentResponse,
+  AnalyticsSegmentsResponse,
+} from './resources/account.js';
+export type { VerifyOptions, WebhookEvent } from './webhooks.js';
+export { verifyWebhook, WebhookVerificationError } from './webhooks.js';
+export { ListingAdsResource } from './resources/listing-ads.js';
+export type {
+  CreatePlatformAdCampaign,
+  PlatformAdOpResult,
+  PlatformAdProgramKind,
+  PlatformListingAdStatus,
+  UpdatePlatformAdCampaign,
+} from './resources/listing-ads.js';
+export { SellerProfileResource } from './resources/seller-profile.js';
+export type {
+  MilestoneCelebrateInput,
+  MilestoneCelebration,
+  ProfileDocument,
+  ProfileShareCard,
+  ProfileShareCardInput,
+  ProfileSourceOption,
+  ProfileStatDisplay,
+  ProfileStatKey,
+  ProfileStatsQuery,
+  ProfileStatValue,
+  ProfileTimeframe,
+  SellerProfileState,
+} from './resources/seller-profile.js';
+export {
+  type ListingPublishReadiness,
+  ListingReadinessResource,
+  type PlatformPublishReadiness,
+  type PublishReadinessGap,
+} from './resources/listing-readiness.js';

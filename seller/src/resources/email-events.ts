@@ -1,0 +1,72 @@
+import type { HttpClient, IdempotencyOpts, JsonObject, StoreOpts } from './_shared.js';
+
+/**
+ * Email events — the seller's answer to something an email detected that was not certain enough to act on
+ * automatically ("Possible sale on Grailed: <title>, $15"). Sellers never submit emails; these are only the cards
+ * waiting for a confirm or a dismiss. Listing needs `activity:read`; confirm / dismiss need `orders:write`.
+ *
+ * Also one email of a mailbox's inbox (`get`, `preview`) and `reprocess` (spec CN6; the inbox list is
+ * `emailConnections.emails`).
+ */
+export class EmailEventsResource {
+  constructor(private http: HttpClient) {}
+
+  /** The cards waiting on the seller (status `needs_review`), newest first. Each lists the listings it could be about. */
+  list() {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: '/v1/email-events',
+      query: { status: 'needs_review' },
+    });
+  }
+
+  /**
+   * Confirm one: re-runs the event as certain (a possible sale records the sale and delists the item elsewhere).
+   * When several listings could be meant, pass `platformListingDbId` to choose.
+   */
+  confirm(id: string, body: { platformListingDbId?: string } = {}) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/email-events/${encodeURIComponent(id)}/confirm`,
+      body,
+    });
+  }
+
+  /** Dismiss one ("not a sale"): closes the card without acting. */
+  dismiss(id: string) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/email-events/${encodeURIComponent(id)}/dismiss`,
+      body: {},
+    });
+  }
+
+  /** One marketplace email Crossly read: its outcome, the fields read, the mailbox. */
+  get(id: string, opts?: StoreOpts) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/email-events/${encodeURIComponent(id)}`,
+      storefrontId: opts?.storefrontId,
+    });
+  }
+
+  /** Its sanitized preview (text only, addresses hidden). 409 once the 30-day copy is gone. */
+  preview(id: string, opts?: StoreOpts) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/email-events/${encodeURIComponent(id)}/preview`,
+      storefrontId: opts?.storefrontId,
+    });
+  }
+
+  /** Run it again with today's templates. 409 for an email that already changed something. */
+  reprocess(id: string, opts?: StoreOpts & IdempotencyOpts) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/email-events/${encodeURIComponent(id)}/reprocess`,
+      body: {},
+      idempotencyKey: opts?.idempotencyKey,
+      storefrontId: opts?.storefrontId,
+    });
+  }
+}
