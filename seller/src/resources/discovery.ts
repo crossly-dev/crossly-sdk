@@ -166,114 +166,20 @@ export class ReferenceResource {
 
 // ─── AI ─────────────────────────────────────────────────────────────────────
 
-export class TaxResource {
-  constructor(private http: HttpClient) {}
-  /**
-   * Logged trips, newest first, paged (`limit` default 100, clamped to 500; `pagination.total` is the full count).
-   * `from` / `to` (YYYY-MM-DD, inclusive, from <= to) narrow it to a period and combine with `year`.
-   */
-  mileage(params: { year?: number; from?: string; to?: string; page?: number; limit?: number } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/mileage', query: params });
-  }
-  mileageSummary(params: { year?: number } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/mileage/summary', query: params });
-  }
-
-  /**
-   * Log a business mileage trip.
-   *
-   * `date` is ISO YYYY-MM-DD and `miles` is the trip distance — the deduction
-   * is computed from the year's IRS rate at read time, so nothing here needs a
-   * dollar amount.
-   */
-  createMileage(
-    body: {
-      date: string;
-      miles: number;
-      purpose: string;
-      startLocation?: string | null;
-      endLocation?: string | null;
-      notes?: string | null;
-    },
-    opts: IdempotencyOpts = {},
-  ) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/mileage',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-
-  /** Amend a logged trip. Every field is optional; omitted ones are untouched. */
-  updateMileage(
-    id: string,
-    body: Partial<{
-      date: string;
-      miles: number;
-      purpose: string;
-      startLocation: string | null;
-      endLocation: string | null;
-      notes: string | null;
-    }>,
-    opts: IdempotencyOpts = {},
-  ) {
-    return this.http.request<JsonObject>({
-      method: 'PATCH',
-      path: `/v1/mileage/${encodeURIComponent(id)}`,
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-
-  /** Delete a logged trip. Irreversible — it is a tax record, not a draft. */
-  deleteMileage(id: string, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'DELETE',
-      path: `/v1/mileage/${encodeURIComponent(id)}`,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  /**
-   * Schedule C for a tax year, from the same P&L as `books.get()`: line 1 gross receipts before refunds, line 2
-   * refunds, COGS in Part III, completed sales only. `books.get({ year, period })` has it by quarter or month.
-   */
-  scheduleC(params: { year: number }) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/tax/schedule-c', query: params });
-  }
-  /**
-   * Where Crossly collects sales tax as the marketplace facilitator today (its active Stripe Tax registrations):
-   * `{ data: [{ country, state, type, activeFrom, expiresAt }], meta: { jurisdictions, refreshedAt } }`.
-   */
-  crosslyCollects() {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/tax/crossly-collects' });
-  }
-  /**
-   * Sales tax on your Crossly marketplace sales in a window (default: this calendar year): the sales Crossly did
-   * NOT collect on, by jurisdiction (`mayOwe` marks the ones you may owe yourself), what Crossly collected, and
-   * where it collects today. Disclosure only; check your state's rules.
-   */
-  salesTax(params: { from?: string; to?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/tax/sales-tax', query: params });
-  }
-  /** The individual Crossly sales Crossly did not collect sales tax on, newest first. */
-  salesTaxNotCollected(params: { from?: string; to?: string; page?: number; limit?: number } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/tax/sales-tax/not-collected', query: params });
-  }
-  /** One Crossly order's sales-tax status: who collected it, where, and the seller notice. */
-  orderSalesTax(orderId: string) {
-    return this.http.request<JsonObject>({
-      method: 'GET',
-      path: `/v1/orders/${encodeURIComponent(orderId)}/sales-tax`,
-    });
-  }
-}
+export { TaxResource } from './tax.js';
 
 // ─── Profile ────────────────────────────────────────────────────────────────
 
+/**
+ * Saved views: named filter sets on a list page (listings, inventory, sales, orders, returns, customers, inbox,
+ * offers, automation_runs, publishing, issues), per store. `visibility` 'private' (only you) or 'store' (your
+ * team in that store); `pinned` shows it as a tab (at most 3 per page); `isDefault` is YOUR default for that page.
+ * Automations can target a listings view by id (repricing scope, a workflow's find.listings `viewId`).
+ */
 export class SavedViewsResource {
   constructor(private http: HttpClient) {}
 
+  /** The views you see in the store: your private ones and the store's shared ones. */
   list(params: { resource?: string } = {}) {
     return this.http.request<JsonObject>({
       method: 'GET',
@@ -296,6 +202,14 @@ export class SavedViewsResource {
       body,
       idempotencyKey: opts.idempotencyKey,
     });
+  }
+  /** Make a view you see your default for its page (or stop it being one). */
+  setDefault(id: string, isDefault = true, opts: IdempotencyOpts = {}) {
+    return this.update(id, { isDefault }, opts);
+  }
+  /** Pin a view as a tab on its page (at most 3), or unpin it. */
+  pin(id: string, pinned = true, opts: IdempotencyOpts = {}) {
+    return this.update(id, { pinned }, opts);
   }
   delete(id: string, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({

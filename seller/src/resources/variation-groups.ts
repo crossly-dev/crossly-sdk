@@ -84,11 +84,11 @@ export class VariationGroupsResource {
 
   /** Every variation group you own, with its options and rollup. */
   async list(): Promise<{ items: VariationGroup[] }> {
-    return this.http.request<{ items: VariationGroup[] }>({ method: 'GET', path: '/api/v1/variation-groups' });
+    return this.http.request<{ items: VariationGroup[] }>({ method: 'GET', path: '/v1/variation-groups' });
   }
 
   async get(groupId: string): Promise<VariationGroup> {
-    return this.http.request<VariationGroup>({ method: 'GET', path: `/api/v1/variation-groups/${groupId}` });
+    return this.http.request<VariationGroup>({ method: 'GET', path: `/v1/variation-groups/${groupId}` });
   }
 
   /** The group a listing belongs to, or `{ group: null }`. */
@@ -97,7 +97,7 @@ export class VariationGroupsResource {
   }> {
     return this.http.request<{ group: { groupListingId: string; axisValue: string | null } | null }>({
       method: 'GET',
-      path: `/api/v1/listings/${listingId}/variation-group`,
+      path: `/v1/listings/${listingId}/variation-group`,
     });
   }
 
@@ -112,7 +112,7 @@ export class VariationGroupsResource {
   async publishPlan(groupId: string, platforms: string[]): Promise<PublishPlan> {
     return this.http.request<PublishPlan>({
       method: 'GET',
-      path: `/api/v1/variation-groups/${groupId}/publish-plan`,
+      path: `/v1/variation-groups/${groupId}/publish-plan`,
       query: { platforms: platforms.join(',') },
     });
   }
@@ -131,7 +131,7 @@ export class VariationGroupsResource {
   ) {
     return this.http.request<{ data: { id: string; members: VariationMember[]; rollup: VariationGroupRollup } }>({
       method: 'POST',
-      path: '/api/v1/variation-groups',
+      path: '/v1/variation-groups',
       body: input,
       idempotencyKey: opts.idempotencyKey,
     });
@@ -141,7 +141,7 @@ export class VariationGroupsResource {
   async generate(input: GenerateVariationsInput, opts: IdempotencyOpts = {}) {
     return this.http.request<{ data: { id: string; optionListingIds: string[]; members: VariationMember[] } }>({
       method: 'POST',
-      path: '/api/v1/variation-groups/generate',
+      path: '/v1/variation-groups/generate',
       body: input,
       idempotencyKey: opts.idempotencyKey,
     });
@@ -153,7 +153,7 @@ export class VariationGroupsResource {
       data: { id: string; optionListingIds: string[]; createdListingIds: string[]; members: VariationMember[] };
     }>({
       method: 'POST',
-      path: '/api/v1/variation-groups/generate-matrix',
+      path: '/v1/variation-groups/generate-matrix',
       body: input,
       idempotencyKey: opts.idempotencyKey,
     });
@@ -163,7 +163,7 @@ export class VariationGroupsResource {
   async update(groupId: string, input: { title?: string; axisName?: string; rule?: PurchaseRule }) {
     return this.http.request<{ data: { id: string; members: VariationMember[] } }>({
       method: 'PATCH',
-      path: `/api/v1/variation-groups/${groupId}`,
+      path: `/v1/variation-groups/${groupId}`,
       body: input,
     });
   }
@@ -172,7 +172,7 @@ export class VariationGroupsResource {
   async publish(groupId: string, platforms: string[], opts: IdempotencyOpts & { accountSlot?: number } = {}) {
     return this.http.request<{ data: { outcomes: GroupPublishOutcome[]; published: number } }>({
       method: 'POST',
-      path: `/api/v1/variation-groups/${groupId}/publish`,
+      path: `/v1/variation-groups/${groupId}/publish`,
       body: { platforms, ...(opts.accountSlot ? { accountSlot: opts.accountSlot } : {}) },
       idempotencyKey: opts.idempotencyKey,
     });
@@ -182,7 +182,7 @@ export class VariationGroupsResource {
   async dissolve(groupId: string) {
     return this.http.request<{ data: { ok: boolean } }>({
       method: 'DELETE',
-      path: `/api/v1/variation-groups/${groupId}`,
+      path: `/v1/variation-groups/${groupId}`,
     });
   }
 }

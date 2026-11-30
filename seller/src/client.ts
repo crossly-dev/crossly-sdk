@@ -10,7 +10,21 @@
  * replays it for any retry within 24h. Pass one whenever a retry would be
  * unsafe (creating orders, charging cards, etc.).
  */
-import { CrosslyAPIError, CrosslyConfigError, type CrosslyErrorPayload } from './errors.js';
+import { CrosslyAPIError, CrosslyConfigError } from './errors.js';
+import {
+  buildRequestUrl,
+  defaultBaseUrlFor,
+  looksLikeAccessTokenJwt,
+  resolveBaseUrl,
+  sendJson,
+  type QueryParams,
+} from './transport/index.js';
+
+// The token-shape check, the base-URL choice and the query type are the
+// transport core both SDKs share (./transport); re-exported from here, where
+// callers have always found them.
+export { defaultBaseUrlFor, looksLikeAccessTokenJwt, SANDBOX_BASE_URL } from './transport/index.js';
+export type { QueryParams } from './transport/index.js';
 
 /**
  * Token kinds the API accepts. A personal token and an OAuth-issued one are
@@ -30,16 +44,6 @@ export const TOKEN_PREFIXES = ['crossly_pat_', 'crossly_oat_', 'cbx_'] as const;
  * resource surface matches what the key can actually do.
  */
 export const CBX_TOKEN_PREFIX = 'cbx_';
-
-/**
- * An access token Atlas (https://crossly.net/atlas, Crossly's OAuth server
- * since the 2026-11 move) issued to an app: a JWT whose `aud` is
- * https://crossly.net/api/v1. Accepted like a `crossly_oat_` token; the API
- * verifies its signature, audience and the seller's grant.
- */
-export function looksLikeAccessTokenJwt(token: string): boolean {
-  return /^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token);
-}
 
 export interface ClientConfig {
   /**
@@ -78,9 +82,6 @@ export interface ClientConfig {
   storefrontId?: string;
 }
 
-/** Query parameter map — any plain object with string-keyed primitives or arrays. */
-export type QueryParams = object;
-
 export interface RequestOptions {
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   path: string;
@@ -97,13 +98,6 @@ export interface RequestOptions {
   storefrontId?: string;
 }
 
-const DEFAULT_BASE_URL = 'https://crossly.net/api';
-export const SANDBOX_BASE_URL = 'https://sandbox.crossly.net/api';
-
-/** The API base a token belongs to: sandbox for `crossly_*_test_…`, production otherwise. */
-export function defaultBaseUrlFor(token: string): string {
-  return /^crossly_[a-z]+_test_/.test(token) ? SANDBOX_BASE_URL : DEFAULT_BASE_URL;
-}
 const SDK_VERSION = '0.3.0';
 
 export class HttpClient {
@@ -132,7 +126,7 @@ export class HttpClient {
       );
     }
     this.pat = config.pat;
-    this.baseUrl = (config.baseUrl ?? defaultBaseUrlFor(config.pat)).replace(/\/$/, '');
+    this.baseUrl = resolveBaseUrl(config.baseUrl, defaultBaseUrlFor(config.pat));
     this.fetchImpl = config.fetch ?? globalThis.fetch;
     if (!this.fetchImpl) {
       throw new CrosslyConfigError(
@@ -145,87 +139,26 @@ export class HttpClient {
   }
 
   async request<T>(opts: RequestOptions): Promise<T> {
-    const url = new URL(this.baseUrl + opts.path);
-    if (opts.query) {
-      for (const [k, v] of Object.entries(opts.query as Record<string, unknown>)) {
-        if (v === undefined || v === null || v === '') continue;
-        if (Array.isArray(v)) {
-          for (const item of v) url.searchParams.append(k, String(item));
-        } else {
-          url.searchParams.set(k, String(v));
-        }
-      }
-    }
-
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.pat}`,
       Accept: 'application/json',
       'User-Agent': this.userAgent,
     };
-    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey;
     if (opts.sandboxSimulate) headers['Crossly-Sandbox-Simulate'] = opts.sandboxSimulate;
     const storefrontId = opts.storefrontId || this.storefrontId;
     if (storefrontId) headers['X-Storefront-Id'] = storefrontId;
 
-    // Compose timeout + user signal.
-    const ctrl = new AbortController();
-    const timeoutMs = opts.timeoutMs ?? this.defaultTimeoutMs;
-    const timer = setTimeout(() => ctrl.abort(new Error(`Request timed out after ${timeoutMs}ms`)), timeoutMs);
-    if (opts.signal) {
-      if (opts.signal.aborted) ctrl.abort(opts.signal.reason);
-      else opts.signal.addEventListener('abort', () => ctrl.abort(opts.signal!.reason), { once: true });
-    }
-
-    let res: Response;
-    try {
-      res = await this.fetchImpl(url, {
-        method: opts.method,
-        headers,
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-        signal: ctrl.signal,
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-
-    // 204 / empty.
-    if (res.status === 204) return undefined as T;
-
-    const text = await res.text();
-    let parsed: unknown = undefined;
-    if (text.length > 0) {
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = text;
-      }
-    }
-
-    if (!res.ok) {
-      const envelope =
-        parsed && typeof parsed === 'object' ? (parsed as { error?: Partial<CrosslyErrorPayload> }).error : undefined;
-      throw new CrosslyAPIError(
-        res.status,
-        {
-          code: envelope?.code ?? `http_${res.status}`,
-          message: envelope?.message ?? res.statusText ?? 'Request failed',
-          details: envelope?.details,
-        },
-        parsed,
-        retryAfterSecondsOf(res.headers?.get?.('retry-after') ?? null),
-      );
-    }
-
-    return parsed as T;
+    return sendJson<T>({
+      fetchImpl: this.fetchImpl,
+      url: buildRequestUrl(this.baseUrl, opts.path, opts.query),
+      method: opts.method,
+      headers,
+      body: opts.body,
+      timeoutMs: opts.timeoutMs ?? this.defaultTimeoutMs,
+      signal: opts.signal,
+      toError: (status, payload, body, retryAfterSeconds) =>
+        new CrosslyAPIError(status, payload, body, retryAfterSeconds),
+    });
   }
-}
-
-/** `Retry-After` as seconds: delta-seconds or an HTTP date (RFC 9110). */
-function retryAfterSecondsOf(value: string | null): number | undefined {
-  if (!value) return undefined;
-  const v = value.trim();
-  if (/^\d+(\.\d+)?$/.test(v)) return Number(v);
-  const at = Date.parse(v);
-  return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000));
 }

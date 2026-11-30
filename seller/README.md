@@ -6,11 +6,6 @@ List once, sell on 15 marketplaces — Poshmark, eBay, Etsy, Mercari, Depop,
 Grailed, Vinted, Whatnot, Shopify, Vestiaire, OfferUp, Facebook Marketplace,
 Amazon, Walmart, and counting.
 
-> **Not on npm yet.** `@crossly/sdk` is unreleased — the install command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
-
-
 ```bash
 npm install @crossly/sdk
 ```
@@ -22,20 +17,21 @@ import { createClient } from '@crossly/sdk';
 
 const crossly = createClient({ pat: process.env.CROSSLY_PAT! });
 
-// Add an item to your catalog
+// Add an item to your catalog (the physical thing: title, brand, size, photos, stock)
 const item = await crossly.inventory.create({
   defaultTitle: 'Vintage Levi 501s, dark wash',
-  defaultPrice: 48,
   brand: 'Levi\'s',
   size: '32x32',
   condition: 'good',
   images: ['https://cdn.example.com/jeans-1.jpg'],
 });
 
-// Crosspost to three platforms
+// Crosspost to three platforms. Price and description are listing facts (one item can sell at
+// different prices on different marketplaces), so they go on the listing, not the inventory item.
 await crossly.listings.create({
-  inventoryItemId: item.id,
+  inventoryItemId: item.id as string,
   platforms: ['poshmark', 'mercari', 'depop'],
+  data: { title: 'Vintage Levi 501s, dark wash', price: 48, description: 'Dark wash, 32x32, honest fades.' },
 });
 
 // Watch sales come in
@@ -58,8 +54,8 @@ Every `/api/v1/*` endpoint is wrapped. The namespaces:
 | Namespace | Methods | Notes |
 |---|---|---|
 | `inventory` | list, get, getActivity, create, update, archive, bulkLabels, bulkArchive, bulkRestore, bulkDelete, labelsStats, labelsRename | Bulk endpoints for 50k-row select-alls |
-| `listings` | list, get, create, update, delist, bulkRelist, bulkCrosspost, bulkDelist, bulkDelete, bulkHardDelete, bulkUpdate, bulkCheckStatus, bulkDelistPreview, byIds | Coordinator returns instantly; fan-out streams to workers |
-| `orders` | list, get, submitTracking, refund, updateOrder, dispute, rates, label, pullPlatformLabel, packingSlip, bulkPackingSlips, bulkDelete, bulkMarkShipped, bulkMarkDisputed, bulkExport, counts | EasyPost rate-quote + label purchase + bulk PDF slips |
+| `listings` | list, get, create, update, delist, bulkRelist, bulkCrosspost, bulkCrosspostPreflight, bulkDelist, bulkDelete, bulkHardDelete, bulkUpdate, bulkCheckStatus, bulkDelistPreview, byIds | Coordinator returns instantly; fan-out streams to workers |
+| `orders` | list, get, submitTracking, refund, updateOrder, dispute, rates, label, pullPlatformLabel, packingSlip, bulkPackingSlips, bulkDelete, bulkMarkShipped, bulkMarkDisputed, bulkExport, counts; `orders.bulk`: message, markDelivered, markCompleted, reprintLabels, cancel | EasyPost rate-quote + label purchase + bulk PDF slips |
 | `sales` | list, bulkDelete | Soft-delete keeps idempotency cookies + analytics history |
 | `inbox` | list, get, reply, offer, updateConversation, conversationMessages, unreadCount, offerAction, cannedResponsesList, cannedResponsesCreate, cannedResponsesUpdate, cannedResponsesDelete, aiSuggest, triageMessage | Includes AI-suggested reply + re-triage |
 | `analytics` | summary, byPlatform, timeseries | |
@@ -201,7 +197,7 @@ by the [community library](https://github.com/crossly-dev/crossly-automations):
 ```ts
 // Pull a recipe straight from the library
 const recipe = await fetch(
-  'https://raw.githubusercontent.com/crossly-dev/crossly-automations/main/recipes/poshmark/share-closet-9am.json',
+  'https://raw.githubusercontent.com/crossly-dev/crossly-automations/main/recipes/poshmark/share-closet-9am.crossly-recipe.json',
 ).then((r) => r.json());
 
 // Validate it against your account's catalog

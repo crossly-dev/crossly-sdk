@@ -12,6 +12,9 @@
  * person present. Treat that as a guarantee of the API, not an omission.
  */
 import type { BuyerHttpClient } from './client.js';
+import { BuyerOrdersResource } from './resources/after-purchase.js';
+import { BuyerOffersResource } from './resources/commerce.js';
+import { BuyerWishlistsResource } from './resources/lists.js';
 import type { ActivityNamespace, CashbackFilters, JsonObject, PaginationParams } from './types.js';
 
 export interface IdempotencyOpts {
@@ -36,10 +39,12 @@ export class ProfileResource {
   }
 }
 
-/** What this person has bought on Crossly. */
-export class OrdersResource {
-  constructor(private http: BuyerHttpClient) {}
-
+/**
+ * What this person has bought on Crossly, and what they can do with an order
+ * (eligibility, cancel, received, not received, export, report): those come
+ * from `BuyerOrdersResource` (./resources/after-purchase.ts).
+ */
+export class OrdersResource extends BuyerOrdersResource {
   /** Orders, newest first. Requires `buyer:orders:read`. */
   list(params: PaginationParams = {}) {
     return this.http.request<JsonObject>({
@@ -90,9 +95,17 @@ export class CartResource {
    * buyer-facing integration already has from a storefront URL, and an id it
    * would have to look up first.
    *
+   * On a listing with options, `listingVariantId` (a `catalog.getListing()`
+   * `variants[].id`) is required: without it the add is refused with 400 and
+   * `details.options` listing them. `via` records where in Crossly World it
+   * was added, e.g. `room:<publicSlug>`.
+   *
    * Requires `buyer:cart:write`.
    */
-  addItem(body: { listingSlug: string; quantity?: number }, opts: IdempotencyOpts = {}) {
+  addItem(
+    body: { listingSlug: string; quantity?: number; listingVariantId?: string; via?: string },
+    opts: IdempotencyOpts = {},
+  ) {
     return this.http.request<JsonObject>({
       method: 'POST',
       path: '/v1/buyer/cart/items',
@@ -156,10 +169,8 @@ export class PaymentMethodsResource {
   }
 }
 
-/** Saved lists. */
-export class WishlistsResource {
-  constructor(private http: BuyerHttpClient) {}
-
+/** Saved lists. Rename, share, delete and remove an item come from `BuyerWishlistsResource` (./resources/lists.ts). */
+export class WishlistsResource extends BuyerWishlistsResource {
   /** The buyer's wishlists. Requires `buyer:wishlist:read`. */
   list() {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/buyer/wishlists' });
@@ -195,10 +206,8 @@ export class WishlistsResource {
   }
 }
 
-/** Negotiation. */
-export class OffersResource {
-  constructor(private http: BuyerHttpClient) {}
-
+/** Negotiation. Your offers and answering a seller's counter come from `BuyerOffersResource` (./resources/commerce.ts). */
+export class OffersResource extends BuyerOffersResource {
   /**
    * Offer a price on a listing.
    *

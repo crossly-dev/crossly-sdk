@@ -269,6 +269,7 @@ export const OPERATIONS = {
   listBuyerSizeMemorySizes: { method: 'GET', path: "/v1/buyer/size-memory/sizes", pathParams: [], query: [], body: false, args: 'query' },
   listBuyerSplits: { method: 'GET', path: "/v1/buyer/splits", pathParams: [], query: [], body: false, args: 'query' },
   createBuyerSplitCancel: { method: 'POST', path: "/v1/buyer/splits/{id}/cancel", pathParams: ["id"], query: [], body: false, args: 'body' },
+  listBuyerStoreCredit: { method: 'GET', path: "/v1/buyer/store-credit", pathParams: [], query: [], body: false, args: 'query' },
   listBuyerStoreListings: { method: 'GET', path: "/v1/buyer/stores/{slug}/listings", pathParams: ["slug"], query: ["tag","category","sub","q","sort","f","limit","offset"], body: false, args: 'query' },
   createBuyerStoreReport: { method: 'POST', path: "/v1/buyer/stores/{slug}/report", pathParams: ["slug"], query: [], body: true, args: 'body' },
   listBuyerSubscriptions: { method: 'GET', path: "/v1/buyer/subscriptions", pathParams: [], query: [], body: false, args: 'query' },

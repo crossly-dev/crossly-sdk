@@ -163,8 +163,11 @@ type Ok = { data: { ok: boolean } };
 /** Acting on an order you placed. */
 export class BuyerOrdersResource {
   constructor(private http: HttpClient) {}
-
-  /** What you can do with an order right now. Requires `buyer:orders:read`. */
+  /**
+   * What you can do with an order right now. Requires `buyer:orders:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.eligibility`; removed from this SDK in the next release.
+   */
   eligibility(id: string) {
     return this.http.request<{ data: OrderEligibility }>({
       method: 'GET',
@@ -172,7 +175,11 @@ export class BuyerOrdersResource {
     });
   }
 
-  /** Cancel before it ships — refunds in full. Requires `buyer:orders:write`. */
+  /**
+   * Cancel before it ships — refunds in full. Requires `buyer:orders:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.cancel`; removed from this SDK in the next release.
+   */
   cancel(id: string, opts?: IdempotencyOpts) {
     return this.http.request<{ data: { ok: boolean; refunded: boolean } }>({
       method: 'POST',
@@ -181,7 +188,11 @@ export class BuyerOrdersResource {
     });
   }
 
-  /** Confirm receipt. Does not release the seller's money sooner. Requires `buyer:orders:write`. */
+  /**
+   * Confirm receipt. Does not release the seller's money sooner. Requires `buyer:orders:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.markReceived`; removed from this SDK in the next release.
+   */
   markReceived(id: string) {
     return this.http.request<{
       data: { ok: boolean; alreadyConfirmed?: boolean; buyerReceivedAt?: string; canReview: boolean };
@@ -194,6 +205,8 @@ export class BuyerOrdersResource {
   /**
    * Open an item-not-received case. Too early answers 409 with
    * `details.opensAt`. Requires `buyer:orders:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.openNotReceived`; removed from this SDK in the next release.
    */
   openNotReceived(id: string, input: { body: string; photoUrls?: string[] }, opts?: IdempotencyOpts) {
     return this.http.request<{ data: { ok: boolean; caseId: string | null } }>({
@@ -207,6 +220,8 @@ export class BuyerOrdersResource {
   /**
    * Order history as CSV text in `data.csv`. `from`/`to` are YYYY-MM-DD.
    * Requires `buyer:orders:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.exportCsv`; removed from this SDK in the next release.
    */
   exportCsv(params: { from?: string; to?: string } = {}) {
     return this.http.request<{ data: { csv: string; filename: string; rowCount: number } }>({
@@ -230,7 +245,11 @@ export class BuyerOrdersResource {
     });
   }
 
-  /** Report a seller to Crossly's trust team. Requires `buyer:orders:write`. */
+  /**
+   * Report a seller to Crossly's trust team. Requires `buyer:orders:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.reportSeller`; removed from this SDK in the next release.
+   */
   reportSeller(username: string, input: { reason: SellerReportReason; details?: string; purchaseId?: string }) {
     return this.http.request<{ data: { ok: boolean; reportId: string | null; updated: boolean } }>({
       method: 'POST',
@@ -242,6 +261,8 @@ export class BuyerOrdersResource {
   /**
    * Report a STORE (by its slug) to Crossly's trust team; files against
    * whoever runs it. Requires `buyer:orders:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.orders.reportStore`; removed from this SDK in the next release.
    */
   reportStore(slug: string, input: { reason: SellerReportReason; details?: string; purchaseId?: string }) {
     return this.http.request<SellerReportFiled>({

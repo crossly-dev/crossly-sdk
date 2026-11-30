@@ -21,8 +21,19 @@
  * `status`, and the server's `message`/`details`.
  */
 export type { CbxClient } from './cbx-client.js';
+export type { BuyerStoreCredit, IssueStoreCreditInput, StoreCreditAccount, StoreCreditEntry, StoreCreditIssueReason, StoreCreditPolicy, StoreCreditReason, StoreCreditWrite } from './resources.js';
 export { createCbxClient, createClient, type CrosslyClient } from './create-client.js';
 export * from './public-exports.js';
+export type {
+  OfferRuleActivityItem,
+  OfferRuleBand,
+  OfferRuleCondition,
+  OfferRuleConfig,
+  OfferRuleCopyResult,
+  OfferRuleMode,
+  OfferRulePlatform,
+  OfferRuleSet,
+} from './resources.js';
 export type {
   ActionLogArea,
   ActionLogCall,
@@ -87,7 +98,9 @@ export type {
   Channel,
   ChannelInventoryControlsPatch,
   ChannelInventoryPolicy,
+  ChannelStoreDefaults,
   OutOfStockAction,
+  StockPush,
   ProductFeed,
   ProductFeedChannel,
   ProductFeedCreate,
@@ -108,10 +121,53 @@ export type {
   ProductSetUpdate,
   ListingTagsBulkEdit,
   ListingTagRename,
+  BulkDuplicateListingsBody,
+  BulkDuplicateListingsResult,
+  DuplicateListingCopyOptions,
+  DuplicateListingOptions,
+  DuplicateListingResult,
+  ListingsSearchFilters,
+  ListingsSearchParse,
   AssignableEntity,
   AssignableMember,
   AssignResult,
   BulkAssign,
+  ManualStockAdjustmentReason,
+  StockAdjustment,
+  StockAdjustmentInput,
+  StockAdjustmentListOptions,
+  StockAdjustmentReason,
+  ChangeSetListOptions,
+  ChangeSetSource,
+  ListingChangeSet,
+  ListingRevertResult,
+  ListingRevision,
+  RevisionActorKind,
+  RevisionField,
+  RevisionListOptions,
+  RevisionValue,
+  AiImproveField,
+  CreateListingProposalInput,
+  ListingProposal,
+  ListingProposalField,
+  ListingProposalItem,
+  ListingProposalItemStatus,
+  ListingProposalListOptions,
+  ListingProposalSource,
+  ListingProposalStatus,
+  DelistOutcome,
+  DelistOutcomeCode,
+  DelistOutcomeListOptions,
+  DelistOutcomeStatus,
+  DelistRetryInput,
+  DelistRetryResult,
+  DelistSale,
+  ListingIssue,
+  ListingIssueDismissResult,
+  ListingIssueFixResult,
+  ListingIssueFixVerb,
+  ListingIssueListOptions,
+  ListingIssueType,
 } from './resources.js';
 export type {
   ArrivalState,
@@ -247,6 +303,9 @@ export type {
   UnitIdentifier,
   UnitIdNamespace,
   UnitIdSource,
+  UnitListRow,
+  UnitSearchOptions,
+  UnitStatus,
 } from './resources.js';
 export {
   APP_MANAGED_BATCH_MAX,
@@ -269,7 +328,9 @@ export {
   AccountsResource,
   ActionLogResource,
   AIResource,
+  AnalyticsBenchmarksResource,
   AnalyticsExperimentsResource,
+  AnalyticsGoalsResource,
   AnalyticsResource,
   AppManagedResource,
   AppsResource,
@@ -318,10 +379,20 @@ export {
   ListingsResource,
   LiveShowsResource,
   LiveStudioResource,
+  LiveDestinationsResource,
   LookbooksResource,
   LoyaltyResource,
   DiscountCodesResource,
+  StoreGiftCardsResource,
+  MarketingResource,
+  StoreCampaignsResource,
+  StoreReviewsResource,
+  AgentChangesResource,
+  ConsignmentResource,
   AutomaticDiscountsResource,
+  PromoRulesResource,
+  StoreCreditResource,
+  BuyerStoreCreditResource,
   LoyaltyAirdropsResource,
   LoyaltyProgramResource,
   MagicResource,
@@ -341,6 +412,7 @@ export {
   PolicyPresetsResource,
   PolicyReturnsResource,
   PriceRulesResource,
+  StoreSettingsCopyResource,
   PricingResource,
   ProductFeedsResource,
   ProductionResource,
@@ -384,6 +456,25 @@ export {
   TradeBlockResource,
   UnitsResource,
   InventoryHoldsResource,
+  InventoryLocationsResource,
+  StockCountsResource,
+  RestockOrdersResource,
+  StockAdjustmentsResource,
+  ListingRevisionsResource,
+  ListingProposalsResource,
+  DelistOutcomesResource,
+  ListingIssuesResource,
+  ListingScheduleResource,
+  ListingDefaultsResource,
+  ListingWordRulesResource,
+  AutomationGuardrailsResource,
+  SharingSchedulesResource,
+  AutomationActivityResource,
+  CalendarResource,
+  ListingAutomationResource,
+  DiscountPromosResource,
+  OfferRulesResource,
+  PublishTasksResource,
   VariationGroupsResource,
   VaultMarketsAdlResource,
   VaultMarketsAgentResource,
@@ -475,9 +566,51 @@ export {
   WorldAttendantResource,
 } from './resources.js';
 export { CrmResource } from './resources/crm.js';
+export { NotionResource } from './resources/notion.js';
+export type { NotionSharedPage, NotionSyncKind, NotionSyncStatus } from './resources/notion.js';
 export type { CrmIntegrationCreate, CrmIntegrationUpdate, CrmProvider, CrmSyncSettings, CrmSyncSource } from './resources/crm.js';
+export { SupabaseResource } from './resources/supabase.js';
+export type { SupabaseProject, SupabaseSyncStatus, SupabaseSyncTable } from './resources/supabase.js';
 export * from './resources/creator-exports.js';
 export { PlatformLabelResource } from './resources/platform-label.js';
+export { ListingPhotosResource } from './resources/listing-photos.js';
+export type {
+  WordCheckBody,
+  WordCheckResult,
+  WordHit,
+  WordRule,
+  WordRuleField,
+  WordRuleInput,
+  WordRuleMatch,
+  WordRulePatch,
+  WordRuleSeverity,
+} from './resources/listing-word-rules.js';
+export * from './resources/listings-csv.js';
+export { StoreSetupResource } from './resources/store-setup.js';
+export * from './resources/linear.js';
+export { ReorderPointsResource, type ReorderItem, type ReorderListOptions } from './resources/reorder-points.js';
+export {
+  InventoryKitsResource,
+  type InventoryKit,
+  type KitComponent,
+  type SetKitInput,
+} from './resources/inventory-kits.js';
+export {
+  InventoryLabelsResource,
+  type InventoryLabelField,
+  type InventoryLabelSettings,
+  type InventoryLabelTemplateId,
+  type PrintInventoryLabelsInput,
+  type PrintInventoryLabelsResult,
+} from './resources/inventory-labels.js';
+export type { StoreSetup, StoreSetupResponse, StoreSetupStep, StoreSetupStepId } from './resources/store-setup.js';
+export type {
+  PhotoCleanupJob,
+  PhotoCleanupOp,
+  PhotoCleanupRequest,
+  PhotoCleanupStarted,
+  PhotoCleanupVariant,
+} from './resources/listing-photos.js';
 export type * from './resources/vault-markets.js';
 export type * from './resources/vault-markets-pro.js';
 export type * from './resources/workflows-types.js';
@@ -489,37 +622,15 @@ export type {
   BillingTier,
   BillingUsage,
   BillingUsageKey,
+  BillingUsageAtLimit,
   BillingUsageLimit,
+  BillingUsagePolicy,
+  BillingUsagePolicyResponse,
   BillingUsageResponse,
   UpgradePlanBody,
 } from './resources/account-billing.js';
 export { CreatorCreationsResource } from './resources/creator-creations.js';
 export type { CreationFormat, CreationImportFormat, CreationKind, CreationRecord, CreationsFilter, CreationStatus } from './resources/creator-creations.js';
 export type { CollectionHolderPerkInput, CollectionPerksRecord } from './resources/creator-creations.js';
-// Settings bundle (2026-11-27): the store integrations, the per-store SKU presets and the mailbox connections.
-export { AiIntegrationsResource } from './resources/ai-integrations.js';
-export type {
-  AiChainStep,
-  AiCustomConfig,
-  AiKey,
-  AiKeyEdit,
-  AiKeyInput,
-  AiKeyList,
-  AiKeyTest,
-  AiRouting,
-  AiRoutingInput,
-  AiScopeGrant,
-  AiScopeRouting,
-  IntegrationRow,
-  IntegrationsOverview,
-} from './resources/ai-integrations.js';
-export { EmailConnectionsResource } from './resources/email-connections.js';
-export type {
-  EmailConnectionPatch,
-  EmailInboxQuery,
-  EmailWatchPlatform,
-  ImapCredentialsInput,
-  ImapMailboxInput,
-} from './resources/email-connections.js';
-export { SkuPresetsResource } from './resources/sku-presets.js';
-export type { SkuPreset, SkuPresetFields, SkuPresetInput, SkuPresetList, SkuPreview } from './resources/sku-presets.js';
+// The store settings bundle (integrations, SKU presets, mailboxes, connection panels and health, custom data).
+export * from './settings-exports.js';

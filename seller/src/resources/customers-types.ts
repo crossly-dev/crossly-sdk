@@ -92,3 +92,73 @@ export interface CustomerProfileRefresh {
   handle: string;
   platforms: Array<{ platform: string; queued: boolean; reason: string | null }>;
 }
+
+/** VIP / Problem buyer: your flags on a customer, across every marketplace. */
+export interface CustomerFlags {
+  vip: boolean;
+  problem: boolean;
+}
+
+/** `customers.resolve()` — the buyer panel beside a conversation or an order. */
+export interface BuyerPanel {
+  normalizedHandle: string;
+  platform: string | null;
+  /** You have at least one order from this buyer. */
+  known: boolean;
+  platforms: string[];
+  totalOrders: number;
+  totalSpent: number;
+  firstOrderAt: string | null;
+  lastOrderAt: string | null;
+  returnsCount: number;
+  disputesCount: number;
+  lastOrder: { id: string; platform: string; title: string | null; salePrice: string | null; status: string; createdAt: string } | null;
+  avatarUrl: string | null;
+  displayName: string | null;
+  bestRating: { value: number; count: number | null; platform: string } | null;
+  buyerUserId: string | null;
+  /** Their standing in your loyalty club (Crossly buyers in it only). */
+  loyalty: {
+    clubId: string;
+    clubName: string;
+    tierName: string | null;
+    tierColor: string | null;
+    points: number;
+    spendCents: number;
+    orders: number;
+  } | null;
+  openOffers: Array<{
+    id: string;
+    platform: string;
+    amountCents: number;
+    counterCents: number | null;
+    status: 'open' | 'countered';
+    listingId: string | null;
+    receivedAt: string;
+    expiresAt: string | null;
+  }>;
+  notes: string;
+  flags: CustomerFlags;
+}
+
+/** `customers.sendCoupon()` body: one of `discountCodeId` / `quick`. */
+export interface SendCouponParams {
+  /** The buyer's thread; omitted = the code is made, not sent. */
+  conversationId?: string;
+  /** A single-use copy of this code of yours. */
+  discountCodeId?: string;
+  /** Or a fresh percent-off code (1-90 %, 1-365 days, default 30). */
+  quick?: { pct: number; expiresDays?: number };
+  /** With discountCodeId: end sooner than the template. */
+  expiresDays?: number;
+  /** Your message; `{code}` and `{expires}` are filled in. */
+  message?: string;
+}
+
+export interface SendCouponResult {
+  coupon: { codeId: string; code: string; percentOff: number | null; amountOffCents: number | null; expiresAt: string | null };
+  sent: boolean;
+  messageId: string | null;
+  conversationId: string | null;
+  body: string;
+}

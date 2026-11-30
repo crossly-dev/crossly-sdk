@@ -422,7 +422,7 @@ export class AIResource {
    */
   copy(
     body: {
-      action: 'ads-copy' | 'branding-copy' | 'policy-wording' | 'lookbook-copy';
+      action: 'ads-copy' | 'branding-copy' | 'policy-wording' | 'lookbook-copy' | 'email-copy';
       kind: string;
       facts?: Record<string, string>;
       current?: string | null;

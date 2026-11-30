@@ -2,10 +2,6 @@
 
 Official TypeScript SDK for the **Crossly Buyer API** — a shopper's cart, orders, wishlists, offers and cashback.
 
-> **Not on npm yet.** `@crossly/buyer-sdk` is unreleased — the install command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
-
 ```bash
 npm install @crossly/buyer-sdk
 ```
@@ -17,7 +13,7 @@ Crossly exposes **two APIs** over one hostname, and they authenticate **differen
 | | [`@crossly/sdk`](https://github.com/crossly-dev/crossly-sdk) | `@crossly/buyer-sdk` |
 |---|---|---|
 | acts on | a seller's **store** | a person's **own shopping** |
-| token | `crossly_pat_…` or seller `crossly_oat_…` | buyer OAuth token: an Atlas access token (JWT) or a legacy `crossly_oat_…` |
+| token | `crossly_pat_…` or seller `crossly_oat_…` | buyer OAuth token: an Atlas access token (a JWT). Retired `crossly_oat_…` tokens are refused |
 | scopes | `<domain>:<read\|write>` | `buyer:*` |
 | examples | listings, crossposting, fulfilment | cart, orders, wishlists, offers |
 

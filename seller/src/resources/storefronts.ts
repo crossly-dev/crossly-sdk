@@ -255,6 +255,48 @@ export interface StorefrontSettingsUpdate {
 }
 
 export interface StorefrontListResponse { data: Storefront[] }
+/** A store's brand kit colour slots: hex `#rrggbb`, null = not set. */
+export interface StoreBrandColors {
+  primary: string | null;
+  accent: string | null;
+  ink: string | null;
+  paper: string | null;
+}
+
+export type StoreBrandFont =
+  | 'inter' | 'dm-sans' | 'manrope' | 'poppins' | 'montserrat' | 'space-grotesk' | 'syne' | 'playfair' | 'cormorant'
+  | 'fraunces' | 'dm-serif' | 'libre-baskerville' | 'bebas-neue' | 'archivo-black' | 'caveat' | 'jetbrains-mono';
+
+export type StoreBrandTone = 'friendly' | 'professional' | 'playful' | 'minimal';
+
+/** One logo, palette, pair of fonts and voice every channel of the store starts from. */
+export interface StoreBrandKit {
+  logoUrl: string | null;
+  markUrl: string | null;
+  colors: StoreBrandColors;
+  fonts: { heading: StoreBrandFont | null; body: StoreBrandFont | null };
+  voice: { tone: StoreBrandTone | null; use: string[]; avoid: string[]; signOff: string | null };
+  packagingNote: string | null;
+}
+
+export interface StoreBrandKitView {
+  storefrontId: string;
+  /** What was saved. */
+  kit: StoreBrandKit;
+  /** `kit` with unset logo/colours filled from the store's theme and Shop profile: what its channels draw. */
+  effective: StoreBrandKit;
+}
+
+/** Any subset; null clears a field; colors, fonts and voice merge (use/avoid replace their lists). */
+export interface StoreBrandKitUpdate {
+  logoUrl?: string | null;
+  markUrl?: string | null;
+  colors?: Partial<StoreBrandColors>;
+  fonts?: { heading?: StoreBrandFont | null; body?: StoreBrandFont | null };
+  voice?: { tone?: StoreBrandTone | null; use?: string[]; avoid?: string[]; signOff?: string | null };
+  packagingNote?: string | null;
+}
+
 export interface StorefrontResponse { data: Storefront }
 export interface StorefrontOkResponse { ok: true }
 export interface StorefrontTeamGrantList { data: StorefrontTeamGrant[] }
@@ -338,6 +380,21 @@ export class StorefrontsResource {
   /** Set the store's currency (ISO 4217, e.g. `GBP`). */
   setCurrency(id: string, currency: string) {
     return this.http.request<StorefrontResponse>({ method: 'PUT', path: `/v1/storefronts/${encodeURIComponent(id)}/currency`, body: { currency } });
+  }
+
+  /** The store's brand kit: what was saved (`kit`) and what its channels draw (`effective`). */
+  brandKit(id: string) {
+    return this.http.request<{ data: StoreBrandKitView }>({ method: 'GET', path: `/v1/storefronts/${encodeURIComponent(id)}/brand-kit` });
+  }
+
+  /** Change the store's brand kit (any subset; null clears). Its site, profile, lookbooks, stories and AI copy follow. */
+  updateBrandKit(id: string, body: StoreBrandKitUpdate, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: StoreBrandKitView }>({
+      method: 'PUT',
+      path: `/v1/storefronts/${encodeURIComponent(id)}/brand-kit`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
   }
 
   /** Make this store your default. */

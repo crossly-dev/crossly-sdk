@@ -1,4 +1,4 @@
-import type { HttpClient, IdempotencyOpts, JsonObject, PaginationParams, Platform } from './_shared.js';
+import type { HttpClient, IdempotencyOpts, JsonObject, Platform } from './_shared.js';
 import type {
   AiImageDetection,
   GeneratedListingImage,
@@ -7,263 +7,21 @@ import type {
   ListingImagePromptBody,
 } from './ai-images.js';
 import type { ChannelListingFields } from './categories.js';
+import type { ListingRowAge, ListingsListParams } from './listing-list.js';
 import type { ListingRowPricing } from './listing-pricing.js';
-import type { GetInventoryAgingResponse, GetInventorySellThroughResponse } from '../generated/api-types.js';
+import type { ListingsSearchParse } from './listings-search.js';
+import type { BulkDuplicateListingsBody, BulkDuplicateListingsResult, DuplicateListingOptions, DuplicateListingResult } from './listing-duplicate.js';
+export type { BulkQuantityBody, BulkQuantityResult } from './inventory-bulk-quantity.js';
 
 /** A GET /v1/listings page; each row carries `pricing`. (An alias: the parity scanner reads `request<…>` without nested generics.) */
-type ListingsPage = JsonObject & { data?: Array<JsonObject & { pricing?: ListingRowPricing }> };
+type ListingsPage = JsonObject & { data?: Array<JsonObject & Partial<ListingRowAge> & { pricing?: ListingRowPricing }> };
 
-// ─── Inventory ──────────────────────────────────────────────────────────────
+// ─── Inventory (its own file) ───────────────────────────────────────────────
 
-/** `POST /v1/inventory/bulk-quantity`: one value for every id, or a stock per item. Never both in one body. */
-export type BulkQuantityBody =
-  | {
-      ids: string[];
-      mode: 'set' | 'increase' | 'decrease';
-      value: number;
-      /** False to change Crossly only, leaving live listings alone. */
-      syncMarketplaces?: boolean;
-    }
-  | {
-      mode: 'set';
-      /** 1-5000 items, each id once; `quantity` is the new available stock. */
-      items: Array<{ id: string; quantity: number }>;
-      syncMarketplaces?: boolean;
-    };
+export { InventoryResource } from './inventory.js';
 
-/** `affected` moved, `skipped` did not (already there, or not yours); `bulkJobId` tracks the marketplace push. */
-export interface BulkQuantityResult {
-  affected: number;
-  skipped: number;
-  bulkJobId?: string;
-}
+export type { StaleDays, StaleListingRow, StaleListingsPage, StaleListingsParams } from './inventory-stale.js';
 
-export class InventoryResource {
-  constructor(private http: HttpClient) {}
-
-  /**
-   * Unsold stock by days since first listed (unlisted, 0-7, 7-30, 30-90, 90+): items, units, known cost (items
-   * without a cost counted separately) and listed value. Requires `analytics:read`. The full inventory page
-   * (worst listings, shelf history, velocity) is `analytics.inventory()`.
-   */
-  aging() {
-    return this.http.request<GetInventoryAgingResponse>({ method: 'GET', path: '/v1/inventory/aging' });
-  }
-  /**
-   * Cohort sell-through: of the items first listed in the window (default 30-60 days ago), the share sold within
-   * 30 days of listing (`rate`, over `n` mature items; `immature` ones left out), and the change vs the previous
-   * window in percentage points (`pp`).
-   */
-  sellThrough(params: { start?: string; end?: string } = {}) {
-    return this.http.request<GetInventorySellThroughResponse>({
-      method: 'GET',
-      path: '/v1/inventory/sell-through',
-      query: params,
-    });
-  }
-  /** Portfolio value of unsold stock over time, oldest first. */
-  valueHistory(params: { days?: number } = {}) {
-    return this.http.request<{ data: { points: JsonObject[]; collectingSince: string | null } }>({
-      method: 'GET',
-      path: '/v1/inventory/value-history',
-      query: params,
-    });
-  }
-
-  /**
-   * `kind`: physical goods or Web3 assets (NFTs from a linked wallet); omit for both.
-   * `platforms`: comma list ("ebay,vinted") — items live on any of them;
-   * `platformMode: 'not_listed'` inverts it (live on none).
-   * `sku`: exact SKU lookup. `updatedSince` (ISO 8601): only items created or changed since then, oldest
-   * change first: poll with the `updatedAt` of the last item you saw.
-   */
-  list(
-    params: PaginationParams & {
-      search?: string;
-      status?: 'active' | 'sold' | 'archived';
-      kind?: 'physical' | 'web3';
-      platforms?: string;
-      platformMode?: 'listed' | 'not_listed';
-      sku?: string;
-      updatedSince?: string;
-      assignee?: string; // work assignment: me | none | any | member id (see workAssignment)
-    } = {},
-  ) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inventory', query: params });
-  }
-  /** Items that are the same physical thing → one. Stock is not summed; the rest are archived. */
-  merge(body: { keepItemId: string; mergeItemIds: string[] }, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/merge',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  get(id: string) {
-    return this.http.request<JsonObject>({ method: 'GET', path: `/v1/inventory/${encodeURIComponent(id)}` });
-  }
-  getActivity(id: string, params: { limit?: number } = {}) {
-    return this.http.request<JsonObject>({
-      method: 'GET',
-      path: `/v1/inventory/${encodeURIComponent(id)}/activity`,
-      query: params,
-    });
-  }
-  /**
-   * Create an item. `costBasisCents`: what one unit costs you (net profit). `supplier`: where it comes from,
-   * `{ name, kind: 'retailer' | 'wholesale', productUrl, productId, sku, handlingTimeDays, shipFromRegion }`
-   * (undeclared kind = retailer). Crossly never orders from the supplier; the source decides which marketplaces may
-   * carry the item (dropship policy) and the listing's handling time. Both also settable with `update`.
-   */
-  create(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  /** Edit a listing. `storefrontId` (optional, Crossly only) moves its Crossly copy into that store. */
-  update(id: string, body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'PATCH',
-      path: `/v1/inventory/${encodeURIComponent(id)}`,
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  archive(id: string, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'DELETE',
-      path: `/v1/inventory/${encodeURIComponent(id)}`,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-
-  // ─── Spreadsheet round-trip ────────────────────────────────────────────
-
-  /**
-   * Import a CSV.
-   *
-   * Rows whose `sku` matches an item already on file UPDATE that item; rows
-   * without a usable SKU are added. That is what makes export → edit → import
-   * an update rather than a second copy of everything — strip the sku column
-   * and you will insert duplicates.
-   *
-   * Pass `dryRun: true` first. The response reports how many rows would be
-   * added, updated and skipped without writing anything, which is the
-   * difference between catching a bad mapping and finding it in the seller's
-   * catalogue afterwards.
-   */
-  importCsv(body: { csv: string; dryRun?: boolean }, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/csv/import',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-
-  /** Export inventory as CSV text. Round-trips back through `importCsv`. */
-  exportCsv(body: { itemIds?: string[] } = {}) {
-    return this.http.request<string>({
-      method: 'POST',
-      path: '/v1/inventory/csv/export',
-      body,
-    });
-  }
-
-  // ─── Bulk inventory operations ─────────────────────────────────────────
-  bulkLabels(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/bulk-labels',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  /**
-   * Set / add / subtract stock across many items at once.
-   *
-   * Separate from `bulkLabels` and friends because stock is mirrored by the
-   * marketplaces: the numbers change immediately, and the returned
-   * `bulkJobId` tracks the push to every live listing. Anything dropping to 0
-   * is delisted rather than left buyable.
-   *
-   * Two bodies: `{ ids, mode, value }` applies one value to every id;
-   * `{ mode: 'set', items: [{ id, quantity }] }` sets each item to its own
-   * stock (1-5000 items, each id once). Either is one call and one bulkJobId.
-   *
-   * `skipped` counts ids that did not move — already at that number, or not
-   * this seller's.
-   */
-  bulkQuantity(body: BulkQuantityBody, opts: IdempotencyOpts = {}) {
-    return this.http.request<BulkQuantityResult>({
-      method: 'POST',
-      path: '/v1/inventory/bulk-quantity',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  bulkArchive(ids: string[], opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/bulk-archive',
-      body: { ids },
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  /** Undo bulkArchive: items return as active (stock left) or sold_out. */
-  bulkRestore(ids: string[], opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/bulk-restore',
-      body: { ids },
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  bulkDelete(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/bulk-delete',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  labelsStats() {
-    return this.http.request<JsonObject>({
-      method: 'GET',
-      path: '/v1/inventory/labels/stats',
-    });
-  }
-  labelsRename(body: { from: string; to: string }, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/inventory/labels/rename',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-
-  // ─── Discovery helpers (facets / ids / sku / labels) ──────────────────
-  /** Distinct brands + main categories across inventory. */
-  facets() {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inventory/facets' });
-  }
-  /** Filter → matching id list. Canonical bulk-action driver. */
-  ids(params: { status?: string; search?: string; category?: string; platform?: Platform; labels?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inventory/ids', query: params });
-  }
-  /** Check whether a SKU is already used on this user's inventory. */
-  skuExists(sku: string) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inventory/sku-exists', query: { sku } });
-  }
-  /** All distinct labels across this user's inventory. */
-  labels() {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inventory/labels' });
-  }
-}
 
 // ─── Listings ───────────────────────────────────────────────────────────────
 
@@ -276,20 +34,14 @@ export class ListingsResource {
    *  `sku`: exact SKU lookup, variants (chain children) included. `updatedSince` (ISO 8601): only listings
    *  created or changed since then, oldest change first.
    *  Each row carries `pricing` (ListingRowPricing): average asking across its live marketplaces and average
-   *  sale price, each null when absent. */
-  list(
-    params: PaginationParams & {
-      platform?: Platform | `web3_${string}`;
-      status?: string;
-      search?: string;
-      kind?: 'physical' | 'web3';
-      stillLive?: boolean;
-      sku?: string;
-      updatedSince?: string;
-      assignee?: string; // work assignment: me | none | any | member id (see workAssignment)
-    } = {},
-  ) {
+   *  sale price, each null when absent, and `daysListed` / `stale` (ListingRowAge). Sort and age filters:
+   *  ListingsListParams (sortBy days_listed / likes / watchers / views / last_price_change / health, listedDaysMin…). */
+  list(params: ListingsListParams = {}) {
     return this.http.request<ListingsPage>({ method: 'GET', path: '/v1/listings', query: params });
+  }
+  /** Ask search: a sentence ("sold Nike over $50 this month") → listings filters, a summary and a view name. */
+  parseQuery(body: { q: string }, opts: IdempotencyOpts = {}) {
+    return this.http.request<ListingsSearchParse>({ method: 'POST', path: '/v1/listings/search/parse', body, idempotencyKey: opts.idempotencyKey });
   }
   /** The lowest price an offer may be accepted or countered at on `platform` (listing floor, item floor, break-even). */
   offerFloor(id: string, platform: string) {
@@ -363,6 +115,26 @@ export class ListingsResource {
       method: 'POST',
       path: '/v1/listings/check-duplicates',
       body,
+    });
+  }
+
+  /** Duplicate / list similar: 1-50 drafts titled like the original (`duplicatedFromId` links back). Works on sold
+   *  and archived listings. 404 unknown id, 402 plan item cap, 403 for an app token (seller tokens only). */
+  duplicate(id: string, body: DuplicateListingOptions = {}, opts: IdempotencyOpts = {}) {
+    return this.http.request<DuplicateListingResult>({
+      method: 'POST',
+      path: `/v1/listings/${encodeURIComponent(id)}/duplicate`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /** One draft of each of 1-100 listings; a listing that cannot be copied is reported on its row. */
+  bulkDuplicate(body: BulkDuplicateListingsBody, opts: IdempotencyOpts = {}) {
+    return this.http.request<BulkDuplicateListingsResult>({
+      method: 'POST',
+      path: '/v1/listings/bulk-duplicate',
+      body,
+      idempotencyKey: opts.idempotencyKey,
     });
   }
 
@@ -555,29 +327,23 @@ export class ListingsResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
+  /**
+   * Crosspost a selection to marketplaces: `{ listingIds, platforms, filters?, confirmOverFreeQuota?, textMode?:
+   * 'keep' | 'shorten_ai' | 'write_ai', policyPresetId?, drip?: { perDay, startAt, tz? }, skipListed? }`. A drip
+   * schedules each listing (`schedule` in the reply) instead of a `bulkJobId`.
+   */
   bulkCrosspost(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/listings/bulk-crosspost',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/listings/bulk-crosspost', body, ...opts });
+  }
+  /** Per marketplace: can `{ listingIds, filters?, platforms? }` go there, and what fixes it. Writes nothing. */
+  bulkCrosspostPreflight(body: JsonObject, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/listings/bulk-crosspost/preflight', body, ...opts });
   }
   bulkDelist(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/listings/bulk-delist',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/listings/bulk-delist', body, ...opts });
   }
   bulkDelete(body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/listings/bulk-delete',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/listings/bulk-delete', body, ...opts });
   }
   /**
    * Permanently delete listings. `{ listingIds, filters?, allowLive? }`.
@@ -600,6 +366,13 @@ export class ListingsResource {
       body,
       idempotencyKey: opts.idempotencyKey,
     });
+  }
+  /** bulkUpdate's rows variant: each listing its own ops, `[{ id, fields }]` (fields = bulkUpdate's `updates`). */
+  bulkUpdateRows(rows: Array<{ id: string; fields: JsonObject }>, opts: IdempotencyOpts = {}) {
+    return this.bulkUpdate({ rows }, opts);
+  }
+  bulkUpdatePreview(body: JsonObject) { // bulkUpdate's before / after + marketplace refusals; writes nothing
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/listings/bulk-update/preview', body });
   }
   bulkCheckStatus(body: JsonObject, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
@@ -644,4 +417,4 @@ export class ListingsResource {
 // ─── Templates and Imports (their own files) ────────────────────────────────
 
 export { TemplatesResource } from './templates.js';
-export { type ImportSites, ImportsResource } from './imports.js';
+export { type CompetitorImportResult, type CompetitorRowState, type CompetitorTool, type ImportSites, ImportsResource } from './imports.js';

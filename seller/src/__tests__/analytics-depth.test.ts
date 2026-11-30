@@ -29,6 +29,7 @@ describe('AnalyticsResource pages', () => {
     await a.segments({ dim: 'brand' });
     await a.segment('brand', "Levi's");
     await a.inventory({ maturity: 60 });
+    await a.offers({ platform: 'ebay', platforms: ['ebay', 'poshmark'] });
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
       'GET /v1/analytics/overview',
       'GET /v1/analytics/performance',
@@ -39,7 +40,9 @@ describe('AnalyticsResource pages', () => {
       'GET /v1/analytics/segments',
       `GET /v1/analytics/segments/brand/${encodeURIComponent("Levi's")}`,
       'GET /v1/analytics/inventory',
+      'GET /v1/analytics/offers',
     ]);
+    expect(calls[9]!.query).toEqual({ platform: 'ebay', platforms: 'ebay,poshmark' });
   });
 
   it('sends list params as ONE comma-separated value and drops empties', async () => {

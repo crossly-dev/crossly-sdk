@@ -2,12 +2,13 @@
  * HTTP transport for the Crossly Buyer API.
  *
  * ── WHY THIS IS NOT IMPORTED FROM @crossly/sdk ───────────────────────
- * It is close to the seller SDK's transport and deliberately duplicated. The
- * seller SDK's headline property is ZERO runtime dependencies; a buyer SDK
- * that pulled the entire seller client in to borrow ~150 lines of fetch
- * plumbing would ship a shopper's app every store-management type in the
- * catalogue, and would tie the two release cycles together for no benefit.
- * Two small independent packages beat one shared one here.
+ * The seller SDK's headline property is ZERO runtime dependencies, and so is
+ * this one's: a buyer SDK that pulled the entire seller client in would ship a
+ * shopper's app every store-management type in the catalogue, and would tie
+ * the two release cycles together for no benefit. What the two share — token
+ * shape, base URL, query building, the request/timeout/envelope→error core and
+ * Retry-After — is ./transport, a byte-identical copy of the seller SDK's
+ * src/transport (guarded by transport-copy.test.ts), compiled into each build.
  *
  * ── THE TOKEN IS A DIFFERENT PRINCIPAL, NOT A SMALLER ONE ────────────
  * A seller PAT does not authenticate these endpoints and a buyer token does
@@ -15,32 +16,44 @@
  * share a user row. The client says so on the failure path rather than letting
  * it surface as an unexplained 401 twenty lines later.
  */
-import { CrosslyBuyerAPIError, CrosslyBuyerConfigError, type CrosslyErrorPayload } from './errors.js';
+import { CrosslyBuyerAPIError, CrosslyBuyerConfigError } from './errors.js';
+import {
+  buildRequestUrl,
+  looksLikeAccessTokenJwt,
+  PRODUCTION_BASE_URL,
+  resolveBaseUrl,
+  sendJson,
+  type QueryParams,
+} from './transport/index.js';
+
+// The shared transport core (./transport); re-exported from here, where
+// callers have always found them.
+export { looksLikeAccessTokenJwt } from './transport/index.js';
+export type { QueryParams } from './transport/index.js';
 
 /**
  * Buyer tokens are OAuth-issued. There is no buyer equivalent of a personal
  * access token: a shopper authorises an app through the consent screen, and
  * the grant is what carries the `buyer:*` scopes.
  *
- * Two shapes, both accepted by /api/v1/buyer/*: a legacy `crossly_oat_…` and an
- * access token from Atlas (https://crossly.net/atlas, Crossly's OAuth server
- * since 2026-11), which is a JWT. This used to accept `crossly_oat_` only, so
- * every token an app obtained from Atlas was refused before a request was made.
+ * One shape: an access token from Atlas (https://crossly.net/atlas, Crossly's
+ * OAuth server since 2026-11), which is a JWT. The old provider's
+ * `crossly_oat_…` tokens are retired: /api/v1 no longer verifies them
+ * (api-kit lib/pat/verify.ts), so the client refuses them up front with the
+ * way to get the right one instead of letting every request 401.
  */
+/** @deprecated The retired OAuth provider's token prefix. Tokens with it are refused; kept only so the name still imports. */
 export const BUYER_TOKEN_PREFIX = 'crossly_oat_';
 
-/** A compact JWS (three base64url parts, header first): an Atlas access token. Shape only; the api verifies it. */
-export function looksLikeAccessTokenJwt(token: string): boolean {
-  return /^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token);
-}
+/** Where an app learns to get an Atlas buyer token. */
+const BUYER_AUTH_DOCS = 'https://crossly.net/shop/docs/authentication';
 
 /** The seller prefix — recognised ONLY so the error can name the mistake. */
 const SELLER_TOKEN_PREFIX = 'crossly_pat_';
 
 export interface BuyerClientConfig {
   /**
-   * A buyer OAuth token carrying `buyer:*` scopes: an Atlas access token (a JWT)
-   * or a legacy `crossly_oat_…`.
+   * A buyer OAuth token carrying `buyer:*` scopes: an Atlas access token (a JWT).
    *
    * Obtained by sending a shopper through the Crossly OAuth consent screen.
    * A seller Personal Access Token will NOT work here — different principal.
@@ -56,8 +69,6 @@ export interface BuyerClientConfig {
   userAgent?: string;
 }
 
-export type QueryParams = object;
-
 export interface RequestOptions {
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   path: string;
@@ -68,7 +79,6 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
-const DEFAULT_BASE_URL = 'https://crossly.net/api';
 const SDK_VERSION = '0.2.0';
 
 export class BuyerHttpClient {
@@ -81,8 +91,8 @@ export class BuyerHttpClient {
   constructor(config: BuyerClientConfig) {
     if (!config.token) {
       throw new CrosslyBuyerConfigError(
-        'A buyer OAuth token is required. Send the shopper through the Crossly ' +
-          'consent screen to obtain one — see https://crossly.net/docs/buyer-oauth.',
+        'A buyer OAuth token is required: an Atlas access token (a JWT) from sending the shopper through ' +
+          `Crossly's authorization flow. See ${BUYER_AUTH_DOCS}.`,
       );
     }
 
@@ -94,20 +104,29 @@ export class BuyerHttpClient {
       throw new CrosslyBuyerConfigError(
         'That is a seller Personal Access Token (crossly_pat_…). The Buyer API is a ' +
           'separate principal and will reject it. You need a buyer OAuth token ' +
-          '(an Atlas access token, or a legacy crossly_oat_…) carrying buyer:* scopes. If you meant to manage a store, ' +
+          '(an Atlas access token, a JWT) carrying buyer:* scopes. If you meant to manage a store, ' +
           'use @crossly/sdk instead.',
       );
     }
 
-    if (!config.token.startsWith(BUYER_TOKEN_PREFIX) && !looksLikeAccessTokenJwt(config.token)) {
+    if (config.token.startsWith(BUYER_TOKEN_PREFIX)) {
       throw new CrosslyBuyerConfigError(
-        `A buyer OAuth token is required (an Atlas access token, or one starting "${BUYER_TOKEN_PREFIX}"); ` +
-          `got one starting "${config.token.slice(0, 8)}…".`,
+        `That is a retired ${BUYER_TOKEN_PREFIX}… token from Crossly's old OAuth server; the API no longer accepts ` +
+          'them. Send the shopper through the Atlas authorization flow (https://crossly.net/atlas/oauth2/authorize, ' +
+          `PKCE, buyer:* scopes) and use the access token it returns (a JWT). See ${BUYER_AUTH_DOCS}.`,
+      );
+    }
+
+    if (!looksLikeAccessTokenJwt(config.token)) {
+      throw new CrosslyBuyerConfigError(
+        'A buyer OAuth token is required: an Atlas access token (a JWT, three dot-separated parts starting "eyJ"); ' +
+          `got one starting "${config.token.slice(0, 8)}…". See ${BUYER_AUTH_DOCS}.`,
       );
     }
 
     this.token = config.token;
-    this.baseUrl = (config.baseUrl ?? DEFAULT_BASE_URL).replace(/\/$/, '');
+    // Fixed production default: buyer tokens have no sandbox form.
+    this.baseUrl = resolveBaseUrl(config.baseUrl, PRODUCTION_BASE_URL);
     this.fetchImpl = config.fetch ?? globalThis.fetch;
     if (!this.fetchImpl) {
       throw new CrosslyBuyerConfigError(
@@ -119,77 +138,23 @@ export class BuyerHttpClient {
   }
 
   async request<T>(opts: RequestOptions): Promise<T> {
-    const url = new URL(this.baseUrl + opts.path);
-    if (opts.query) {
-      for (const [k, v] of Object.entries(opts.query as Record<string, unknown>)) {
-        if (v === undefined || v === null || v === '') continue;
-        if (Array.isArray(v)) {
-          for (const item of v) url.searchParams.append(k, String(item));
-        } else {
-          url.searchParams.set(k, String(v));
-        }
-      }
-    }
-
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.token}`,
       Accept: 'application/json',
       'User-Agent': this.userAgent,
     };
-    if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey;
 
-    const ctrl = new AbortController();
-    const timeoutMs = opts.timeoutMs ?? this.defaultTimeoutMs;
-    const timer = setTimeout(
-      () => ctrl.abort(new Error(`Request timed out after ${timeoutMs}ms`)),
-      timeoutMs,
-    );
-    if (opts.signal) {
-      if (opts.signal.aborted) ctrl.abort(opts.signal.reason);
-      else opts.signal.addEventListener('abort', () => ctrl.abort(opts.signal!.reason), { once: true });
-    }
-
-    let res: Response;
-    try {
-      res = await this.fetchImpl(url, {
-        method: opts.method,
-        headers,
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-        signal: ctrl.signal,
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (res.status === 204) return undefined as T;
-
-    const text = await res.text();
-    let parsed: unknown = undefined;
-    if (text.length > 0) {
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        parsed = text;
-      }
-    }
-
-    if (!res.ok) {
-      const envelope =
-        parsed && typeof parsed === 'object'
-          ? (parsed as { error?: Partial<CrosslyErrorPayload> }).error
-          : undefined;
-      throw new CrosslyBuyerAPIError(
-        res.status,
-        {
-          code: envelope?.code ?? `http_${res.status}`,
-          message: envelope?.message ?? res.statusText ?? 'Request failed',
-          details: envelope?.details,
-        },
-        parsed,
-      );
-    }
-
-    return parsed as T;
+    return sendJson<T>({
+      fetchImpl: this.fetchImpl,
+      url: buildRequestUrl(this.baseUrl, opts.path, opts.query),
+      method: opts.method,
+      headers,
+      body: opts.body,
+      timeoutMs: opts.timeoutMs ?? this.defaultTimeoutMs,
+      signal: opts.signal,
+      toError: (status, payload, body, retryAfterSeconds) =>
+        new CrosslyBuyerAPIError(status, payload, body, retryAfterSeconds),
+    });
   }
 }

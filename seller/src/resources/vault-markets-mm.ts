@@ -2,6 +2,8 @@ import type { HttpClient, IdempotencyOpts } from './_shared.js';
 import type {
   CreateVaultMarketMmMassCancelResponse,
   CreateVaultMarketRfqResponse,
+  GetVaultMarketFeeQuoteResponse,
+  GetVaultMarketFeeQuoteResponseMaker,
   GetVaultMarketFeeScheduleResponse,
 } from '../generated/api-types.js';
 
@@ -20,28 +22,11 @@ import type {
 export type VaultFeeRole = 'maker' | 'taker';
 export type VaultFeeProgram = 'retail' | 'volume' | 'lp' | 'dmm';
 
-export interface VaultFeeSide {
-  role: VaultFeeRole;
-  program: VaultFeeProgram;
-  rateBps: number;
-  /** Crossly One trim, per unit, already taken off. */
-  trimCents: number;
-  perUnitCents: number;
-  totalCents: number;
-}
+/** One role's fee: rate, programme, Crossly One trim (per unit, already taken off) and totals. The wire type. */
+export type VaultFeeSide = GetVaultMarketFeeQuoteResponseMaker;
 
-export interface VaultFeeQuote {
-  bookKey: string;
-  side: 'buy' | 'sell';
-  priceCents: number;
-  quantity: number;
-  maker: VaultFeeSide;
-  taker: VaultFeeSide;
-  floorBps: number;
-  /** True for a buyer: the fee is added to the price. */
-  paidOnTop: boolean;
-  programs: { lp: boolean; dmm: boolean; volumeTier: boolean; memberTier: string | null };
-}
+/** GET /v1/vault-markets/fees/quote. `paidOnTop` is true for a buyer: the fee is added to the price. The wire type. */
+export type VaultFeeQuote = GetVaultMarketFeeQuoteResponse;
 
 export type VaultFeeSchedule = GetVaultMarketFeeScheduleResponse;
 

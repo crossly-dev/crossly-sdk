@@ -5,7 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createBuyerClient, SCOPE_BY_METHOD, BUYER_SCOPES } from '../index.js';
 
-const TOKEN = 'crossly_oat_test';
+const TOKEN = 'eyJhbGciOiJFZERTQSJ9.eyJzY29wZSI6ImJ1eWVyOm9yZGVyczpyZWFkIn0.c2ln';
 
 describe('wallets', () => {
   it('reads GET /api/v1/buyer/wallet/perks', async () => {

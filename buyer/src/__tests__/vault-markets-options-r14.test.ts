@@ -12,7 +12,7 @@ describe('vaultMarkets round 14 options reads', () => {
       calls.push({ url: String(url), init });
       return new Response('{"data":[]}', { status: 200, headers: { 'content-type': 'application/json' } });
     }) as unknown as typeof fetch;
-    const v = createBuyerClient({ token: 'crossly_oat_test', fetch: impl }).vaultMarkets;
+    const v = createBuyerClient({ token: 'eyJhbGciOiJFZERTQSJ9.eyJzY29wZSI6ImJ1eWVyOm9yZGVyczpyZWFkIn0.c2ln', fetch: impl }).vaultMarkets;
     await v.optionStrategies();
     await v.optionAnalytics('a:b', { expiry: '2026-11-20' });
     await v.optionRisk({ priceShift: 0.1 });

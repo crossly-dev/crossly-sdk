@@ -11,7 +11,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createBuyerClient } from '../index.js';
 import { CrosslyBuyerAPIError, CrosslyBuyerConfigError } from '../errors.js';
 
-const TOKEN = 'crossly_oat_test';
+const TOKEN = 'eyJhbGciOiJFZERTQSJ9.eyJzY29wZSI6ImJ1eWVyOm9yZGVyczpyZWFkIn0.c2ln';
 
 /** A fetch stub that records the request and returns `body`. */
 function stubFetch(body: unknown, init: { status?: number } = {}) {
@@ -51,10 +51,23 @@ describe('token guard', () => {
       throw new Error('should have thrown');
     } catch (err) {
       const msg = (err as Error).message;
-      expect(msg).toMatch(/crossly_oat_/);
+      expect(msg).toMatch(/Atlas access token/);
       // A thrown config error can end up in a log. It must not carry the
       // whole credential with it — only enough of a prefix to identify it.
       expect(msg).not.toContain('secret-value');
+    }
+  });
+
+  it('refuses a retired crossly_oat_ token and points at the Atlas flow', () => {
+    try {
+      createBuyerClient({ token: 'crossly_oat_live_abcd1234_' + 'x'.repeat(32) });
+      throw new Error('should have thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(CrosslyBuyerConfigError);
+      const msg = (err as Error).message;
+      expect(msg).toMatch(/retired/);
+      expect(msg).toMatch(/atlas\/oauth2\/authorize/);
+      expect(msg).not.toContain('x'.repeat(32));
     }
   });
 
@@ -172,6 +185,24 @@ describe('errors', () => {
     const c = createBuyerClient({ token: TOKEN, fetch: impl });
 
     await expect(c.cart.get()).rejects.toMatchObject({ status: 502, code: 'http_502' });
+  });
+
+  it('carries Retry-After on a 429, like the seller SDK', async () => {
+    const impl = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ error: { code: 'rate_limited', message: 'Slow down' } }), {
+          status: 429,
+          headers: { 'content-type': 'application/json', 'retry-after': '7' },
+        }),
+    ) as unknown as typeof fetch;
+    const c = createBuyerClient({ token: TOKEN, fetch: impl });
+
+    await expect(c.cart.get()).rejects.toMatchObject({
+      name: 'CrosslyBuyerAPIError',
+      status: 429,
+      code: 'rate_limited',
+      retryAfterSeconds: 7,
+    });
   });
 });
 

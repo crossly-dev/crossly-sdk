@@ -3,7 +3,8 @@
  * items, actions / lookups / flow nodes (if, switch, wait, approval, loop…) pass them on through ports. An
  * "automation" is just a small workflow (trigger → action), a sale is a `sale.start` node.
  *
- * Every method maps to one /v1 endpoint: /v1/workflows*, /v1/workflow-runs*, /v1/workflow-approvals*. Build graphs
+ * Every method maps to one /v1 endpoint: /v1/workflows*, /v1/workflow-runs*, /v1/workflow-approvals*, /v1/approvals*
+ * (the unified Waiting-for-you queue: listWaiting / decideWaiting). Build graphs
  * from `catalog()` (node types, params, output fields, which platforms each node can act on), or start from
  * `templates()` + `useTemplate()`.
  *
@@ -12,7 +13,7 @@
  * converted shape. New code should use the workflow methods.
  */
 import type { HttpClient, IdempotencyOpts, JsonObject } from './_shared.js';
-import type { ActiveWorkflowSale, CreateWorkflowBody, EndedWorkflowSale, ListWorkflowApprovalsParams, ListWorkflowRunsParams, ListWorkflowsParams, PreviewExpressionBody, PreviewExpressionResult, RotatedWorkflowWebhook, TestWorkflowBody, UpdateWorkflowBody, UseTemplateBody, WorkflowApproval, WorkflowGraph, WorkflowListItem, WorkflowNodeRunsResponse, WorkflowPagination, WorkflowRecord, WorkflowRunDetail, WorkflowRunSummary, WorkflowSaveResult, WorkflowSelection, WorkflowTemplate, WorkflowTestRunResult, WorkflowValidationIssue } from './workflows-types.js';
+import type { ActiveWorkflowSale, CreateWorkflowBody, DecideWaitingBody, DraftWorkflowFromPromptBody, WorkflowDraft, ListWaitingParams, WaitingItem, WaitingKind, EndedWorkflowSale, ListWorkflowApprovalsParams, ListWorkflowRunsParams, ListWorkflowsParams, PreviewExpressionBody, PreviewExpressionResult, RotatedWorkflowWebhook, TestWorkflowBody, UpdateWorkflowBody, UseTemplateBody, WorkflowApproval, WorkflowGraph, WorkflowListItem, WorkflowNodeRunsResponse, WorkflowPagination, WorkflowRecord, WorkflowRunDetail, WorkflowRunSummary, WorkflowSaveResult, WorkflowSelection, WorkflowTemplate, WorkflowTestRunResult, WorkflowValidationIssue } from './workflows-types.js';
 import type {
   CreateWorkflowRunCancelResponse,
   CreateWorkflowRunOnResponse,
@@ -152,6 +153,20 @@ export class WorkflowsResource {
       method: 'POST',
       path: '/v1/workflows/validate',
       body: { graph },
+    });
+  }
+
+  /**
+   * Draft a workflow from a plain-language description on the store's AI provider. Saves and activates nothing:
+   * show `data.steps` to the seller, then `create({ name: data.name, graph: data.graph })` (it starts paused),
+   * `test(id, { mode: 'dry' })` to preview, and `activate(id)` once they agree.
+   */
+  draftFromPrompt(body: DraftWorkflowFromPromptBody, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: WorkflowDraft }>({
+      method: 'POST',
+      path: '/v1/workflows/draft-from-prompt',
+      body,
+      idempotencyKey: opts.idempotencyKey,
     });
   }
 
@@ -329,6 +344,29 @@ export class WorkflowsResource {
     return this.http.request<{ data: WorkflowApproval }>({
       method: 'POST',
       path: `/v1/workflow-approvals/${enc(approvalId)}/decide`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+
+  /**
+   * Everything waiting on the seller in one queue (GET /v1/approvals): workflow approvals, reprice proposals and
+   * detected events that asked first, newest first. Each item has a `kind`; decide it with `decideWaiting`.
+   */
+  listWaiting(params: ListWaitingParams = {}) {
+    const { kinds, ...rest } = params;
+    return this.http.request<{ data: WaitingItem[]; pagination?: WorkflowPagination; meta?: { unavailable?: WaitingKind[] } }>({
+      method: 'GET',
+      path: '/v1/approvals',
+      query: { ...rest, kinds: csv(kinds) },
+    });
+  }
+
+  /** Approve or reject one queue item (POST /v1/approvals/:kind/:id/decide); 409 when already decided. */
+  decideWaiting(kind: WaitingKind, id: string, body: DecideWaitingBody, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: WaitingItem }>({
+      method: 'POST',
+      path: `/v1/approvals/${enc(kind)}/${enc(id)}/decide`,
       body,
       idempotencyKey: opts.idempotencyKey,
     });

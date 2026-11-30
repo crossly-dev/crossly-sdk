@@ -107,6 +107,36 @@ export interface AiRoutingInput {
   model?: string | null;
 }
 
+/** Who runs an AI feature: the store's providers, your personal key, Crossly's credits, nobody (off), or nothing can. */
+export type AiKeySource = 'store' | 'personal' | 'crossly' | 'off' | 'none';
+
+export interface AiFeatureResolution {
+  /** An AI action id or `image-generate`. */
+  scope: string;
+  label: string;
+  group: string;
+  capability: 'text' | 'vision' | 'image';
+  enabled: boolean;
+  source: AiKeySource;
+  /** The key that would run it; null for Crossly, off and none. */
+  keyId: string | null;
+  provider: string | null;
+  model: string | null;
+  /** Crossly first: the key that takes over when the plan's allowance is used up. */
+  fallback: { source: 'store' | 'personal'; keyId: string | null; provider: string } | null;
+  /** Calls in the last `windowDays` days. */
+  calls30d: number;
+  problem: string | null;
+}
+
+export interface AiKeyResolution {
+  storefrontId: string | null;
+  windowDays: number;
+  personalKey: boolean;
+  groups: Array<{ id: string; label: string }>;
+  features: AiFeatureResolution[];
+}
+
 export interface IntegrationRow {
   kind: 'ai' | 'crm' | 'email' | 'design' | string;
   id: string;
@@ -197,6 +227,10 @@ export class AiIntegrationsResource {
       query: ownerQuery(opts),
       storefrontId: opts.storefrontId,
     });
+  }
+  /** Which key runs each AI feature (store providers, your personal key, Crossly credits) and its last-30-day calls. */
+  resolution(opts: StoreOpts = {}) {
+    return this.http.request<AiKeyResolution>({ method: 'GET', path: '/v1/ai/keys/resolution', storefrontId: opts.storefrontId });
   }
   /** Every connected integration of the store (AI, CRM, email senders, design apps), uniform rows by kind. */
   overview(opts: StoreOpts = {}) {

@@ -54,6 +54,11 @@ export interface CategoryAspectList {
   meta: { categoryId: string; path: string; ebayCategoryId: string | null };
 }
 
+/** A marketplace's own photos: the subset and order, by the listing's image URLs (feature per-marketplace-photos). */
+export interface PhotosOverride {
+  ids: string[];
+}
+
 /** Structured fields a channel app may send on listings.create / update (alongside `data` / `changes`). */
 export interface ChannelListingFields {
   /** A canonical category id (taxonomy.canonical.search). */
@@ -64,8 +69,12 @@ export interface ChannelListingFields {
   strictItemSpecifics?: boolean;
   condition?: 'new' | 'like_new' | 'good' | 'fair' | 'poor' | 'refurbished';
   brand?: string;
-  /** Per-marketplace overrides: a key replaces the master value on that marketplace only. */
-  overrides?: Record<string, Record<string, string | number | boolean>>;
+  /**
+   * Per-marketplace overrides: a key replaces the master value on that marketplace only. `photos` picks which of the
+   * listing's photos that marketplace gets and in what order: `{ depop: { photos: { ids: [<photo url>, …] } } }`
+   * (ids are the listing's image URLs; omitted = every photo in the listing's order).
+   */
+  overrides?: Record<string, Record<string, string | number | boolean | PhotosOverride>>;
   /** Preset ids from policyPresets.grouped(); null = the marketplace's own default; omitted = your default. */
   policies?: { shippingPresetId?: string | null; returnPresetId?: string | null; paymentPresetId?: string | null };
   /** Your id for the listing; a repeat create returns the existing listing (`existing: true`). */

@@ -118,6 +118,7 @@ describe('ListingsResource', () => {
     const r = new ListingsResource(http);
     await r.bulkRelist({});
     await r.bulkCrosspost({});
+    await r.bulkCrosspostPreflight({});
     await r.bulkDelist({});
     await r.bulkDelete({});
     await r.bulkUpdate({});
@@ -125,11 +126,20 @@ describe('ListingsResource', () => {
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
       'POST /v1/listings/bulk-relist',
       'POST /v1/listings/bulk-crosspost',
+      'POST /v1/listings/bulk-crosspost/preflight',
       'POST /v1/listings/bulk-delist',
       'POST /v1/listings/bulk-delete',
       'POST /v1/listings/bulk-update',
       'POST /v1/listings/bulk-check-status',
     ]);
+  });
+
+  it('bulkUpdateRows sends the rows variant of bulk-update', async () => {
+    const { http, calls } = makeSpy();
+    const r = new ListingsResource(http);
+    const rows = [{ id: 'l1', fields: { price: { action: 'set', value: 12 } } }];
+    await r.bulkUpdateRows(rows, { idempotencyKey: 'k1' });
+    expect(calls[0]).toMatchObject({ method: 'POST', path: '/v1/listings/bulk-update', body: { rows }, idempotencyKey: 'k1' });
   });
 });
 
@@ -184,6 +194,25 @@ describe('ReturnsResource', () => {
     expect(calls[2]).toMatchObject({ method: 'POST', path: '/v1/returns' });
     expect(calls[3]).toMatchObject({ method: 'PATCH', path: '/v1/returns/r1' });
   });
+
+  it('refund quote and return label paths', async () => {
+    const { http, calls } = makeSpy();
+    const r = new ReturnsResource(http);
+    await r.refundQuote('r1');
+    await r.buyLabel('r1', { sendToBuyer: true }, { idempotencyKey: 'k1' });
+    await r.sendLabel('r1');
+    await r.create({ orderId: 'o1', reasonCode: 'wrong_size', refundOnReceipt: true });
+    expect(calls[0]).toMatchObject({ method: 'GET', path: '/v1/returns/r1/refund-quote' });
+    expect(calls[1]).toMatchObject({ method: 'POST', path: '/v1/returns/r1/label', body: { sendToBuyer: true }, idempotencyKey: 'k1' });
+    expect(calls[2]).toMatchObject({ method: 'POST', path: '/v1/returns/r1/label/send' });
+    expect(calls[3]).toMatchObject({ body: { orderId: 'o1', reasonCode: 'wrong_size', refundOnReceipt: true } });
+  });
+
+  it('backToSelling reads the next steps of one return', async () => {
+    const { http, calls } = makeSpy();
+    await new ReturnsResource(http).backToSelling('r 1');
+    expect(calls[0]).toMatchObject({ method: 'GET', path: '/v1/returns/r%201/back-to-selling' });
+  });
 });
 
 describe('CustomersResource', () => {
@@ -223,6 +252,17 @@ describe('ImportsResource', () => {
     expect(calls[0]).toMatchObject({ method: 'GET', path: '/v1/imports' });
     expect(calls[1]).toMatchObject({ method: 'GET', path: '/v1/imports/imp1' });
     expect(calls[2]).toMatchObject({ method: 'POST', path: '/v1/imports' });
+  });
+
+  it('competitor posts the export with its tool and dry-run flag', async () => {
+    const { http, calls } = makeSpy();
+    await new ImportsResource(http).competitor({ csv: 'Title,Price\nA,1', tool: 'vendoo', dryRun: true }, { idempotencyKey: 'k1' });
+    expect(calls[0]).toMatchObject({
+      method: 'POST',
+      path: '/v1/imports/competitor',
+      body: { csv: 'Title,Price\nA,1', tool: 'vendoo', dryRun: true },
+      idempotencyKey: 'k1',
+    });
   });
 });
 
@@ -350,6 +390,20 @@ describe('UnitsResource', () => {
       method: 'POST',
       path: '/v1/inventory/units/lookup',
       body: { value: 'SN-1234' },
+    });
+  });
+
+  it('searches units with only the filters given', async () => {
+    const { http, calls } = makeSpy();
+    const r = new UnitsResource(http);
+    await r.search();
+    await r.search({ q: 'SN-12', status: 'returned', limit: 20, offset: 40, itemId: undefined });
+
+    expect(calls[0]).toMatchObject({ method: 'GET', path: '/v1/inventory/units', query: undefined });
+    expect(calls[1]).toMatchObject({
+      method: 'GET',
+      path: '/v1/inventory/units',
+      query: { q: 'SN-12', status: 'returned', limit: '20', offset: '40' },
     });
   });
 });

@@ -1,5 +1,6 @@
 import type { HttpClient } from './_shared.js';
 import type {
+  ApiOperations,
   CreateWorldConventionAcceptResponse,
   CreateWorldConventionApplyResponse,
   CreateWorldConventionResponse,
@@ -8,9 +9,12 @@ import type {
   ListWorldConventionExhibitorsResponse,
   ListWorldConventionMineResponse,
   ListWorldConventionsResponse,
-  UpdateGroupBuyResponse,
   UpdateWorldConventionStatusResponse,
 } from '../generated/api-types.js';
+
+/** `{ data: { ok } }`, keyed on the operation so a regenerated shape name cannot break it. */
+type WithdrawResponse = ApiOperations['createWorldConventionWithdraw']['response'];
+type PaidResponse = ApiOperations['createWorldConventionPaid']['response'];
 
 // ─── Crossly World conventions ────────────────────────────────────────────
 //
@@ -77,11 +81,11 @@ export class WorldConventionsResource {
 
   /** Withdraw or decline; as host, decline someone (username). */
   leaveConvention(id: string, opts: { username?: string; status?: 'declined' | 'withdrawn' } = {}) {
-    return this.http.request<UpdateGroupBuyResponse>({ method: 'POST', path: `/v1/world/conventions/${encodeURIComponent(id)}/withdraw`, body: opts });
+    return this.http.request<WithdrawResponse>({ method: 'POST', path: `/v1/world/conventions/${encodeURIComponent(id)}/withdraw`, body: opts });
   }
 
   /** As host, record a table fee paid off-platform (moves no money). */
   markConventionPaid(id: string, username: string) {
-    return this.http.request<UpdateGroupBuyResponse>({ method: 'POST', path: `/v1/world/conventions/${encodeURIComponent(id)}/paid`, body: { username } });
+    return this.http.request<PaidResponse>({ method: 'POST', path: `/v1/world/conventions/${encodeURIComponent(id)}/paid`, body: { username } });
   }
 }

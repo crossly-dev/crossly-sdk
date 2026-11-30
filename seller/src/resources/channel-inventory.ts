@@ -2,6 +2,9 @@ import type { HttpClient, JsonObject, IdempotencyOpts, StoreOpts } from './_shar
 
 export type OutOfStockAction = 'end' | 'zero' | 'delete';
 
+/** What a manual stock edit on the item page does to an account's live listings. */
+export type StockPush = 'always' | 'ask' | 'never';
+
 export interface ChannelInventoryPolicy {
   /** Show at most this many on the account; null = no cap. */
   quantityCap: number | null;
@@ -22,6 +25,17 @@ export interface ChannelInventoryControlsPatch {
   excludedSetIds?: string[];
   /** "Republish automatically when stock returns" for this account. */
   autoRepublish?: boolean;
+  /** "Push stock changes" for a manual stock edit here; null = follow the store default. */
+  stockPush?: StockPush | null;
+}
+
+/** The store's channel defaults (every account without its own choice follows them). */
+export interface ChannelStoreDefaults {
+  storefrontId: string | null;
+  stockPush: StockPush;
+  /** Never set: the built-in default ('ask'). */
+  isDefault: boolean;
+  updatedAt: string | null;
 }
 
 /** One platform account's inventory and restock settings in one store. */
@@ -39,6 +53,8 @@ export interface Channel {
   exclusions: { listingIds: string[]; categories: string[]; setIds: string[] };
   capabilities: { outOfStockActions: OutOfStockAction[]; nativeQuantity: boolean };
   restock: { autoRepublish: boolean; reactivatesInPlace: boolean };
+  /** `own` = the account's choice (null = follows the store), `effective` = the one that applies. */
+  stockPush: { effective: StockPush; own: StockPush | null; storeDefault: StockPush };
   isDefault: boolean;
   /** No row of its own: the values come from the store's other accounts of this platform (or the old switch). */
   inherited?: boolean;
@@ -98,6 +114,22 @@ export class ChannelInventoryResource {
     return this.http.request<JsonObject>({
       method: 'DELETE',
       path: `/v1/channel-accounts/${encodeURIComponent(accountId)}/settings`,
+      idempotencyKey: opts.idempotencyKey,
+      storefrontId: opts.storefrontId,
+    });
+  }
+
+  /** The store's channel defaults ("Push stock changes"). */
+  getStoreDefaults(opts: StoreOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/channel-accounts/defaults', storefrontId: opts.storefrontId });
+  }
+
+  /** Set the store's channel defaults. */
+  setStoreDefaults(body: { stockPush: StockPush }, opts: StoreOpts & IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'PUT',
+      path: '/v1/channel-accounts/defaults',
+      body,
       idempotencyKey: opts.idempotencyKey,
       storefrontId: opts.storefrontId,
     });

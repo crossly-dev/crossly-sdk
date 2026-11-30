@@ -1,6 +1,14 @@
 /** Customers (/v1/customers): split out of ./orders.ts, which re-exports it. */
 import type { HttpClient, IdempotencyOpts, JsonObject, PaginationParams } from './_shared.js';
-import type { CustomerDetail, CustomerListRow, CustomerProfileRefresh } from './customers-types.js';
+import type {
+  BuyerPanel,
+  CustomerDetail,
+  CustomerFlags,
+  CustomerListRow,
+  CustomerProfileRefresh,
+  SendCouponParams,
+  SendCouponResult,
+} from './customers-types.js';
 
 // ─── Customers ──────────────────────────────────────────────────────────────
 
@@ -46,6 +54,38 @@ export class CustomersResource {
       method: 'PUT',
       path: `/v1/customers/${encodeURIComponent(handle)}/notes`,
       body: { notes },
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /**
+   * The buyer panel for one buyer: orders and spend across platforms, returns, disputes, last order, loyalty tier
+   * and points, open offers, notes and flags. Answers for a buyer with no order yet. Needs `customers:read`.
+   */
+  resolve(params: { handle: string; platform?: string }) {
+    return this.http.request<BuyerPanel>({
+      method: 'GET',
+      path: '/v1/customers/resolve',
+      query: params,
+    });
+  }
+  /** Flag this buyer VIP and/or Problem buyer (either flag; the other is kept). Needs `customers:write`. */
+  setFlags(handle: string, flags: Partial<CustomerFlags>, opts: IdempotencyOpts = {}) {
+    return this.http.request<CustomerFlags>({
+      method: 'PUT',
+      path: `/v1/customers/${encodeURIComponent(handle)}/flags`,
+      body: flags,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /**
+   * Make a single-use coupon for this buyer (`quick` % off, or a copy of `discountCodeId`) and, with
+   * `conversationId`, send it as a reply in their thread. Needs `customers:write`.
+   */
+  sendCoupon(handle: string, params: SendCouponParams, opts: IdempotencyOpts = {}) {
+    return this.http.request<SendCouponResult>({
+      method: 'POST',
+      path: `/v1/customers/${encodeURIComponent(handle)}/send-coupon`,
+      body: params,
       idempotencyKey: opts.idempotencyKey,
     });
   }

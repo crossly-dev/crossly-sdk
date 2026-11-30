@@ -1,5 +1,6 @@
 import type { HttpClient, IdempotencyOpts } from './_shared.js';
 import { BuyerGiftCardsResource } from './buyer/gift-cards.js';
+import { BuyerStoreCreditResource } from './store-credit.js';
 import {
   BuyerGiftFinderResource, BuyerListingInsightsResource, BuyerSubscriptionsResource, BuyerSplitsResource,
   BuyerHuntsResource, BuyerGroupBuysResource, BuyerReturnsResource, BuyerBuybacksResource, BuyerTogetherResource,
@@ -33,28 +34,7 @@ import {
 import { BuyerSizeMemoryResource } from './buyer/size-memory.js';
 import { BuyerEventsResource } from './buyer/events.js';
 import { BuyerTradeDropsResource } from './buyer/trade-drops.js';
-import type {
-  Availability,
-  BuyResult,
-  CatalogItem,
-  CatalogSearchParams,
-  CheckoutControls,
-  FxRates,
-  LandedCostQuote,
-  ListingDetail,
-  ListingShipping,
-  Monitor,
-  MonitorKind,
-  MonitorMatch,
-  SellerTrust,
-} from './buyer/types.js';
-import type {
-  AnywhereResult,
-  LockonState,
-  ScanResult,
-  ScanSession,
-  ScanSessionDetail,
-} from './buyer/live-shop.js';
+import type { BuyResult, CheckoutControls } from './buyer/types.js';
 import { BuyerOffersResource, BuyerAuctionsResource } from './buyer/commerce.js';
 import { BuyerOrdersResource, BuyerCasesResource, BuyerFeedbackResource } from './buyer/after-purchase.js';
 import {
@@ -65,6 +45,7 @@ import {
   BuyerFollowingResource,
 } from './buyer/lists.js';
 import { BuyerBrowseResource, BuyerAccountResource } from './buyer/discover.js';
+import { BuyerCatalogSurface } from './buyer/catalog-surface.js';
 
 /**
  * The buyer surface — catalogue, monitors, and checkout.
@@ -74,6 +55,16 @@ import { BuyerBrowseResource, BuyerAccountResource } from './buyer/discover.js';
  * a seller Personal Access Token. The two are separate on purpose: a seller
  * PAT authenticating buyer calls would mean one credential that can both list
  * items in a shop and spend money in it.
+ *
+ * ── MOVING TO @crossly/buyer-sdk ─────────────────────────────────────
+ * `@crossly/buyer-sdk` (`createBuyerClient`) is the home for the buyer
+ * principal. Every member here that it now carries — the catalogue, monitors
+ * and Live Shop methods (as `catalog`, `monitors`, `liveShop`) and most
+ * sub-resources — is `@deprecated` for one release and then removed. What
+ * SPENDS money stays here and is not deprecated, because the buyer SDK
+ * guarantees it never spends: `buy`, the checkout controls, auction bids,
+ * tips, gift-card purchases, packs, layaways, rentals, subscriptions, splits,
+ * hunts, group-buy joins, the vault and market bids.
  *
  * ── AND A DIFFERENT SET OF HABITS ────────────────────────────────────
  * These are the calls people otherwise get by scraping, so they are built for
@@ -90,7 +81,9 @@ import { BuyerBrowseResource, BuyerAccountResource } from './buyer/discover.js';
  * ── WHERE THE TYPES LIVE ─────────────────────────────────────────────
  * The response shapes moved to `./buyer/types.js` (catalogue, monitors,
  * checkout) and `./buyer/live-shop.js` (scan, lock-on, HUD) to keep this file
- * under the repo's size cap. They are re-exported below, so
+ * under the repo's size cap, and the catalogue / monitor / Live Shop methods to
+ * `./buyer/catalog-surface.js` (`BuyerCatalogSurface`, which this class
+ * extends). They are re-exported below, so
  * `import type { CatalogItem } from '@crossly/sdk'` is unchanged and so is
  * every method on the class.
  */
@@ -114,34 +107,73 @@ export * from './buyer/xmarket.js';
 export * from './buyer/xmarket-extras.js';
 export * from './buyer/delivery.js';
 
-export class BuyerResource {
+export class BuyerResource extends BuyerCatalogSurface {
   // ── Sub-resources ──────────────────────────────────────────────────
   // Grouped by what the buyer is doing rather than flattened onto this class,
   // which is already the catalogue + monitors + checkout + Live Shop surface.
-  /** Offers you made; answer a seller's counter. */
+  /**
+   * Offers you made; answer a seller's counter.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.offers`; removed from this SDK in the next release.
+   */
   readonly offers: BuyerOffersResource;
   /** Auctions you are in. `bid` SPENDS MONEY if you win. */
   readonly auctions: BuyerAuctionsResource;
   /** Act on an order: eligibility, cancel, received, not-received, export, report. */
   readonly orders: BuyerOrdersResource;
-  /** The resolution center. */
+  /**
+   * The resolution center.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.cases`; removed from this SDK in the next release.
+   */
   readonly cases: BuyerCasesResource;
-  /** Feedback owed and left. */
+  /**
+   * Feedback owed and left.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.feedback`; removed from this SDK in the next release.
+   */
   readonly feedback: BuyerFeedbackResource;
+  /**
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.savedForLater`; removed from this SDK in the next release.
+   */
   readonly savedForLater: BuyerSavedForLaterResource;
+  /**
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.totalRequests`; removed from this SDK in the next release.
+   */
   readonly totalRequests: BuyerTotalRequestsResource;
-  /** Wishlist management (rename, share, delete, remove items). */
+  /**
+   * Wishlist management (rename, share, delete, remove items).
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.wishlists`; removed from this SDK in the next release.
+   */
   readonly wishlists: BuyerWishlistsResource;
-  /** Recently viewed. */
+  /**
+   * Recently viewed.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.history`; removed from this SDK in the next release.
+   */
   readonly history: BuyerHistoryResource;
-  /** Sellers you follow. */
+  /**
+   * Sellers you follow.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.following`; removed from this SDK in the next release.
+   */
   readonly following: BuyerFollowingResource;
-  /** Browse with the shop's filters, seller search, sold history. */
+  /**
+   * Browse with the shop's filters, seller search, sold history.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.browse`; removed from this SDK in the next release.
+   */
   readonly browse: BuyerBrowseResource;
-  /** Account badge counts. */
+  /**
+   * Account badge counts.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.account`; removed from this SDK in the next release.
+   */
   readonly account: BuyerAccountResource;
 
-  constructor(private http: HttpClient) {
+  constructor(http: HttpClient) {
+    super(http);
     // Assigned here, not as field initialisers: with define-semantics class
     // fields an initialiser runs before the `http` parameter property is set.
     this.offers = new BuyerOffersResource(http);
@@ -166,10 +198,23 @@ export class BuyerResource {
     return new BuyerGiftCardsResource(this.http);
   }
 
+  /** Your store credit at every store (spent automatically on that store's items at checkout). `buyer:wallet:read`. */
+  get storeCredit(): BuyerStoreCreditResource {
+    return new BuyerStoreCreditResource(this.http);
+  }
+
   // Cross-marketplace buyer features (./buyer/xmarket.ts) — getters, like giftCards.
-  /** Gift finder: recipient, interest, budget → live listings. */
+  /**
+   * Gift finder: recipient, interest, budget → live listings.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.giftFinder`; removed from this SDK in the next release.
+   */
   get giftFinder(): BuyerGiftFinderResource { return new BuyerGiftFinderResource(this.http); }
-  /** Fit, resale value, impact, bought-together, reviews, quick questions, breaks, group buy for one listing. */
+  /**
+   * Fit, resale value, impact, bought-together, reviews, quick questions, breaks, group buy for one listing.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.listingInsights`; removed from this SDK in the next release.
+   */
   get listingInsights(): BuyerListingInsightsResource { return new BuyerListingInsightsResource(this.http); }
   /** Subscribe & save standing orders. */
   get subscriptions(): BuyerSubscriptionsResource { return new BuyerSubscriptionsResource(this.http); }
@@ -179,372 +224,182 @@ export class BuyerResource {
   get hunts(): BuyerHuntsResource { return new BuyerHuntsResource(this.http); }
   /** Group buys: the more who join, the lower the price. */
   get groupBuys(): BuyerGroupBuysResource { return new BuyerGroupBuysResource(this.http); }
-  /** Returns under the seller's policy, and try at home. */
+  /**
+   * Returns under the seller's policy, and try at home.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.returns`; removed from this SDK in the next release.
+   */
   get returns(): BuyerReturnsResource { return new BuyerReturnsResource(this.http); }
-  /** Buyback guarantees. */
+  /**
+   * Buyback guarantees.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.buybacks`; removed from this SDK in the next release.
+   */
   get buybacks(): BuyerBuybacksResource { return new BuyerBuybacksResource(this.http); }
-  /** Cart optimizer: the cheapest delivered basket for a shopping list. */
+  /**
+   * Cart optimizer: the cheapest delivered basket for a shopping list.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.cartOptimizer`; removed from this SDK in the next release.
+   */
   get cartOptimizer(): BuyerCartOptimizerResource { return new BuyerCartOptimizerResource(this.http); }
-  /** The cart: add (one option, on a listing with options), read, remove. */ get cart(): BuyerCartResource { return new BuyerCartResource(this.http); }
-  /** Instant offers on your collection: top bid + Crossly's store-credit offer. */
+  /**
+   * The cart: add (one option, on a listing with options), read, remove.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.cart`; removed from this SDK in the next release.
+   */
+  get cart(): BuyerCartResource { return new BuyerCartResource(this.http); }
+  /**
+   * Instant offers on your collection: top bid + Crossly's store-credit offer.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.instantOffers`; removed from this SDK in the next release.
+   */
   get instantOffers(): BuyerInstantOffersResource { return new BuyerInstantOffersResource(this.http); }
-  /** Set completion from your collection, and set leaderboards. */
+  /**
+   * Set completion from your collection, and set leaderboards.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.collectionSets`; removed from this SDK in the next release.
+   */
   get collectionSets(): BuyerCollectionSetsResource { return new BuyerCollectionSetsResource(this.http); }
   /** Your Crossly vault: authenticated items stored for you — sell without shipping, or ship home. */
   get vault(): BuyerVaultResource { return new BuyerVaultResource(this.http); }
-  /** Trade drops and pre-books open to you (a pre-book reserves with a deposit at checkout). */ get tradeDrops(): BuyerTradeDropsResource { return new BuyerTradeDropsResource(this.http); }
+  /**
+   * Trade drops and pre-books open to you (a pre-book reserves with a deposit at checkout).
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.tradeDrops`; removed from this SDK in the next release.
+   */
+  get tradeDrops(): BuyerTradeDropsResource { return new BuyerTradeDropsResource(this.http); }
   /** Packs with published odds; provably-fair pulls into your vault, sell-back for credit. */
   get packs(): BuyerPacksResource { return new BuyerPacksResource(this.http); }
-  /** Spoken listing summaries (accessibility): grounded text + its recording. */
+  /**
+   * Spoken listing summaries (accessibility): grounded text + its recording.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.audioSummaries`; removed from this SDK in the next release.
+   */
   get audioSummaries(): BuyerAudioSummariesResource { return new BuyerAudioSummariesResource(this.http); }
-  /** Extended warranties bought at checkout: list, cancel for the insurer's refund. */
+  /**
+   * Extended warranties bought at checkout: list, cancel for the insurer's refund.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.protectionPlans`; removed from this SDK in the next release.
+   */
   get protectionPlans(): BuyerProtectionPlansResource { return new BuyerProtectionPlansResource(this.http); }
-  /** AI try-on of a wearable on the buyer's own photo. */
+  /**
+   * AI try-on of a wearable on the buyer's own photo.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.tryOn`; removed from this SDK in the next release.
+   */
   get tryOn(): BuyerTryOnResource { return new BuyerTryOnResource(this.http); }
-  /** Paying with USDC: availability, networks and the per-order limit. */
+  /**
+   * Paying with USDC: availability, networks and the per-order limit.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.usdc`; removed from this SDK in the next release.
+   */
   get usdc(): BuyerUsdcResource { return new BuyerUsdcResource(this.http); }
-  /** Product passports: what a tag opens; claim one as the item's current owner. */
+  /**
+   * Product passports: what a tag opens; claim one as the item's current owner.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.passports`; removed from this SDK in the next release.
+   */
   get passports(): BuyerPassportsResource { return new BuyerPassportsResource(this.http); }
-  /** Live shows: lineups, "sold here" replay moments, one box per show, gifts sent. */
+  /**
+   * Live shows: lineups, "sold here" replay moments, one box per show, gifts sent.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.liveShows`; removed from this SDK in the next release.
+   */
   get liveShows(): BuyerLiveShowsResource { return new BuyerLiveShowsResource(this.http); }
-  /** Friends in your chats and shared wishlists. */
+  /**
+   * Friends in your chats and shared wishlists.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.friends`; removed from this SDK in the next release.
+   */
   get friends(): BuyerFriendsResource { return new BuyerFriendsResource(this.http); }
-  /** Outfit boards: collages of listings, shareable. */
+  /**
+   * Outfit boards: collages of listings, shareable.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.boards`; removed from this SDK in the next release.
+   */
   get boards(): BuyerBoardsResource { return new BuyerBoardsResource(this.http); }
-  /** Shop the look: listings tagged on story and lookbook photos. */
+  /**
+   * Shop the look: listings tagged on story and lookbook photos.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.looks`; removed from this SDK in the next release.
+   */
   get looks(): BuyerLooksResource { return new BuyerLooksResource(this.http); }
-  /** Sellers' loyalty clubs: tiers, your standing, join and leave. */
-  get clubs(): BuyerClubsResource { return new BuyerClubsResource(this.http); } /** Own-price match + price protection. */ get pricing(): BuyerPricingResource { return new BuyerPricingResource(this.http); } /** Ask sellers for videos. */ get videos(): BuyerVideoRequestsResource { return new BuyerVideoRequestsResource(this.http); } /** Gift registries. */ get registries(): BuyerRegistriesResource { return new BuyerRegistriesResource(this.http); } /** Layaway. */ get layaways(): BuyerLayawaysResource { return new BuyerLayawaysResource(this.http); } /** Rent instead of buy. */ get rentals(): BuyerRentalsResource { return new BuyerRentalsResource(this.http); } /** Seller events: find, read, RSVP. */ get events(): BuyerEventsResource { return new BuyerEventsResource(this.http); } /** Size memory: your size, learned from what you kept. */ get sizeMemory(): BuyerSizeMemoryResource { return new BuyerSizeMemoryResource(this.http); }
-  /** Shop-together rooms. */
+  /**
+   * Sellers' loyalty clubs: tiers, your standing, join and leave.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.clubs`; removed from this SDK in the next release.
+   */
+  get clubs(): BuyerClubsResource { return new BuyerClubsResource(this.http); }
+  /**
+   * Own-price match + price protection.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.pricing`; removed from this SDK in the next release.
+   */
+  get pricing(): BuyerPricingResource { return new BuyerPricingResource(this.http); }
+  /**
+   * Ask sellers for videos.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.videos`; removed from this SDK in the next release.
+   */
+  get videos(): BuyerVideoRequestsResource { return new BuyerVideoRequestsResource(this.http); }
+  /**
+   * Gift registries.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.registries`; removed from this SDK in the next release.
+   */
+  get registries(): BuyerRegistriesResource { return new BuyerRegistriesResource(this.http); } /** Layaway. */ get layaways(): BuyerLayawaysResource { return new BuyerLayawaysResource(this.http); } /** Rent instead of buy. */ get rentals(): BuyerRentalsResource { return new BuyerRentalsResource(this.http); }
+  /**
+   * Seller events: find, read, RSVP.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.events`; removed from this SDK in the next release.
+   */
+  get events(): BuyerEventsResource { return new BuyerEventsResource(this.http); }
+  /**
+   * Size memory: your size, learned from what you kept.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.sizeMemory`; removed from this SDK in the next release.
+   */
+  get sizeMemory(): BuyerSizeMemoryResource { return new BuyerSizeMemoryResource(this.http); }
+  /**
+   * Shop-together rooms.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.together`; removed from this SDK in the next release.
+   */
   get together(): BuyerTogetherResource { return new BuyerTogetherResource(this.http); }
   /** Subscribe offer, footprint, buybacks, splits, return quotes, owner stories, downloads. */
   get purchaseExtras(): BuyerPurchaseExtrasResource { return new BuyerPurchaseExtrasResource(this.http); }
-  /** Saved reference garments for fit comparison. */
+  /**
+   * Saved reference garments for fit comparison.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.fit`; removed from this SDK in the next release.
+   */
   get fit(): BuyerFitResource { return new BuyerFitResource(this.http); }
-  /** Card breaks you are in; hold a pick-your-spot spot. */
+  /**
+   * Card breaks you are in; hold a pick-your-spot spot.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.breaks`; removed from this SDK in the next release.
+   */
   get breaks(): BuyerBreaksResource { return new BuyerBreaksResource(this.http); }
-  /** One shop-together room: board, votes, chat. */
+  /**
+   * One shop-together room: board, votes, chat.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.room`; removed from this SDK in the next release.
+   */
   get room(): BuyerRoomResource { return new BuyerRoomResource(this.http); }
-  /** Parties, the price guide, creator storefronts. */
+  /**
+   * Parties, the price guide, creator storefronts.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.discoverMore`; removed from this SDK in the next release.
+   */
   get discoverMore(): BuyerDiscoverMoreResource { return new BuyerDiscoverMoreResource(this.http); }
   /** Market watches and fixed-price bids. */
   get market(): BuyerMarketResource { return new BuyerMarketResource(this.http); }
-  /** Pickup points, where a purchase is going, ship-together consolidations. */
+  /**
+   * Pickup points, where a purchase is going, ship-together consolidations.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.delivery`; removed from this SDK in the next release.
+   */
   get delivery(): BuyerDeliveryResource { return new BuyerDeliveryResource(this.http); }
-
-  // ── Catalogue ──────────────────────────────────────────────────────
-
-  /**
-   * Search the catalogue. Requires `buyer:catalog:read`.
-   *
-   * `meta.nextCursor` is the next page; absent when the walk is done.
-   */
-  search(params: CatalogSearchParams = {}) {
-    return this.http.request<{ data: CatalogItem[]; meta?: { nextCursor: string | null } }>({
-      method: 'GET',
-      path: '/v1/buyer/catalog/search',
-      query: params as Record<string, unknown>,
-    });
-  }
-
-  /** One listing, in full. Resolves even when sold or delisted. */
-  /**
-   * Seller at a glance: member since, completed sales, independent rating,
-   * typical handling time, dispute rate, trust tier, badges, and `summary` —
-   * the plain sentences the shop profile shows. Recorded facts only.
-   */
-  sellerTrust(username: string) {
-    return this.http.request<{ data: SellerTrust }>({
-      method: 'GET',
-      path: `/v1/buyer/sellers/${encodeURIComponent(username)}/trust`,
-    });
-  }
-
-  getListing(slug: string) {
-    return this.http.request<ListingDetail>({
-      method: 'GET',
-      path: `/v1/buyer/catalog/listings/${encodeURIComponent(slug)}`,
-    });
-  }
-
-  /**
-   * Is it buyable, and at what price.
-   *
-   * The cheapest call in the API, and the one to poll if you are going to
-   * poll — one indexed row and an ETag. A monitor is still better.
-   */
-  availability(slug: string) {
-    return this.http.request<Availability>({
-      method: 'GET',
-      path: `/v1/buyer/catalog/listings/${encodeURIComponent(slug)}/availability`,
-    });
-  }
-
-  /**
-   * Every shipping service (Standard / Expedited / international) the seller
-   * offers to a destination, priced for `quantity`. `zip` is required for a
-   * domestic quote. Pass a service `id` as `shippingServiceId` to `buy()`.
-   */
-  shipping(slug: string, params: { zip?: string; country?: string; quantity?: number } = {}) {
-    return this.http.request<ListingShipping>({
-      method: 'GET',
-      path: `/v1/buyer/catalog/listings/${encodeURIComponent(slug)}/shipping`,
-      query: params as Record<string, unknown>,
-    });
-  }
-
-  /**
-   * Import duties, taxes and fees to `country` (ISO-2), and whether checkout
-   * charges them (DDP) or they are due on delivery (DDU). Throws a 503
-   * (`missingEnv`) where landed-cost quoting is not configured.
-   */
-  landedCost(slug: string, params: { country: string; postalCode?: string; quantity?: number }) {
-    return this.http.request<LandedCostQuote>({
-      method: 'GET',
-      path: `/v1/buyer/listings/${encodeURIComponent(slug)}/landed-cost`,
-      query: params as Record<string, unknown>,
-    });
-  }
-
-  /** Brands, categories and conditions that currently have stock. */
-  facets() {
-    return this.http.request<{
-      brands: { value: string; count: number }[];
-      conditions: { value: string; count: number }[];
-      categories: { value: string; count: number }[];
-    }>({ method: 'GET', path: '/v1/buyer/catalog/facets' });
-  }
-
-  /**
-   * Display-only exchange rates: units of each currency per 1 USD, from the
-   * European Central Bank's daily reference rates. For showing an
-   * approximate price ("≈ €42.10") — every charge is in US dollars.
-   * Requires `buyer:catalog:read`.
-   */
-  fxRates() {
-    return this.http.request<FxRates>({
-      method: 'GET',
-      path: '/v1/buyer/catalog/fx',
-    });
-  }
-
-  // ── Monitors ───────────────────────────────────────────────────────
-
-  /** Your monitors. Requires `buyer:monitors:read`. */
-  listMonitors() {
-    return this.http.request<{ data: Monitor[] }>({
-      method: 'GET',
-      path: '/v1/buyer/monitors',
-    });
-  }
-
-  /**
-   * Watch a search. Requires `buyer:monitors:write`.
-   *
-   * Works immediately — there is no review step. Two things worth knowing:
-   *
-   *   - `webhookSecret` comes back HERE and nowhere else.
-   *   - The first sweep SEEDS without notifying. A restock alert created while
-   *     the item is in stock has not observed a restock, and a new-listing
-   *     monitor would otherwise deliver the entire back catalogue at once.
-   *
-   * `back_in_stock` must name one listing via `query.slug`.
-   */
-  createMonitor(input: {
-    name: string;
-    kind: MonitorKind;
-    query?: Record<string, unknown>;
-    delivery?: 'webhook' | 'poll';
-    webhookUrl?: string;
-  }) {
-    return this.http.request<Monitor>({
-      method: 'POST',
-      path: '/v1/buyer/monitors',
-      body: input,
-    });
-  }
-
-  /**
-   * What a monitor has matched.
-   *
-   * The read side of a `poll` monitor, and an audit trail for a `webhook` one
-   * — a delivery you missed is not data you lost.
-   */
-  monitorMatches(id: string) {
-    return this.http.request<{ data: MonitorMatch[] }>({
-      method: 'GET',
-      path: `/v1/buyer/monitors/${encodeURIComponent(id)}/matches`,
-    });
-  }
-
-  /** Pause, resume or rename. Resuming clears a delivery-failure pause. */
-  updateMonitor(id: string, patch: { name?: string; active?: boolean }) {
-    return this.http.request<Monitor>({
-      method: 'PATCH',
-      path: `/v1/buyer/monitors/${encodeURIComponent(id)}`,
-      body: patch,
-    });
-  }
-
-  /** Delete a monitor. Answers 204. */
-  deleteMonitor(id: string) {
-    return this.http.request<void>({
-      method: 'DELETE',
-      path: `/v1/buyer/monitors/${encodeURIComponent(id)}`,
-    });
-  }
-
-  // ── Where is this cheapest, anywhere ───────────────────────────────
-
-  /**
-   * Cheapest source for an item — Crossly first, then other retailers.
-   *
-   * Offsite offers are ranked CHEAPEST-FIRST; commission only ever breaks a
-   * sub-$1 tie, and Crossly gets a $1 preference and no more. Check
-   * `shippingUnknown` before presenting a total as delivered.
-   */
-  anywhere(params: {
-    ns: string;
-    value: string;
-    pagePriceCents?: number;
-    currency?: string;
-  }) {
-    return this.http.request<AnywhereResult>({
-      method: 'GET',
-      path: '/v1/buyer/anywhere',
-      query: params as Record<string, unknown>,
-    });
-  }
-
-  // ── Live Shop ──────────────────────────────────────────────────────
-
-  /**
-   * Identify a held object and get a HUD-ready answer.
-   *
-   * A decoded BARCODE resolves in ~50ms for nothing. A photo falls back to
-   * self-hosted CLIP, then to a vision model (capped per buyer per day).
-   * A vision label names the thing; it never drives a price comparison.
-   */
-  identify(input: {
-    identifier?: { ns: string; value: string };
-    imageBase64?: string;
-    pagePriceCents?: number;
-    currency?: string;
-    sessionId?: string;
-    /** Opt out of the one rung that costs money. */
-    allowVision?: boolean;
-  }) {
-    return this.http.request<ScanResult>({
-      method: 'POST',
-      path: '/v1/buyer/identify',
-      body: input,
-    });
-  }
-
-  /** One-shot scan. Prefer `identify` — it runs the full cost ladder. */
-  scan(input: {
-    identifier?: { ns: string; value: string };
-    imageBase64?: string;
-    pagePriceCents?: number;
-    currency?: string;
-    sessionId?: string;
-  }) {
-    return this.http.request<ScanResult>({
-      method: 'POST',
-      path: '/v1/buyer/scan',
-      body: input,
-    });
-  }
-
-  /** Open a shopping trip. Opening one CLOSES any other live session. */
-  startScanSession(input: { device?: 'glasses' | 'phone'; label?: string } = {}) {
-    return this.http.request<ScanSession>({
-      method: 'POST',
-      path: '/v1/buyer/scan/sessions',
-      body: input,
-    });
-  }
-
-  endScanSession(id: string) {
-    return this.http.request<ScanSession>({
-      method: 'POST',
-      path: `/v1/buyer/scan/sessions/${encodeURIComponent(id)}/end`,
-    });
-  }
-
-  listScanSessions() {
-    return this.http.request<{ data: ScanSession[] }>({
-      method: 'GET',
-      path: '/v1/buyer/scan/sessions',
-    });
-  }
-
-  /** One trip and everything it found. Verdicts are as-given, never re-priced. */
-  getScanSession(id: string) {
-    return this.http.request<ScanSessionDetail>({
-      method: 'GET',
-      path: `/v1/buyer/scan/sessions/${encodeURIComponent(id)}`,
-    });
-  }
-
-  // ── Lock-on ────────────────────────────────────────────────────────
-
-  /** Lock on to an object the buyer is holding. */
-  startLockon(input: { sessionId: string }) {
-    return this.http.request<{ id: string; status: string }>({
-      method: 'POST',
-      path: '/v1/buyer/lockons',
-      body: input,
-    });
-  }
-
-  /**
-   * Add what a frame revealed, and get the current best answer.
-   *
-   * Send only what you LEARNED — a decoded barcode, newly-read OCR text, or a
-   * frame when neither settled it. Do NOT post every frame: tracking and
-   * decoding are on-device and free, and this endpoint is for evidence, not
-   * video. Evidence is ranked, so a late weak reading cannot overwrite a
-   * strong early one.
-   */
-  observeLockon(
-    id: string,
-    input: {
-      barcode?: { ns: string; value: string };
-      ocrText?: string;
-      attributes?: {
-        brand?: string;
-        model?: string;
-        size?: string;
-        colour?: string;
-        tokens?: string[];
-      };
-      imageBase64?: string;
-      pagePriceCents?: number;
-      currency?: string;
-    },
-  ) {
-    return this.http.request<LockonState>({
-      method: 'POST',
-      path: `/v1/buyer/lockons/${encodeURIComponent(id)}/observe`,
-      body: input,
-    });
-  }
-
-  /**
-   * The buyer picked a candidate.
-   *
-   * Promotes a text match to a CONFIRMED identity — validated against the
-   * candidates actually offered, so it cannot be claimed about an arbitrary
-   * product.
-   */
-  confirmLockon(id: string, input: { ns: string; value: string }) {
-    return this.http.request<LockonState>({
-      method: 'POST',
-      path: `/v1/buyer/lockons/${encodeURIComponent(id)}/confirm`,
-      body: input,
-    });
-  }
 
   // ── Checkout ───────────────────────────────────────────────────────
 

@@ -1,14 +1,21 @@
 import type { HttpClient, IdempotencyOpts, JsonObject, PaginationParams, Platform } from './_shared.js';
+import { OrderCancelRequestsResource } from './order-cancel-requests.js';
 import { OrderChatResource } from './order-chat.js';
 import type { OrderRefund, OrderRefundOptions } from './order-refund-types.js';
 import { OrderTrackingResource } from './order-tracking.js';
+import { OrdersBulkResource } from './orders-bulk.js';
+import { OrdersShipGroupsResource } from './orders-ship-groups.js';
 import { PlatformLabelResource } from './platform-label.js';
 import { PrintStationResource } from './print-station.js';
 
 export type { OrderRefund, OrderRefundOptions } from './order-refund-types.js';
+export type { BulkCancelResult, BulkMessageResult, BulkOrderOutcome, BulkStatusResult } from './orders-bulk.js';
+export type { ShipGroup, ShipGroupLabelResult, ShipGroupOrder } from './orders-ship-groups.js';
+import type { RatesInput, ShippingProtection } from './shipping-add-ons-types.js';
+export type { CustomsContentsType, CustomsDeclarationInput, CustomsItem, EelPfcCode, RatesInput, ShippingAddOns, ShippingProtection, ShippingSignature } from './shipping-add-ons-types.js';
 
-import type { OrderListFilters, OrderRecord, ReturnRequest, SaleRecord, SchedulePickupInput } from './orders-types.js';
-export type { AppShare, OrderBuyerCompany, OrderLineItem, OrderListFilters, OrderRecord, OrderTradeFacts, ReturnRequest, SaleRecord, SchedulePickupInput } from './orders-types.js';
+import type { OrderListFilters, OrderRecord, SaleRecord, SchedulePickupInput } from './orders-types.js';
+export type { AppShare, OrderBuyerCompany, OrderLineItem, OrderListFilters, OrderRecord, OrderTradeFacts, ReturnCreateInput, ReturnLabel, ReturnReasonCode, ReturnRefundQuote, ReturnRequest, ReturnUpdateInput, SaleRecord, SchedulePickupInput } from './orders-types.js';
 
 export class OrdersResource {
   constructor(private http: HttpClient) {}
@@ -42,6 +49,10 @@ export class OrdersResource {
       method: 'GET',
       path: `/v1/orders/${encodeURIComponent(id)}/shipments`,
     });
+  }
+  /** Insurance, signature and (across a border) customs starting values for this order's label. */
+  shippingProtection(id: string) {
+    return this.http.request<ShippingProtection>({ method: 'GET', path: `/v1/orders/${encodeURIComponent(id)}/shipping-protection` });
   }
   /**
    * The parcel Crossly suggests for this order's label. `source: 'learned'` is what this item shipped in its last
@@ -81,11 +92,14 @@ export class OrdersResource {
       },
     });
   }
-  /** Pack mode: does the scanned code (SKU, custom label or Crossly item id) belong in this order? */
+  /** Pack mode: does the scanned SKU / item id, or a unit's serial or passport (attached on a match), fit this order? */
   verifyPackScan(id: string, code: string, opts: IdempotencyOpts = {}) {
+    type Unit = { unitId: string; serial: string | null; passportCode: string | null; unitsPacked: number };
+    type Match = 'sku' | 'custom_label' | 'item_id' | 'serial' | 'passport';
+    type Refusal = 'wrong_item' | 'no_item' | 'unit_unavailable' | 'order_complete';
     return this.http.request<
-      | { ok: true; orderId: string; matchedBy: 'sku' | 'custom_label' | 'item_id'; title: string; expectedQuantity: number }
-      | { ok: false; orderId: string; reason: 'wrong_item' | 'no_item'; expected: { title: string; sku: string | null } | null }
+      | { ok: true; orderId: string; matchedBy: Match; title: string; expectedQuantity: number; unit?: Unit }
+      | { ok: false; orderId: string; reason: Refusal; expected: { title: string; sku: string | null } | null }
     >({ method: 'POST', path: `/v1/orders/${encodeURIComponent(id)}/pack-scan`, body: { code }, idempotencyKey: opts.idempotencyKey });
   }
   submitTracking(
@@ -302,7 +316,8 @@ export class OrdersResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
-  rates(id: string, body: JsonObject, opts: IdempotencyOpts = {}) {
+  /** Quote a label. Insurance / signature / customs are priced into every rate; omitted = the store's rules. */
+  rates(id: string, body: RatesInput | JsonObject, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
       method: 'POST',
       path: `/v1/orders/${encodeURIComponent(id)}/rates`,
@@ -375,11 +390,15 @@ export class OrdersResource {
   get orderChat(): OrderChatResource {
     return new OrderChatResource(this.http);
   }
-  /** Tracking already on the marketplace: `correct` a wrong number (`/v1/orders/:id/correct-tracking`). */
   /** Labels to your print agent and weights off your scale (audit4 D6). */
-  get printStation(): PrintStationResource {
-    return new PrintStationResource(this.http);
-  }
+  get printStation(): PrintStationResource { return new PrintStationResource(this.http); }
+  /** Message buyers, mark delivered/completed, reprint labels, cancel — on a selection of orders. */
+  get bulk(): OrdersBulkResource { return new OrdersBulkResource(this.http); }
+  /** Ship together: unshipped orders to one buyer/address as one parcel with one label (`/v1/orders/ship-groups`). */
+  get shipGroups(): OrdersShipGroupsResource { return new OrdersShipGroupsResource(this.http); }
+  /** A buyer's cancel request on an order: list the open ones, read one, approve or decline it (`/v1/orders/:id/cancel-request`). */
+  get cancelRequests(): OrderCancelRequestsResource { return new OrderCancelRequestsResource(this.http); }
+  /** Tracking already on the marketplace: `correct` a wrong number (`/v1/orders/:id/correct-tracking`). */
   get tracking(): OrderTrackingResource {
     return new OrderTrackingResource(this.http);
   }
@@ -579,62 +598,8 @@ export class SalesResource {
 
 // ─── Inbox ──────────────────────────────────────────────────────────────────
 
-export class ReturnsResource {
-  constructor(private http: HttpClient) {}
-
-  /** `assignee`: work assignment, 'me', 'none', 'any' or a team member id (see `workAssignment`). */
-  list(params: PaginationParams & { status?: string; assignee?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/returns', query: params });
-  }
-  /** OPEN return requests buyers made on the Crossly marketplace, newest first. */
-  listRequests(params: PaginationParams = {}) {
-    return this.http.request<{ data: ReturnRequest[]; pagination: { page: number; limit: number } }>({
-      method: 'GET',
-      path: '/v1/returns',
-      query: { ...params, source: 'request' },
-    });
-  }
-  /**
-   * Accept a return request: a prepaid return label + a linked return record,
-   * and optionally a refund now (`refund.amount` in dollars; needs orders:refund).
-   * Without one, the rest is refunded when the return is delivered.
-   */
-  accept(id: string, body: { refund?: { amount?: number; reason?: string } } = {}, opts: IdempotencyOpts = {}) {
-    return this.http.request<ReturnRequest & { labelUrl: string | null; refund: JsonObject | null }>({
-      method: 'POST',
-      path: `/v1/returns/${encodeURIComponent(id)}/accept`,
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  /** Decline with a reason the buyer reads. Does not close it: the buyer can ask Crossly to decide. */
-  decline(id: string, body: { reason: string }, opts: IdempotencyOpts = {}) {
-    return this.http.request<ReturnRequest>({
-      method: 'POST',
-      path: `/v1/returns/${encodeURIComponent(id)}/decline`,
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  get(id: string) {
-    return this.http.request<JsonObject>({ method: 'GET', path: `/v1/returns/${encodeURIComponent(id)}` });
-  }
-  create(body: { orderId: string; reason?: string }, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'POST',
-      path: '/v1/returns',
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-  update(id: string, body: JsonObject, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({
-      method: 'PATCH',
-      path: `/v1/returns/${encodeURIComponent(id)}`,
-      body,
-      idempotencyKey: opts.idempotencyKey,
-    });
-  }
-}
+// ReturnsResource lives in ./returns.ts (re-exported here for the barrels that read it from this file).
+export { ReturnsResource } from './returns.js';
+export type { ReturnBackToSelling } from './returns.js';
 
 export { CustomersResource } from './customers.js';

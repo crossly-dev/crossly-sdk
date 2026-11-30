@@ -65,6 +65,25 @@ export interface SitePage {
   sections: SiteSection[];
 }
 
+/** The seller's own pixels (IDs only; the site builds every snippet) and the cookie banner in front of them. */
+export interface SiteTracking {
+  /** `G-XXXXXXX`. */
+  ga4Id: string | null;
+  /** Digits. */
+  metaPixelId: string | null;
+  /** Upper-case letters and digits. */
+  tiktokPixelId: string | null;
+  /** Digits. */
+  pinterestTagId: string | null;
+  /** `AW-123456789`. */
+  googleAdsId: string | null;
+  /** The purchase conversion label (after the slash in `AW-…/label`). */
+  googleAdsConversionLabel: string | null;
+  /** 'banner': nothing loads until the visitor accepts; 'off': pixels load at once. */
+  consentMode: 'banner' | 'off';
+  consentCopy: { message: string; acceptLabel: string; declineLabel: string };
+}
+
 /** A complete website design. Save it back whole: `draft` validates every field. */
 export interface SiteDesign {
   version: 1;
@@ -74,6 +93,8 @@ export interface SiteDesign {
   footer: Record<string, unknown>;
   popup: Record<string, unknown>;
   seo: { title: string; description: string; ogImageUrl: string | null; faviconUrl: string | null };
+  /** Pixel IDs and the cookie banner. Optional on a save: a design sent without it keeps the current one. */
+  tracking?: SiteTracking;
   pages: SitePage[];
   templates: Record<string, unknown>;
 }
@@ -137,6 +158,50 @@ export interface ShopProfile {
   blocks: { kind: ProfileBlock; visible: boolean }[];
   allItems: { sort: ListingSort; showTagFilters: boolean; showCategoryFilters: boolean; programChips?: string[] };
   linkWebsite: boolean;
+  /** Load the published website's pixels (behind its cookie banner) on this page too. Optional on a save (default false). */
+  useSiteTracking?: boolean;
+}
+
+/* ------------------------------------------------------------ Journal (site-blog-pages) */
+
+/** A Journal post's content: what the editor edits and Publish copies live. */
+export interface SitePostContent {
+  /** ≤ 140. */
+  title: string;
+  /** ≤ 400. */
+  excerpt: string;
+  coverImageUrl: string | null;
+  /** ≤ 12 tags of ≤ 40. */
+  tags: string[];
+  seo: { title: string; description: string } | null;
+  /** Sections from the site's section library (product_grid, rich_text, lookbooks, ...); ≤ 30. */
+  sections: SiteSection[];
+}
+
+export interface SitePost {
+  id: string;
+  /** lowercase-kebab, unique per store: the post is at /journal/:slug. */
+  slug: string;
+  status: 'draft' | 'published';
+  draft: SitePostContent;
+  published: SitePostContent | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  hasUnpublishedChanges: boolean;
+}
+
+export interface SitePostSummary {
+  id: string;
+  slug: string;
+  status: 'draft' | 'published';
+  title: string;
+  excerpt: string;
+  coverImageUrl: string | null;
+  tags: string[];
+  publishedAt: string | null;
+  updatedAt: string;
+  hasUnpublishedChanges: boolean;
 }
 
 export class StorefrontSiteResource {
@@ -210,6 +275,39 @@ export class StorefrontSiteResource {
   /** Profile shelves proposed from your inventory (not saved). */
   suggestShelves() {
     return this.http.request<{ data: { shelves: ShopProfile['shelves'] } }>({ method: 'POST', path: '/v1/storefront/profile/suggest-shelves' });
+  }
+
+  /** Journal posts (drafts and published), newest change first. */
+  listPosts() {
+    return this.http.request<{ data: SitePostSummary[] }>({ method: 'GET', path: '/v1/storefront/site/posts' });
+  }
+
+  /** A new draft post; the slug comes from the title when omitted. */
+  createPost(body: { slug?: string; content?: SitePostContent } = {}, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: SitePost }>({ method: 'POST', path: '/v1/storefront/site/posts', body, idempotencyKey: opts.idempotencyKey });
+  }
+
+  getPost(id: string) {
+    return this.http.request<{ data: SitePost }>({ method: 'GET', path: `/v1/storefront/site/posts/${encodeURIComponent(id)}` });
+  }
+
+  /** Save a post's draft (complete content) and/or change its slug. Buyers see nothing until publishPost. */
+  updatePost(id: string, body: { slug?: string; content?: SitePostContent }, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: SitePost }>({ method: 'PUT', path: `/v1/storefront/site/posts/${encodeURIComponent(id)}`, body, idempotencyKey: opts.idempotencyKey });
+  }
+
+  /** Draft → live at /journal/:slug (and in the RSS feed and sitemap). */
+  publishPost(id: string, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: SitePost }>({ method: 'POST', path: `/v1/storefront/site/posts/${encodeURIComponent(id)}/publish`, idempotencyKey: opts.idempotencyKey });
+  }
+
+  /** Take a post down (the draft stays). */
+  unpublishPost(id: string) {
+    return this.http.request<{ data: SitePost }>({ method: 'POST', path: `/v1/storefront/site/posts/${encodeURIComponent(id)}/unpublish` });
+  }
+
+  deletePost(id: string) {
+    return this.http.request<{ data: { ok: true } }>({ method: 'DELETE', path: `/v1/storefront/site/posts/${encodeURIComponent(id)}` });
   }
 
   /** W6: the store's trade (wholesale) site: draft, live design, on/off and gating. */

@@ -119,17 +119,29 @@ export class DropsResource {
     return this.http.request<DeleteDropResponse>({ method: 'DELETE', path: `/v1/drops/${encodeURIComponent(id)}` });
   }
 
-  /** Join a drop's line (one entry per account; same odds as in the world). */
+  /**
+   * Join a drop's line (one entry per account; same odds as in the world).
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.drops.join`; removed from this SDK in the next release.
+   */
   join(id: string) {
     return this.http.request<{ entryId: string; joined: boolean; me: MyDropEntry }>({ method: 'POST', path: `/v1/buyer/drops/${encodeURIComponent(id)}/join` });
   }
 
-  /** Leave a drop's line before the draw. */
+  /**
+   * Leave a drop's line before the draw.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.drops.leave`; removed from this SDK in the next release.
+   */
   leave(id: string) {
     return this.http.request<{ left: boolean }>({ method: 'DELETE', path: `/v1/buyer/drops/${encodeURIComponent(id)}/join` });
   }
 
-  /** Your entry: outcome, and the checkout path while your hold is live. */
+  /**
+   * Your entry: outcome, and the checkout path while your hold is live.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.drops.me`; removed from this SDK in the next release.
+   */
   me(id: string) {
     return this.http.request<{ me: MyDropEntry }>({ method: 'GET', path: `/v1/buyer/drops/${encodeURIComponent(id)}/me` });
   }

@@ -3,6 +3,7 @@
  *
  *   setup(section)              GET /v1/hub/setup/{section}            `storefronts:read`
  *   analytics(program, range)   GET /v1/analytics/programs/{program}   `analytics:read`
+ *   capabilities()              GET /v1/hub/capabilities               `storefronts:read`
  *
  * Both read the store `X-Storefront-Id` names (no header = the default store). Money is integer CENTS; rates are
  * 0-1. Each call names its method and a literal path, and its response type is a single alias (no nested
@@ -37,7 +38,9 @@ export type AnalyticsProgram =
   | 'vault'
   | 'team'
   | 'referrals'
-  | 'developer-apps';
+  | 'developer-apps'
+  | 'live'
+  | 'marketing';
 
 export interface HubSetupStep {
   id: string;
@@ -97,6 +100,35 @@ export interface ProgramAnalyticsParams {
   to?: string;
 }
 
+/**
+ * What is usable in the Hub right now, from real state (never a flag). A surface that is off is hidden in the
+ * Crossly apps rather than shown as unavailable.
+ */
+export interface HubCapabilities {
+  funding: {
+    /** The funding pool can lend now. */
+    live: boolean;
+    /** You have a credit line (Draws, Repayments, Statements and Approvals only exist with one). */
+    hasLine: boolean;
+    /** Why the pool cannot lend; null when live. */
+    message: string | null;
+    /** Your "notify me when Funding opens" entry, or null. */
+    waitlist: { joinedAt: string; requestedAmountCents: number | null } | null;
+  };
+  staking: {
+    /** Deposits into the funding pool are open. */
+    live: boolean;
+    /** You hold a pool position (always shown, even while deposits are closed). */
+    hasPosition: boolean;
+    message: string | null;
+  };
+  /** An advance can be drawn against a wholesale invoice. */
+  invoiceAdvance: { live: boolean };
+  /** Showroom decor is provisioned. */
+  decor: { live: boolean; message: string | null };
+}
+
+export type HubCapabilitiesResponse = DataEnvelope<HubCapabilities>;
 export type HubSetupResponse = DataEnvelope<HubSetup>;
 export type ProgramAnalyticsResponse = DataEnvelope<ProgramAnalytics>;
 
@@ -108,6 +140,14 @@ export class HubProgramsResource {
     return this.http.request<HubSetupResponse>({
       method: 'GET',
       path: `/v1/hub/setup/${encodeURIComponent(section)}`,
+    });
+  }
+
+  /** What is usable in the Hub right now: funding, pool staking, invoice advances and decor. */
+  capabilities() {
+    return this.http.request<HubCapabilitiesResponse>({
+      method: 'GET',
+      path: '/v1/hub/capabilities',
     });
   }
 

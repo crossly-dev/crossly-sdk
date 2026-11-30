@@ -115,6 +115,22 @@ export interface AnalyticsInsight {
   body: string;
   metricId?: string;
   action?: { label: string; href: string };
+  /**
+   * What the rule fired about: the marketplace, the category, the listing age it counted from; the listing, its
+   * title and the target price / markdown (item.markdown-suggested); the weekday (0 = Sunday) and first hour of
+   * the best window to list (timing.best-window).
+   */
+  subject?: {
+    platform?: string;
+    category?: string;
+    ageDays?: number;
+    listingId?: string;
+    title?: string;
+    weekday?: number;
+    hour?: number;
+    priceCents?: number;
+    pctOff?: number;
+  };
 }
 export interface SellThroughCohort {
   window: { from: string; to: string };
@@ -159,6 +175,8 @@ export interface OverviewPayload {
   }[];
   /** The period's total marketplace fees, in cents. */
   feesCents: number;
+  /** Sales cancelled in the period (the cancel rate is cancelledCount / (kpis.unitsSold + cancelledCount)). */
+  cancelledCount: number;
   topCategories: JsonObject[];
   topBrands: JsonObject[];
   topItems: JsonObject[];
@@ -183,7 +201,8 @@ export interface PerformancePayload {
   period: AnalyticsPeriod;
   /**
    * One row per listing: channels, views, favorites, offers, conversations, units, net sales/profit, margin,
-   * healthScore 0-100. `offers` and `conversations` are counts within the period (offers received, threads whose
+   * healthScore 0-100, sellProbability 0-1 (chance a live listing sells in the next 30 days; null when sold, ended
+   * or live nowhere). `offers` and `conversations` are counts within the period (offers received, threads whose
    * first message was sent in it), like the money.
    */
   rows: JsonObject[];
@@ -209,6 +228,12 @@ export interface ItemAnalyticsPayload {
   messages: JsonObject;
   experiments: { id: string; name: string; status: string; armLabel: string }[];
   suggestions: AnalyticsInsight[];
+  /**
+   * The predictive read; null for a sold item. sellProbability30d 0-1 (null when live nowhere), basis
+   * category | store | prior, n price runs, soldMedianCents, curve [{ lo, hi, n, sold, p30 }] of ask / sold median,
+   * markdown { targetCents, pctOff, p30Now, p30At } | null.
+   */
+  prediction?: JsonObject | null;
   /** timelineTruncated: the timeline hit its 300-event cap (older events are not in `timeline`). */
   meta: { timelineTruncated: boolean };
 }
@@ -289,6 +314,8 @@ export interface MarketplacesPayload {
   headToHead: JsonObject | null;
   health: DataHealth;
   insights: AnalyticsInsight[];
+  /** The period's returns by order platform, sold listing's main category and reason, most first (top 50). */
+  returnReasons: { platform: string; category: string | null; reason: string | null; returns: number }[];
 }
 export interface MarketplaceDetailPayload {
   period: AnalyticsPeriod;
@@ -311,8 +338,29 @@ export interface MarketplaceDetailPayload {
   offers: JsonObject;
 }
 
+export interface OffersParams extends AnalyticsQueryParams {
+  /** Only this marketplace (a platform id). */
+  platform?: string;
+}
+/** Analytics > Offers. Converted = an accepted or countered offer followed by a completed sale within 14 days. */
+export interface OffersPayload {
+  period: AnalyticsPeriod;
+  platform: string | null;
+  /** offers, offersSent, offerAcceptRate, avgOfferPctOfAsk, offerConvertRate, offerGrossSales, offerNetProfit, offerDiscountGiven. */
+  kpis: Record<string, MetricValue>;
+  totals: JsonObject;
+  series: { date: string; received: number; sent: number; accepted: number; converted: number; grossCents: number; netProfitCents: number }[];
+  byPlatform: JsonObject[];
+  /** One row per who answered: manual, workflow (per workflowId), rule, detected_event, marketplace, expired, open. */
+  bySource: JsonObject[];
+  /** One row per discount-from-ask band: 0-5%, 5-10%, 10-15%, 15-20%, 20-30%, 30%+. */
+  discountBands: JsonObject[];
+  bestBand: string | null;
+}
+
 export type SegmentDim =
-  | 'category' | 'subcategory' | 'brand' | 'condition' | 'size' | 'source' | 'department' | 'priceBand' | 'ageBand';
+  | 'category' | 'subcategory' | 'brand' | 'condition' | 'size' | 'source' | 'department' | 'priceBand' | 'ageBand'
+  | 'label' | 'tag' | 'buyer_region';
 export interface SegmentsParams extends AnalyticsQueryParams {
   dim?: SegmentDim;
   /** margin (alias marginRate) = SegmentRow.marginRate; sellThrough = the cohort rate; label = A-Z; share = of net sales. Default netSales. */
@@ -452,6 +500,11 @@ export interface BooksPayload {
   /** The local year of the seller's earliest visible sale (archived included); null with no sales. */
   firstSaleYear: number | null;
   period: BooksPeriod;
+  /**
+   * The tax profile's accounting method every number is on. cash: revenue when paid out, inventory cost when bought
+   * (cost of goods = one `inventoryPurchases` line). accrual: revenue when sold, cost when sold, refunds on their day.
+   */
+  method: 'cash' | 'accrual';
   range: { from: string; to: string; tz: string };
   prevRange: { from: string; to: string };
   kpis: Record<'grossSales' | 'refunds' | 'netSales' | 'grossProfit' | 'netProfit' | 'marginRate' | 'setAside', MetricValue>;
@@ -471,6 +524,12 @@ export interface BooksPayload {
   estimatedTax: JsonObject;
   salesTax: JsonObject;
   health: DataHealth & { businessInfoMissing: boolean; taxProfileMissing: boolean };
+  /**
+   * Rentals and tips in the books: rentals { bookings, incomeCents (line 1), feesCents (line 10), postageCents,
+   * damageRecoveredCents and depositsForfeitedCents (line 6), depositsHeldCents (a liability) }, tips { count,
+   * cents (line 1), feesCents }, giftCardLiabilityCents (null until stores sell gift cards).
+   */
+  programs?: JsonObject;
 }
 export interface BooksQueryParams {
   /** Tax year. Default the current year. */

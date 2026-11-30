@@ -200,7 +200,7 @@ export type BuyerHomeResponseDataLayoutItem = {
 } | null;
 
 export type BuyerHomeResponseDataLayoutRef = {
-  kind: "inventory" | "vault" | "portal" | "token" | "purchase" | "nft" | "portfolio";
+  kind: "vault" | "token" | "inventory" | "portal" | "purchase" | "nft" | "portfolio";
   id: string;
 } | null;
 
@@ -1188,8 +1188,8 @@ export type CreateBuyerCatalogListingVideoRequestResponseData = {
   videoUrl?: string | null;
   platformListingId: string;
   note?: string | null;
-  buyerUserId: string;
   sellerUserId: string;
+  buyerUserId: string;
   answeredAt?: string | null;
   sellerNote?: string | null;
 };
@@ -1307,8 +1307,8 @@ export type CreateBuyerCompanyApprovalResponseData = {
   expiresAt?: string | null;
   status: string;
   note?: string | null;
-  amountCents: number;
   sellerUserId: string;
+  amountCents: number;
   poReference?: string | null;
   decidedAt?: string | null;
   decisionNote?: string | null;
@@ -1977,9 +1977,9 @@ export type CreateBuyerRegistryResponseData = {
   updatedAt: string;
   ownerUserId: string;
   kind: string;
+  token: string;
   message?: string | null;
   wishlistId: string;
-  token: string;
   eventDate?: string | null;
   shipAddressId?: string | null;
 };
@@ -2217,9 +2217,9 @@ export type CreateBuyerWholesaleFreightRequestResponseData = {
   updatedAt: string;
   status: string;
   note?: string | null;
-  buyerUserId: string;
   sellerUserId: string;
   lines: CreateBuyerWholesaleFreightRequestResponseDataLines[];
+  buyerUserId: string;
   shipTo?: { [key: string]: unknown } | null;
   sellerNote?: string | null;
   quotedCents?: number | null;
@@ -3071,7 +3071,7 @@ export type GetBuyerEventResponseData = {
   coverImageUrl?: string | null;
   startsAt: string;
   endsAt?: string | null;
-  phase: "live" | "ended" | "upcoming";
+  phase: "live" | "upcoming" | "ended";
   status: string;
   locationType: string;
   locationText?: string | null;
@@ -3223,7 +3223,7 @@ export type GetBuyerHomePlaceableResponseDataItems = {
 };
 
 export type GetBuyerHomePlaceableResponseDataItemsRef = {
-  kind: "inventory" | "vault" | "portal" | "token" | "purchase" | "nft" | "portfolio";
+  kind: "vault" | "token" | "inventory" | "portal" | "purchase" | "nft" | "portfolio";
   id: string;
 };
 
@@ -4349,7 +4349,7 @@ export type GetBuyerVaultMarketOptionChainResponseRowsCall = {
   strikeCents: number;
   expiryDay: string;
   expiresAt: string;
-  cycle: "monthly" | "weekly";
+  cycle: "weekly" | "monthly";
   status: "expired" | "open" | "delisted" | "settled" | "frozen";
   lastPriceCents?: number | null;
   openInterestMilli: number;
@@ -4434,7 +4434,7 @@ export type GetBuyerVaultMarketOptionPositionResponsePositionsContract = {
   strikeCents: number;
   expiryDay: string;
   expiresAt: string;
-  cycle: "monthly" | "weekly";
+  cycle: "weekly" | "monthly";
   status: "expired" | "open" | "delisted" | "settled" | "frozen";
   lastPriceCents?: number | null;
   openInterestMilli: number;
@@ -4811,7 +4811,7 @@ export type GetBuyerVaultMarketShareResponseAutoInvest = {
   basketId?: string | null;
   targets: { [key: string]: unknown }[];
   amountCents: number;
-  every: "monthly" | "weekly";
+  every: "weekly" | "monthly";
   carryCents: number;
   maxPremiumBps: number;
   rebalance: boolean;
@@ -5831,7 +5831,7 @@ export type ListBuyerEventsItem = {
   coverImageUrl?: string | null;
   startsAt: string;
   endsAt?: string | null;
-  phase: "live" | "ended" | "upcoming";
+  phase: "live" | "upcoming" | "ended";
   locationType: string;
   goingCount: number;
   host?: GetBuyerEventResponseDataHost;
@@ -6184,6 +6184,7 @@ export type ListBuyerLiveStreamLineupItem = {
   imageUrl?: string | null;
   available: boolean;
   pinned: boolean;
+  fromVault: boolean;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -6648,6 +6649,25 @@ export type ListBuyerSizeMemorySizesResponse = {
   meta?: { [key: string]: unknown };
 };
 
+export type ListBuyerStoreCreditItem = {
+  accountId: string;
+  storeId: string;
+  storeName: string;
+  storeSlug: string;
+  balanceCents: number;
+  currency: string;
+  nextExpiryAt?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListBuyerStoreCreditResponse = {
+  /** The rows. */
+  data: ListBuyerStoreCreditItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
 export type ListBuyerStoreListingsItem = {
   id: string;
   slug: string;
@@ -7106,7 +7126,7 @@ export type ListBuyerVaultMarketShareAutoInvestItem = {
   basketId?: string | null;
   targets: ListBuyerVaultMarketShareAutoInvestItemTargets[];
   amountCents: number;
-  every: "monthly" | "weekly";
+  every: "weekly" | "monthly";
   carryCents: number;
   maxPremiumBps: number;
   rebalance: boolean;
@@ -10484,6 +10504,15 @@ export interface ApiOperations {
     body: never;
     response: BuyerResponse;
   };
+  /** Your store credit at every store you hold some: balance and when the soonest part expires. It is spent automatically on that store’s items at checkout. */
+  listBuyerStoreCredit: {
+    method: 'GET';
+    path: "/v1/buyer/store-credit";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListBuyerStoreCreditResponse;
+  };
   /** A store's live listings, filtered by tag, category, text and program chips (f: on_sale, discount_eligible, code_eligible, group_buy_active, rentable, wholesale_available…; all must hold), sorted; each card carries its program badges. */
   listBuyerStoreListings: {
     method: 'GET';
@@ -11746,6 +11775,7 @@ export interface ApiRoutes {
   "GET /v1/buyer/size-memory/sizes": ApiOperations["listBuyerSizeMemorySizes"];
   "GET /v1/buyer/splits": ApiOperations["listBuyerSplits"];
   "POST /v1/buyer/splits/{id}/cancel": ApiOperations["createBuyerSplitCancel"];
+  "GET /v1/buyer/store-credit": ApiOperations["listBuyerStoreCredit"];
   "GET /v1/buyer/stores/{slug}/listings": ApiOperations["listBuyerStoreListings"];
   "POST /v1/buyer/stores/{slug}/report": ApiOperations["createBuyerStoreReport"];
   "GET /v1/buyer/subscriptions": ApiOperations["listBuyerSubscriptions"];

@@ -1,5 +1,8 @@
 import type { HttpClient } from './_shared.js';
-import type { CreateRentalExtensionDecideResponse, GetRentalInventoryResponse, GetRentalInventoryResponseData, UpdateGroupBuyResponse } from '../generated/api-types.js';
+import type { ApiOperations, CreateRentalExtensionDecideResponse, GetRentalInventoryResponse, GetRentalInventoryResponseData } from '../generated/api-types.js';
+
+/** `{ data: { ok } }`, keyed on the operation so a regenerated shape name cannot break it. */
+type RemoveOfferResponse = ApiOperations['deleteRentalOffer']['response'];
 
 export interface RentalOfferInput { dailyCents: number; weeklyCents?: number | null; depositCents: number; minDays: number; maxDays: number; bufferDays: number; rentOnly?: boolean; requireApproval?: boolean; active?: boolean;
   /** Inclusive YYYY-MM-DD ranges you are not renting it; bookings may not touch them. Omit to leave unchanged. */
@@ -32,7 +35,7 @@ export class RentalsResource {
   /** The return and payment policies a rental inherits (the store's, or one listing's with `listingId`). */
   policy(listingId?: string) { return this.http.request<{ data: RentalPolicy | null }>({ method: 'GET', path: '/v1/rentals/policy', query: listingId ? { listingId } : undefined }); }
   setOffer(platformListingId: string, input: RentalOfferInput) { return this.http.request<{ data: SellerRentalOffer }>({ method: 'PUT', path: `/v1/rentals/offers/${encodeURIComponent(platformListingId)}`, body: input }); }
-  removeOffer(platformListingId: string) { return this.http.request<UpdateGroupBuyResponse>({ method: 'DELETE', path: `/v1/rentals/offers/${encodeURIComponent(platformListingId)}` }); }
+  removeOffer(platformListingId: string) { return this.http.request<RemoveOfferResponse>({ method: 'DELETE', path: `/v1/rentals/offers/${encodeURIComponent(platformListingId)}` }); }
   /** Buy the outbound and return labels. */
   labels(id: string) { return this.http.request<{ data: SellerRental }>({ method: 'POST', path: `/v1/rentals/${encodeURIComponent(id)}/labels` }); }
   /** At least 2 photos of its condition as it leaves (URLs you uploaded). */

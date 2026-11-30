@@ -160,6 +160,8 @@ export class BuyerGroupBuysResource {
   /**
    * E4: the tier share link: the pool page with your refer-a-friend code (?ref=), the words (how many more units
    * unlock the next price) and the pool's share card. Requires `buyer:catalog:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.groupBuys.shareLink`; removed from this SDK in the next release.
    */
   shareLink(id: string) {
     return this.http.request<{ data: { url: string; text: string; imageUrl: string | null; refCode: string | null; next: { qtyNeeded: number; priceCents: number } | null } }>({ method: 'GET', path: `/v1/buyer/group-buys/${encodeURIComponent(id)}/share-link` });

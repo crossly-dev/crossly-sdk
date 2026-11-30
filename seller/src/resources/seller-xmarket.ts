@@ -13,11 +13,12 @@ import type {
   CreatePolicyReturnReceivedResponse,
   GetBreakResponse,
   ListBreaksResponse,
+  ApiOperations,
   ListPolicyReturnsResponse,
-  UpdateGroupBuyResponse,
 } from '../generated/api-types.js';
 
-type Ok = UpdateGroupBuyResponse;
+/** `{ data: { ok } }`, keyed on an operation so a regenerated shape name cannot break it. */
+type Ok = ApiOperations['updateGroupBuy']['response'];
 
 export interface CreateBreakInput {
   listingSlug: string;
@@ -106,7 +107,7 @@ export class GroupBuysResource {
 
   /** Edit. Structure (tiers, goal, minimum, payment mode, goal-miss) locks once someone commits. */
   update(id: string, patch: Partial<Omit<GroupBuyCreateInput, 'listingSlug' | 'endsAt' | 'days'>>) {
-    return this.http.request<UpdateGroupBuyResponse>({ method: 'PATCH', path: `/v1/group-buys/${encodeURIComponent(id)}`, body: patch });
+    return this.http.request<Ok>({ method: 'PATCH', path: `/v1/group-buys/${encodeURIComponent(id)}`, body: patch });
   }
 
   extend(id: string, days: number, opts: IdempotencyOpts = {}) {

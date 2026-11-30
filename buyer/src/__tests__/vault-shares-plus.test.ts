@@ -18,7 +18,7 @@ function stubFetch(body: unknown) {
 describe('vaultMarkets (Vault Shares round 14)', () => {
   it('hits its buyer paths with GET only', async () => {
     const { impl, calls } = stubFetch({ data: [] });
-    const v = createBuyerClient({ token: 'crossly_oat_test', fetch: impl }).vaultMarkets;
+    const v = createBuyerClient({ token: 'eyJhbGciOiJFZERTQSJ9.eyJzY29wZSI6ImJ1eWVyOm9yZGVyczpyZWFkIn0.c2ln', fetch: impl }).vaultMarkets;
     await v.shareDrops({ limit: 5 });
     await v.shareBaskets();
     await v.shareBasket('grails');

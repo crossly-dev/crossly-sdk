@@ -137,8 +137,11 @@ export class BuyerOffersResource {
 /** Auctions you are in: status, history, bidding, retracting, paying. */
 export class BuyerAuctionsResource {
   constructor(private http: HttpClient) {}
-
-  /** Auctions you have bid in. Requires `buyer:auctions:read`. */
+  /**
+   * Auctions you have bid in. Requires `buyer:auctions:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.auctions.list`; removed from this SDK in the next release.
+   */
   list(params: { tab?: 'bidding' | 'won' | 'lost' } = {}) {
     return this.http.request<{ data: MyAuction[]; meta?: { tab: string } }>({
       method: 'GET',
@@ -147,7 +150,11 @@ export class BuyerAuctionsResource {
     });
   }
 
-  /** Bid history, highest first, bidders anonymised. Requires `buyer:auctions:read`. */
+  /**
+   * Bid history, highest first, bidders anonymised. Requires `buyer:auctions:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.auctions.bids`; removed from this SDK in the next release.
+   */
   bids(slug: string) {
     return this.http.request<{ data: AuctionBid[]; meta?: { bidCount: number; bidderCount: number } }>({
       method: 'GET',
@@ -155,7 +162,11 @@ export class BuyerAuctionsResource {
     });
   }
 
-  /** Where you stand in one auction. Requires `buyer:auctions:read`. */
+  /**
+   * Where you stand in one auction. Requires `buyer:auctions:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.auctions.me`; removed from this SDK in the next release.
+   */
   me(slug: string) {
     return this.http.request<{ data: MyAuctionStatus }>({
       method: 'GET',

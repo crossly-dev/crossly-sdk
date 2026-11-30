@@ -10,6 +10,7 @@ import type { CreateMeTemplateImportResponse, TokenObject } from '../generated/a
  *   - Listing-scope: title/titleVariants + master-form typed fields
  *     (brand, condition, color, material, size, weightOz, dimensions,
  *     categoryPath, tags, platformOverrides) + defaultForCategory + isDefault
+ *     + defaultForAll (the one template every new listing starts from)
  *
  * `suggest({ category })` returns the seller's default template for
  * that category — one HTTP call for "hydrate the form with my default".
@@ -26,8 +27,9 @@ export class TemplatesResource {
   get(id: string) {
     return this.http.request<JsonObject>({ method: 'GET', path: `/v1/me/templates/${encodeURIComponent(id)}` });
   }
-  /** Seller's default template for a category (`null` when unset). */
-  suggest(query: { category: string }) {
+  /** Seller's default template for a category (`null` when unset). Without a category: the template every new
+   *  listing starts from (`defaultForAll`). */
+  suggest(query: { category?: string } = {}) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/me/templates/suggest', query });
   }
 
@@ -91,6 +93,19 @@ export class TemplatesResource {
     return this.http.request<JsonObject>({
       method: 'DELETE',
       path: `/v1/me/templates/${encodeURIComponent(id)}/share`,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /**
+   * Apply a template to many listings (up to 500). `mode` 'fill_empty' (the default) fills only the fields a
+   * listing has no value for; 'overwrite' replaces every field the template fills. Title + description render
+   * against each listing and are pushed to its live marketplaces through a bulk job (`bulkJobId`).
+   */
+  applyBulk(id: string, body: { ids: string[]; mode?: 'fill_empty' | 'overwrite' }, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ matched: number; updated: number; unchanged: number; bulkJobId: string | null }>({
+      method: 'POST',
+      path: `/v1/me/templates/${encodeURIComponent(id)}/apply-bulk`,
+      body,
       idempotencyKey: opts.idempotencyKey,
     });
   }

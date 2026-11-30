@@ -4,6 +4,13 @@ import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
 export type PriceRuleRounding = 'none' | '99' | '95' | 'whole';
 
 /**
+ * 'adjust' (default) = the percent / fixed adjustment; 'net_equalize' = the platform lists at the price whose payout
+ * after its fees equals the payout of the main price on `primaryPlatform` (percent / fixed ignored; currency,
+ * rounding and floor/ceiling still apply).
+ */
+export type PriceRuleMode = 'adjust' | 'net_equalize';
+
+/**
  * A per-channel price rule. Evaluation order: a per-listing per-platform
  * price override wins outright; otherwise the master price is converted to
  * `targetCurrency` at the ECB rate × (1 + fxBufferPercent/100), then
@@ -27,6 +34,10 @@ export interface PriceRule {
   /** ISO 4217; null = list in the listing's own currency. */
   targetCurrency: string | null;
   fxBufferPercent: number;
+  /** Present only on a net_equalize rule. */
+  mode?: 'net_equalize';
+  /** net_equalize: the marketplace whose payout this platform's price matches. */
+  primaryPlatform?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -44,6 +55,9 @@ export interface PriceRuleUpsert {
   maxPrice?: number | null;
   targetCurrency?: string | null;
   fxBufferPercent?: number;
+  mode?: PriceRuleMode;
+  /** Required with mode 'net_equalize'. */
+  primaryPlatform?: string | null;
 }
 
 export type PriceRuleUpdate = Omit<PriceRuleUpsert, 'platform' | 'accountSlot' | 'categoryPrefix'>;
@@ -57,6 +71,8 @@ export interface PriceRulePreviewInput {
   category?: unknown;
   platformOverrides?: Record<string, Record<string, unknown>>;
   accountSlot?: number;
+  /** A pricing policy body to preview instead of your saved policies (e.g. `{ mode: 'net_equalize', primaryPlatform: 'ebay' }`). */
+  policy?: Record<string, unknown>;
 }
 
 export interface ChannelPricePreview {
@@ -67,6 +83,9 @@ export interface ChannelPricePreview {
   ruleId: string | null;
   steps: Array<Record<string, unknown>>;
   message: string | null;
+  /** The platform's fee on `price`, and the payout after it, in `currency`; null without a price. */
+  fee: number | null;
+  net: number | null;
 }
 
 // ─── Channel price rules (markup, rounding, floors, automatic FX) ──────────

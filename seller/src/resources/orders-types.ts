@@ -139,3 +139,64 @@ export type OrderListFilters = {
   /** Work assignment: 'me', 'none', 'any' or a team member id (see `workAssignment`). */
   assignee?: string;
 };
+
+/** Why a return came back, as a code (`reasonCode` on a return record). `reason` stays free text. */
+export type ReturnReasonCode =
+  | 'not_as_described'
+  | 'wrong_size'
+  | 'changed_mind'
+  | 'damaged_in_transit'
+  | 'counterfeit_claim'
+  | 'other';
+
+/** POST /v1/returns. */
+export interface ReturnCreateInput {
+  orderId: string;
+  reason?: string;
+  reasonCode?: ReturnReasonCode | null;
+  /** Cents kept from the refund. Omitted = the store return policy's restocking fee; null = none. */
+  restockingFeeCents?: number | null;
+  /** Refund through the order's marketplace when the return label shows it delivered, or at the Inspect step. */
+  refundOnReceipt?: boolean;
+}
+
+/** PATCH /v1/returns/{id}: every field optional, absent = unchanged. */
+export interface ReturnUpdateInput {
+  status?: 'requested' | 'in_transit' | 'received' | 'inspected' | 'restocked' | 'damaged' | 'resold' | 'cancelled';
+  reason?: string;
+  notes?: string;
+  restockedToInventoryItemId?: string | null;
+  reasonCode?: ReturnReasonCode | null;
+  restockingFeeCents?: number | null;
+  refundOnReceipt?: boolean;
+}
+
+/** GET /v1/returns/{id}/refund-quote. Cents. */
+export interface ReturnRefundQuote {
+  returnId: string;
+  orderId: string;
+  capCents: number | null;
+  refundedCents: number;
+  remainingCents: number | null;
+  restockingFeeCents: number;
+  /** What a refund sends back: remaining less the fee. null while the sale's price is unknown. */
+  refundCents: number | null;
+  /** The fee the store return policy would set. */
+  policy: { percent: number; cents: number };
+  refundIssuedAt: string | null;
+}
+
+/** POST /v1/returns/{id}/label and …/label/send. */
+export interface ReturnLabel {
+  returnId: string;
+  labelUrl: string;
+  /** The link the buyer prints. */
+  shareUrl: string;
+  trackingNumber: string | null;
+  carrier: string | null;
+  labelCostCents: number | null;
+  alreadyPurchased: boolean;
+  /** Sent to the buyer through the order messages; null = not asked. */
+  sent: boolean | null;
+  relayed?: boolean;
+}

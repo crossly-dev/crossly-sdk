@@ -1,4 +1,3 @@
-import type { HttpClient, IdempotencyOpts, JsonObject, PaginationParams, Platform, StoreOpts } from './_shared.js';
 import type {
   ListWebhookDeliveriesResponse,
   ListWebhookEventsItem,
@@ -6,22 +5,40 @@ import type {
   ListWebhookTypesResponse,
   UpdateWebhookResponse,
 } from '../generated/api-types.js';
+import type { HttpClient, IdempotencyOpts, JsonObject, PaginationParams, Platform, StoreOpts } from './_shared.js';
 
 export class InboxResource {
   constructor(private http: HttpClient) {}
 
-  /** `filter` narrows to exactly the rows `counts()` counts under the same name. */
-  list(params: PaginationParams & { platform?: Platform; unread?: boolean; filter?: 'unread' | 'needs_reply' } = {}) {
+  /**
+   * `filter` narrows to exactly the rows `counts()` counts under the same name. `assignee`: `me` (you), `none`
+   * (unassigned) or a user id from `assignees()`. `snoozed: true` lists only snoozed threads; otherwise snoozed
+   * threads are left out until they wake. Rows carry `assigneeUserId`, `snoozedUntil` and `firstUnansweredAt`.
+   */
+  list(
+    params: PaginationParams & {
+      platform?: Platform;
+      unread?: boolean;
+      filter?: 'unread' | 'needs_reply';
+      assignee?: 'me' | 'none' | (string & {});
+      snoozed?: boolean;
+    } = {},
+  ) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inbox', query: params });
   }
   get(id: string) {
     return this.http.request<JsonObject>({ method: 'GET', path: `/v1/inbox/${encodeURIComponent(id)}` });
   }
-  reply(id: string, body: { message: string }, opts: IdempotencyOpts = {}) {
+  /**
+   * Send a reply in the conversation. The wire field is `body` (1-8000 chars). `message` is the old SDK spelling and
+   * is still accepted (deprecated); `body` wins when both are set.
+   */
+  reply(id: string, input: { body: string } | { /** @deprecated use `body` */ message: string }, opts: IdempotencyOpts = {}) {
+    const text = 'body' in input && typeof input.body === 'string' ? input.body : (input as { message: string }).message;
     return this.http.request<JsonObject>({
       method: 'POST',
       path: `/v1/inbox/${encodeURIComponent(id)}/reply`,
-      body,
+      body: { body: text },
       idempotencyKey: opts.idempotencyKey,
     });
   }
@@ -60,7 +77,8 @@ export class InboxResource {
       path: '/v1/inbox/conversations/unread-count',
     });
   }
-  /** Inbox badges: `unread` and `needsReply`, each `{ conversations, offers, total }`, plus `openOffers`. */
+  /** Inbox badges: `unread` and `needsReply`, each `{ conversations, offers, total }`, plus `openOffers` and
+   *  `triage: { mineNeedsReply, mine, snoozed }`. */
   counts() {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inbox/counts' });
   }
@@ -70,10 +88,46 @@ export class InboxResource {
       path: `/v1/inbox/conversations/${encodeURIComponent(conversationId)}/messages`,
     });
   }
+  /**
+   * Mark read, change status, assign (`assigneeUserId`: the owner or an active teammate, null = unassign) or snooze
+   * (`snoozedUntil`: ISO time at most 90 days ahead, null = bring it back now).
+   */
   updateConversation(conversationId: string, body: JsonObject, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
       method: 'PATCH',
       path: `/v1/inbox/conversations/${encodeURIComponent(conversationId)}`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /** Assign one conversation (null = unassign). Same as `updateConversation(id, { assigneeUserId })`. */
+  assign(conversationId: string, assigneeUserId: string | null, opts: IdempotencyOpts = {}) {
+    return this.updateConversation(conversationId, { assigneeUserId }, opts);
+  }
+  /** Snooze one conversation until `until` (ISO 8601), or bring it back now with null. A new buyer message wakes it. */
+  snooze(conversationId: string, until: string | null, opts: IdempotencyOpts = {}) {
+    return this.updateConversation(conversationId, { snoozedUntil: until }, opts);
+  }
+  /** Who a conversation can be assigned to: `{ assignees: [{ userId, displayName, email, avatarUrl, isOwner }], me }`. */
+  assignees() {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inbox/assignees' });
+  }
+  /** The needs-reply SLA thresholds (`warnHours`, `breachHours`) and the auto-assign rules. */
+  settings() {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/inbox/settings' });
+  }
+  /** Save inbox settings; fields left out keep their value. Each rule names a platform and/or a label. */
+  updateSettings(
+    body: {
+      slaWarnHours?: number;
+      slaBreachHours?: number;
+      autoAssignRules?: Array<{ id?: string; platform?: string | null; label?: string | null; assigneeUserId: string }>;
+    },
+    opts: IdempotencyOpts = {},
+  ) {
+    return this.http.request<JsonObject>({
+      method: 'PUT',
+      path: '/v1/inbox/settings',
       body,
       idempotencyKey: opts.idempotencyKey,
     });
@@ -145,10 +199,16 @@ export class InboxResource {
   }
 
   // ─── Bulk conversation actions ──────────────────────────────────────────
-  /** Body: `{ conversationIds: string[], action: 'mark_read'|'mark_unread'|'delete' }`.
-   *  `delete` soft-hides — a new buyer message un-hides the thread automatically. */
+  /** Body: `{ conversationIds: string[], action }`.
+   *  `delete` soft-hides — a new buyer message un-hides the thread automatically.
+   *  `assign` needs `assigneeUserId`, `snooze` needs `snoozedUntil` (ISO); `unassign` / `unsnooze` clear them. */
   bulkAction(
-    body: { conversationIds: string[]; action: 'mark_read' | 'mark_unread' | 'delete' },
+    body: {
+      conversationIds: string[];
+      action: 'mark_read' | 'mark_unread' | 'delete' | 'assign' | 'unassign' | 'snooze' | 'unsnooze';
+      assigneeUserId?: string;
+      snoozedUntil?: string;
+    },
     opts: IdempotencyOpts = {},
   ) {
     return this.http.request<JsonObject>({
@@ -230,7 +290,8 @@ export class NotificationsResource {
 
 // ─── Crossly Network (reciprocal engagement pool) ───────────────────────────
 
-export type WebhookKind = 'json' | 'slack' | 'discord' | 'teams' | 'telegram' | 'google_chat' | 'mattermost' | 'zapier';
+export type WebhookKind =
+  'json' | 'slack' | 'discord' | 'teams' | 'telegram' | 'google_chat' | 'mattermost' | 'basecamp' | 'zapier';
 
 /** One subscribable webhook event (GET /v1/webhooks/events). `id` is typed from the spec by the SDK generator. */
 export type WebhookEventInfo = ListWebhookEventsItem;
@@ -277,7 +338,7 @@ export class WebhooksResource {
       storefrontId: opts.storefrontId,
     });
   }
-  /** The webhook types and the fields each one takes (json, slack, discord, teams, telegram, google_chat, mattermost, zapier). */
+  /** The webhook types and the fields each one takes (json, slack, discord, teams, telegram, google_chat, mattermost, basecamp, zapier). */
   types() {
     return this.http.request<ListWebhookTypesResponse>({ method: 'GET', path: '/v1/webhooks/types' });
   }
@@ -350,19 +411,6 @@ export class WebhooksResource {
       storefrontId: opts.storefrontId,
     });
   }
-  /**
-   * A new signing secret for this webhook, returned once. The id, events and delivery history stay; every delivery
-   * from now on (retries included) is signed with the new secret, so switch the receiver to it right away.
-   */
-  rotateSecret(id: string, opts: StoreOpts & IdempotencyOpts = {}) {
-    return this.http.request<Record<string, unknown> & { id: string; secret: string }>({
-      method: 'POST',
-      path: `/v1/webhooks/${encodeURIComponent(id)}/rotate-secret`,
-      body: {},
-      idempotencyKey: opts.idempotencyKey,
-      storefrontId: opts.storefrontId,
-    });
-  }
   /** Re-send one past delivery: a new delivery id, the same event id and payload (dedupe on the event id). */
   redeliver(id: string, deliveryId: string, opts: StoreOpts & IdempotencyOpts = {}) {
     return this.http.request<{ ok: true; deliveryId: string; eventId: string }>({
@@ -373,6 +421,51 @@ export class WebhooksResource {
       storefrontId: opts.storefrontId,
     });
   }
+  /**
+   * One delivery: event, status, attempts, the request sent (`request.body`, non-secret `request.headers`) and the
+   * receiver's answer (`response.statusCode`, `response.body` cut to 2,000 characters, `response.durationMs`).
+   */
+  delivery(id: string, deliveryId: string, opts: StoreOpts = {}) {
+    return this.http.request<WebhookDeliveryDetail>({
+      method: 'GET',
+      path: `/v1/webhooks/${encodeURIComponent(id)}/deliveries/${encodeURIComponent(deliveryId)}`,
+      storefrontId: opts.storefrontId,
+    });
+  }
+  /**
+   * Rotate a signed (json) webhook's signing secret. The new `secret` is returned once; until `previousValidUntil`
+   * (24 h) every delivery's Crossly-Signature carries a v1 for the old secret and one for the new, so swap it on
+   * your receiver at leisure. `verifyWebhook` accepts either.
+   */
+  rotateSecret(id: string, opts: StoreOpts & IdempotencyOpts = {}) {
+    return this.http.request<{ secret: string; rotatedAt: string; previousValidUntil: string }>({
+      method: 'POST',
+      path: `/v1/webhooks/${encodeURIComponent(id)}/rotate-secret`,
+      body: {},
+      idempotencyKey: opts.idempotencyKey,
+      storefrontId: opts.storefrontId,
+    });
+  }
+}
+
+/** GET /v1/webhooks/:id/deliveries/:deliveryId. */
+export interface WebhookDeliveryDetail {
+  id: string;
+  webhookId: string;
+  eventName: string;
+  eventId: string;
+  status: 'pending' | 'succeeded' | 'failed';
+  attempts: number;
+  lastStatusCode: number | null;
+  lastError: string | null;
+  redeliveryOf: string | null;
+  createdAt: string;
+  lastAttemptAt: string | null;
+  deliveredAt: string | null;
+  durationMs: number | null;
+  payload: JsonObject;
+  request: { body: string; truncated: boolean; headers: Record<string, string> };
+  response: { statusCode: number | null; body: string | null; durationMs: number | null };
 }
 
 // ─── Templates ──────────────────────────────────────────────────────────────

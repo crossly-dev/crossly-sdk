@@ -69,6 +69,55 @@ export class AutomaticDiscountsResource {
   preview(input: { cart: Array<{ platformListingId: string; quantity: number; unitPriceCents?: number }>; draft?: AutomaticDiscountInput }) { return this.http.request<CreateAutomaticDiscountPreviewResponse>({ method: 'POST', path: '/v1/automatic-discounts/preview', body: input }); }
 }
 
+export type PromoRuleKind = 'tiered_bundle' | 'bogo' | 'free_gift' | 'spend_threshold' | 'free_shipping_threshold';
+export type PromoRuleStatus = 'active' | 'paused' | 'archived';
+/** A store promo rule. Shapes follow PromoRuleInputZ in @crosslister/shared/pricing/promo-rules-schema; money in cents, percents in basis points. */
+export interface PromoRuleInput {
+  name: string;
+  kind: PromoRuleKind;
+  /** { minItems?, minSubtotalCents?, eligible?: item scope } */
+  conditions?: Record<string, unknown>;
+  /** { pctBps? | amountCents? | freeListingId? | cheapestFreeQty? | shippingFree? | tiers?: [{ minItems, pctBps }] } */
+  reward: Record<string, unknown>;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  /** Combines with your other stackable rules and with discount codes. */
+  stackable?: boolean;
+  priority?: number;
+  status?: PromoRuleStatus;
+}
+export interface PromoRule extends Required<Omit<PromoRuleInput, 'conditions'>> {
+  id: string;
+  conditions: Record<string, unknown>;
+  storefrontId: string | null;
+  source: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface PromoExplanation { ruleId: string; name: string; kind: PromoRuleKind; cents: number; text: string; short?: { items?: number; cents?: number } }
+export interface PromoPreview {
+  subtotalCents: number;
+  discountCents: number;
+  totalCents: number;
+  freeShipping: boolean;
+  lines: Array<{ platformListingId: string; title: string; quantity: number; unitPriceCents: number; discountCents: number }>;
+  applied: PromoExplanation[];
+  missed: PromoExplanation[];
+}
+
+/** Store promo rules: tiered bundles, BOGO, free gifts, spend thresholds, free shipping over. Reading needs `listings:read`; writing `listings:write`. */
+export class PromoRulesResource {
+  constructor(private http: HttpClient) {}
+  list(opts: { archived?: boolean } = {}) { return this.http.request<{ data: PromoRule[] }>({ method: 'GET', path: '/v1/promo-rules', query: opts.archived ? { archived: 'true' } : undefined }); }
+  get(id: string) { return this.http.request<{ data: PromoRule }>({ method: 'GET', path: `/v1/promo-rules/${encodeURIComponent(id)}` }); }
+  create(input: PromoRuleInput) { return this.http.request<{ data: PromoRule }>({ method: 'POST', path: '/v1/promo-rules', body: input }); }
+  replace(id: string, input: PromoRuleInput) { return this.http.request<{ data: PromoRule }>({ method: 'PUT', path: `/v1/promo-rules/${encodeURIComponent(id)}`, body: input }); }
+  setStatus(id: string, status: PromoRuleStatus) { return this.http.request<{ data: PromoRule }>({ method: 'POST', path: `/v1/promo-rules/${encodeURIComponent(id)}/status`, body: { status } }); }
+  delete(id: string) { return this.http.request<{ data: { ok: true } }>({ method: 'DELETE', path: `/v1/promo-rules/${encodeURIComponent(id)}` }); }
+  /** A hypothetical cart of your listings against your rules, or one unsaved draft. */
+  preview(input: { cart: Array<{ platformListingId: string; quantity: number; unitPriceCents?: number }>; draft?: PromoRuleInput }) { return this.http.request<{ data: PromoPreview }>({ method: 'POST', path: '/v1/promo-rules/preview', body: input }); }
+}
+
 /** The typed loyalty program. Reading needs `customers:read`; writing `customers:write`. */
 export class LoyaltyProgramResource {
   constructor(private http: HttpClient) {}
@@ -103,3 +152,41 @@ export type LoyaltyPointsAward = CreateLoyaltyProgramMemberPointResponseData;
 /** A reward on the shelf: a typed perk (`perk.type` + its fields) bought with points. */
 export interface LoyaltyRewardInput { id: string; perk: Record<string, unknown> & { id: string; type: string }; pointsCost: number; perMemberLimit?: number | null; stock?: number | null; active?: boolean }
 export interface LoyaltyRewardRow extends Required<LoyaltyRewardInput> { redeemed: number; left: number | null }
+
+/** A store gift card as the api lists it (never the code). */
+export interface StoreGiftCard {
+  id: string;
+  source: 'purchase' | 'manual' | 'giveaway';
+  status: 'pending_payment' | 'payment_failed' | 'active' | 'redeemed' | 'void' | 'expired';
+  amountCents: number;
+  currency: string;
+  maskedCode: string;
+  purchaserEmail: string | null;
+  recipientEmail: string | null;
+  recipientName: string | null;
+  deliverAt: string;
+  deliveredAt: string | null;
+  redeemedAt: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+}
+export interface StoreGiftCardSummary { soldCount: number; soldCents: number; issuedCount: number; issuedCents: number; redeemedCount: number; redeemedCents: number; outstandingCents: number }
+export interface StoreGiftCardSettings { enabled: boolean; presetsCents: number[]; allowCustom: boolean; minCents: number; maxCents: number; expiryMonths: 60 | 84 | 120 | null; headline: string }
+export interface StoreGiftCardIssueInput { amountCents: number; recipientEmail: string; recipientName?: string | null; message?: string | null; deliverAt?: string | null }
+type StoreGiftCardList = { data: StoreGiftCard[]; meta: { summary: StoreGiftCardSummary } };
+
+/**
+ * The store's own gift cards (sold on its site, issued, live prizes); they redeem to credit at the store.
+ * Reading needs `listings:read`; writing `listings:write`. `storefrontId` picks the store (default store when omitted).
+ */
+export class StoreGiftCardsResource {
+  constructor(private http: HttpClient) {}
+  list(opts: { storefrontId?: string } = {}) { return this.http.request<StoreGiftCardList>({ method: 'GET', path: '/v1/discounts/gift-cards', storefrontId: opts.storefrontId }); }
+  /** Issue a card (no payment): emailed to the recipient, now or at `deliverAt`. */
+  issue(input: StoreGiftCardIssueInput, opts: { storefrontId?: string } = {}) { return this.http.request<{ data: StoreGiftCard }>({ method: 'POST', path: '/v1/discounts/gift-cards', body: input, storefrontId: opts.storefrontId }); }
+  settings(opts: { storefrontId?: string } = {}) { return this.http.request<{ data: StoreGiftCardSettings }>({ method: 'GET', path: '/v1/discounts/gift-cards/settings', storefrontId: opts.storefrontId }); }
+  updateSettings(patch: Partial<StoreGiftCardSettings>, opts: { storefrontId?: string } = {}) { return this.http.request<{ data: StoreGiftCardSettings }>({ method: 'PUT', path: '/v1/discounts/gift-cards/settings', body: patch, storefrontId: opts.storefrontId }); }
+  void(id: string, opts: { storefrontId?: string } = {}) { return this.http.request<{ data: StoreGiftCard }>({ method: 'POST', path: `/v1/discounts/gift-cards/${encodeURIComponent(id)}/void`, storefrontId: opts.storefrontId }); }
+  /** Re-send with a NEW code; the old one stops working. */
+  resend(id: string, opts: { storefrontId?: string } = {}) { return this.http.request<{ data: StoreGiftCard }>({ method: 'POST', path: `/v1/discounts/gift-cards/${encodeURIComponent(id)}/resend`, storefrontId: opts.storefrontId }); }
+}

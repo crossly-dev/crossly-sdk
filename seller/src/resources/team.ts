@@ -115,13 +115,123 @@ export class TeamResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
+
+  // ── Saved custom roles (reusable permission sets a store grant can follow) ──
+
+  /** The business's saved roles, each with how many store grants follow it. */
+  listRoles(query: { page?: number; pageSize?: number } = {}) {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/team/roles', query: { ...query } });
+  }
+  /** One saved role with the store grants following it. */
+  getRole(roleId: string) {
+    return this.http.request<JsonObject>({ method: 'GET', path: `/v1/team/roles/${encodeURIComponent(roleId)}` });
+  }
+  /** Save a custom role (owner only). Pass its id as `roleId` on a store grant to follow it. */
+  createRole(body: TeamRoleInput, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'POST', path: '/v1/team/roles', body, idempotencyKey: opts.idempotencyKey });
+  }
+  /** Change a saved role (owner only); a permission change reaches every store grant following it. */
+  updateRole(roleId: string, body: Partial<TeamRoleInput>, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'PATCH',
+      path: `/v1/team/roles/${encodeURIComponent(roleId)}`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /** Delete a saved role (owner only); grants following it keep what they hold, as custom grants. */
+  deleteRole(roleId: string, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'DELETE',
+      path: `/v1/team/roles/${encodeURIComponent(roleId)}`,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+
+  // ── Governance: two-step sign-in for teammates, access windows, working hours (owner only) ──
+
+  /** The two-step sign-in rule, with which teammates have a second factor. */
+  getSecurityPolicy() {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/team/security' });
+  }
+  /** Require (or stop requiring) two-step sign-in of every teammate. Teammates without it are refused until set up. */
+  updateSecurityPolicy(body: { requireTwoFactor: boolean }, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'PATCH', path: '/v1/team/security', body, idempotencyKey: opts.idempotencyKey });
+  }
+  /** A teammate's access window and working hours (`memberId` = the team member row id). */
+  getMemberGovernance(memberId: string) {
+    return this.http.request<JsonObject>({ method: 'GET', path: `/v1/team/members/${encodeURIComponent(memberId)}/governance` });
+  }
+  /** Set or clear a teammate's access window and/or working hours; null clears either. */
+  updateMemberGovernance(memberId: string, body: TeamMemberGovernanceInput, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'PATCH',
+      path: `/v1/team/members/${encodeURIComponent(memberId)}/governance`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  // ── Alert routing: who gets each alert group of a store ──
+
+  /** Every alert group of a store with who gets it, and the teammates who may be picked. No store = the token's. */
+  getAlertRouting(storefrontId?: string) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: '/v1/team/alert-routing',
+      query: storefrontId ? { storefrontId } : {},
+    });
+  }
+  /** Set who gets one group's alerts in a store: teammates, whether the owner still does, channels they never get. */
+  updateAlertRouting(body: TeamAlertRoutingInput, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'PATCH', path: '/v1/team/alert-routing', body, idempotencyKey: opts.idempotencyKey });
+  }
+}
+
+export interface TeamAlertRoutingInput {
+  storefrontId?: string;
+  /** sales | listings | accounts | automations | vault | business | rentals | growth. */
+  group: string;
+  memberUserIds: string[];
+  includeOwner?: boolean;
+  channels?: { email?: boolean; push?: boolean; inApp?: boolean };
+}
+
+export interface TeamWorkingHoursInput {
+  /** IANA time zone, e.g. "America/New_York". */
+  tz: string;
+  /** Days a window starts on: 0 = Sunday … 6 = Saturday. */
+  days: number[];
+  /** "HH:MM", 24-hour. */
+  start: string;
+  /** "HH:MM", 24-hour; before `start` = an overnight window. */
+  end: string;
+}
+
+export interface TeamMemberGovernanceInput {
+  /** ISO 8601 end of their access, in the future; null = no end date. */
+  accessExpiresAt?: string | null;
+  /** When they may work; null = any time. */
+  workingHours?: TeamWorkingHoursInput | null;
+}
+
+export interface TeamRoleInput {
+  /** Unique in the business (any case), and not a preset's name. Up to 60 characters. */
+  name: string;
+  description?: string | null;
+  /** Permission ids from the store permission catalog, at least one. */
+  permissions: string[];
 }
 
 export interface TeamStoreGrantInput {
   /** A store id, or `all` for all current and future stores (owner only). */
   store: string;
-  /** Permission ids from the store permission catalog (`listings.create`, `orders.refund`, …). */
+  /**
+   * Permission ids from the store permission catalog (`listings.create`, `orders.refund`, …). With `roleId`, the
+   * role's permissions are always held and these add to them; without it, at least one.
+   */
   permissions: string[];
+  /** A saved role to follow (`listRoles`): its later edits reach this grant. null = a custom grant. */
+  roleId?: string | null;
   limits?: {
     refundCapCents?: number | null;
     discountCapPct?: number | null;

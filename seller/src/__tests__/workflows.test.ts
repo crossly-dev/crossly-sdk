@@ -32,6 +32,7 @@ describe('WorkflowsResource', () => {
     await w.validate(graph);
     await w.previewExpression({ value: '{{ $json.priceCents }}', item: { priceCents: 100 } });
     await w.rotateWebhook('w1', 'hook', { withSecret: true });
+    await w.draftFromPrompt({ prompt: 'Every Monday drop 10% on stale items', timezone: 'UTC' }, { idempotencyKey: 'k4' });
 
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
       'GET /v1/workflows',
@@ -49,12 +50,14 @@ describe('WorkflowsResource', () => {
       'POST /v1/workflows/validate',
       'POST /v1/workflows/expressions/preview',
       'POST /v1/workflows/w1/webhooks/hook/rotate',
+      'POST /v1/workflows/draft-from-prompt',
     ]);
     expect(calls[0].query).toEqual({ active: 'false', tag: 'sale' });
     expect(calls[2]).toMatchObject({ body: { from: 'blank', name: 'Weekend sale', graph }, idempotencyKey: 'k1' });
     expect(calls[3]).toMatchObject({ body: { version: 3, name: 'n' }, idempotencyKey: 'k2' });
     expect(calls[10].query).toEqual({ pinnedData: 'true' });
     expect(calls[11].body).toEqual({ document: { format: 'crossly.workflow', graph }, name: 'Imported' });
+    expect(calls[15]).toMatchObject({ body: { prompt: 'Every Monday drop 10% on stale items', timezone: 'UTC' }, idempotencyKey: 'k4' });
   });
 
   it('maps catalog, templates, sales, runs and approvals', async () => {
@@ -98,6 +101,22 @@ describe('WorkflowsResource', () => {
     expect(calls[7].query).toEqual({ limit: 10, status: 'failed,waiting' });
     expect(calls[8].query).toEqual({ page: 2, status: undefined });
     expect(calls[13].query).toEqual({ status: 'pending,expired' });
+  });
+
+  it('maps the unified waiting queue: list across kinds, decide by kind + id', async () => {
+    const { http, calls } = makeSpy();
+    const w = new WorkflowsResource(http);
+    await w.listWaiting({ kinds: ['reprice', 'detected_event'], state: 'decided', limit: 10 });
+    await w.listWaiting();
+    await w.decideWaiting('reprice', 'e1', { decision: 'approved' }, { idempotencyKey: 'k1' });
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'GET /v1/approvals',
+      'GET /v1/approvals',
+      'POST /v1/approvals/reprice/e1/decide',
+    ]);
+    expect(calls[0].query).toEqual({ state: 'decided', limit: 10, kinds: 'reprice,detected_event' });
+    expect(calls[1].query).toEqual({ kinds: undefined });
+    expect(calls[2].body).toEqual({ decision: 'approved' });
   });
 
   it('ends a sale, filters by legacy ref and sends the creator time zone', async () => {

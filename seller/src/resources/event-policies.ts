@@ -95,7 +95,7 @@ export interface EventPolicyRuleInput {
  *
  * @deprecated Event policies are detection rules now: use `client.detectedEvents` (`overview()`, `listSituations()`,
  * `getRule('default.<key>')` + `updateRule('default:<key>', …)`, `listEvents()` for the log). These routes answer
- * with a `Deprecation` header for one release and are then removed.
+ * with `Deprecation`, `Sunset` (2027-03-01) and successor `Link` headers until then, and are then removed.
  */
 export class EventPoliciesResource {
   constructor(private readonly http: HttpClient) {}
@@ -150,8 +150,9 @@ export class EventPoliciesResource {
 
   /**
    * Confirm a review decision (canConfirm true): the event runs again as confirmed, so a review rule runs the
-   * strongest allowed non-review action. Returns the new decision; a second confirm is a 409. Needs orders:write.
-   * @deprecated Use detectedEvents.confirmEvent(id).
+   * strongest allowed non-review action, once. Returns the decision itself (detail.confirmedAction says what ran);
+   * a second confirm is a 409. Needs orders:write.
+   * @deprecated Use detectedEvents.confirmEvent(id): it takes this same id (listEvents shows these rows as legacy).
    */
   confirmDecision(id: string, opts: IdempotencyOpts = {}) {
     return this.http.request<{ data: { decision: EventPolicyDecisionRecord } }>({

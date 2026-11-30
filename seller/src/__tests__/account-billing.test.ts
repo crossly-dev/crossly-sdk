@@ -52,6 +52,18 @@ describe('AccountBillingResource', () => {
     });
   });
 
+  it('reads and sets the usage policy of the named store', async () => {
+    const { http, calls } = makeSpy();
+    const r = new AccountBillingResource(http);
+    await r.usagePolicy({ storefrontId: STORE });
+    await r.setUsagePolicy({ atLimit: 'pause_low_priority' }, { storefrontId: STORE });
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'GET /v1/billing/usage-policy',
+      'PUT /v1/billing/usage-policy',
+    ]);
+    expect(calls[1]).toMatchObject({ storefrontId: STORE, body: { atLimit: 'pause_low_priority' } });
+  });
+
   it('leaves the store to the client default when none is named', async () => {
     const { http, calls } = makeSpy();
     await new AccountBillingResource(http).usage();

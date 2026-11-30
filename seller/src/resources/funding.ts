@@ -234,6 +234,15 @@ export interface FundingRepayInput {
   source?: 'balance' | 'card' | 'checkout' | 'cbx';
 }
 
+/** Your "notify me when Funding opens" entry (POST /v1/funding/waitlist). */
+export interface FundingWaitlistEntry {
+  joinedAt: string;
+  /** The amount you said you had in mind (cents), or null. */
+  requestedAmountCents: number | null;
+  /** When you were told Funding opened; null while waiting. */
+  notifiedAt: string | null;
+}
+
 export class FundingResource {
   constructor(private readonly http: HttpClient) {}
   /** Your pre-qualified limit and the eligibility checklist. */
@@ -262,6 +271,18 @@ export class FundingResource {
     return this.http.request<{ data: FundingInvoiceAdvance }>({
       method: 'GET',
       path: '/v1/funding/invoice-advance-eligibility',
+      storefrontId: opts?.storefrontId,
+    });
+  }
+  /**
+   * Ask to be told when Crossly Funding opens (while the funding pool holds no capital). Idempotent: the first ask
+   * keeps its place; `requestedAmountCents` is the amount you have in mind, never a limit. `funding:write`.
+   */
+  joinWaitlist(input: { requestedAmountCents?: number | null } = {}, opts?: StoreOpts) {
+    return this.http.request<{ data: FundingWaitlistEntry }>({
+      method: 'POST',
+      path: '/v1/funding/waitlist',
+      body: input,
       storefrontId: opts?.storefrontId,
     });
   }

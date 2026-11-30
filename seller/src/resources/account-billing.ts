@@ -82,6 +82,23 @@ export interface BillingInvoiceFilters {
   limit?: number;
 }
 
+/**
+ * What a store does at 100% of a monthly plan limit. `notify`: the 75% / 90% / 100% notices and the
+ * `billing.usage_threshold` webhook only (the default). `pause_low_priority`: also hold workflows tagged
+ * `low-priority` until the count resets or the limit goes up.
+ */
+export type BillingUsageAtLimit = 'notify' | 'pause_low_priority';
+
+export interface BillingUsagePolicy {
+  storefrontId: string;
+  atLimit: BillingUsageAtLimit;
+  /** ISO 8601, while the store's low-priority workflows are held; null otherwise. */
+  pausedUntil: string | null;
+  /** The limit whose 100% caused the hold. */
+  pausedBy: BillingUsageKey | null;
+}
+export type BillingUsagePolicyResponse = { data: BillingUsagePolicy };
+
 export type UpgradePlanBody = CreateBillingUpgradeRequest;
 
 export class AccountBillingResource {
@@ -120,6 +137,28 @@ export class AccountBillingResource {
     return this.http.request<BillingUsageResponse>({
       method: 'GET',
       path: '/v1/billing/usage',
+      storefrontId: opts.storefrontId,
+    });
+  }
+
+  /** What the store does at 100% of a monthly limit, and whether its low-priority workflows are held now. Requires `inventory:read`. */
+  usagePolicy(opts: StoreOpts = {}) {
+    return this.http.request<BillingUsagePolicyResponse>({
+      method: 'GET',
+      path: '/v1/billing/usage-policy',
+      storefrontId: opts.storefrontId,
+    });
+  }
+
+  /**
+   * Set what the store does at 100% of a monthly limit. Requires `billing:write` (a teammate: a billing grant on that
+   * store). Moves no money. `notify` releases a hold at once.
+   */
+  setUsagePolicy(body: { atLimit: BillingUsageAtLimit }, opts: StoreOpts = {}) {
+    return this.http.request<BillingUsagePolicyResponse>({
+      method: 'PUT',
+      path: '/v1/billing/usage-policy',
+      body,
       storefrontId: opts.storefrontId,
     });
   }

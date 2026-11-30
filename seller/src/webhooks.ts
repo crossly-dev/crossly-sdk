@@ -75,12 +75,16 @@ export interface VerifyOptions {
   nowSeconds?: number;
 }
 
-function parseSignatureHeader(header: string): { t: number; v1: string } | null {
+function parseSignatureHeader(header: string): { t: number; v1: string[] } | null {
   // `t=1700000000,v1=abc…`. Parsed field-wise rather than by one regex so a
   // future `v2=` alongside `v1=` does not break existing verifiers — which is
   // the entire reason the scheme carries a version.
+  //
+  // Several `v1=` values: for 24 h after a secret rotation Crossly signs with
+  // the old AND the new secret (`t=…,v1=<old>,v1=<new>`). Any one matching is
+  // a valid signature, whichever secret this receiver holds.
   let t: number | null = null;
-  let v1: string | null = null;
+  const v1: string[] = [];
 
   for (const part of header.split(',')) {
     const eq = part.indexOf('=');
@@ -90,12 +94,12 @@ function parseSignatureHeader(header: string): { t: number; v1: string } | null 
     if (key === 't') {
       const n = Number(value);
       if (Number.isFinite(n)) t = n;
-    } else if (key === 'v1') {
-      v1 = value;
+    } else if (key === 'v1' && value) {
+      v1.push(value);
     }
   }
 
-  if (t === null || !v1) return null;
+  if (t === null || !v1.length) return null;
   return { t, v1 };
 }
 
@@ -196,7 +200,10 @@ export async function verifyWebhook<T = unknown>(
   );
   const expected = toHex(signature);
 
-  if (!timingSafeEqualString(expected, parsed.v1)) {
+  // Every candidate is compared (no early exit), so the time taken does not say which one matched.
+  let matched = false;
+  for (const candidate of parsed.v1) if (timingSafeEqualString(expected, candidate)) matched = true;
+  if (!matched) {
     throw new WebhookVerificationError(
       'bad_signature',
       'Signature did not match. If genuine payloads are failing, you are almost certainly ' +

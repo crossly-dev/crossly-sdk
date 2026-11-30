@@ -37,6 +37,43 @@ export interface InventoryUnit {
   identifiers: UnitIdentifier[];
 }
 
+/** A unit's status: identity and attribution, never the stock number (the item's counters own that). */
+export type UnitStatus = 'available' | 'reserved' | 'sold' | 'returned' | 'written_off';
+
+/** Filters of {@link UnitsResource.search}. */
+export interface UnitSearchOptions {
+  /** A serial / IMEI (or part of one), matched after normalisation; also matches the item title or SKU. */
+  q?: string;
+  status?: UnitStatus;
+  /** Units placed in this inventory location. */
+  locationId?: string;
+  /** The units of one inventory item. */
+  itemId?: string;
+  /** 1-100, default 50. */
+  limit?: number;
+  /** Pass the previous page's `meta.nextOffset`. */
+  offset?: number;
+}
+
+/** One row of {@link UnitsResource.search}. */
+export interface UnitListRow {
+  id: string;
+  status: UnitStatus | string;
+  inventoryItemId: string;
+  itemTitle: string;
+  itemSku: string | null;
+  locationId: string | null;
+  locationCode: string | null;
+  locationName: string | null;
+  storageBin: string | null;
+  orderId: string | null;
+  soldAt: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  identifiers: UnitIdentifier[];
+}
+
 export interface RecordIdentifierBody {
   value: string;
   namespace?: UnitIdNamespace;
@@ -56,6 +93,20 @@ export interface RecordIdentifierBody {
 
 export class UnitsResource {
   constructor(private http: HttpClient) {}
+
+  /**
+   * Search every identified unit of the store across items: by serial (or item title / SKU), status, location
+   * and item. Envelope: `{ data: UnitListRow[], meta: { total, nextOffset? } }`.
+   */
+  search(opts: UnitSearchOptions = {}) {
+    const query: Record<string, string> = {};
+    for (const [k, v] of Object.entries(opts)) if (v !== undefined && v !== null && v !== '') query[k] = String(v);
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: '/v1/inventory/units',
+      query: Object.keys(query).length > 0 ? query : undefined,
+    });
+  }
 
   /** Units of an inventory item, each identifier graded. Envelope: `{ data }`. */
   listForItem(inventoryItemId: string) {
@@ -90,9 +141,10 @@ export class UnitsResource {
 
   /**
    * "Have I ever seen this serial?" — for a unit that arrives back with no
-   * paperwork. Scoped to your own account.
+   * paperwork. Scoped to your own account. Or `{ code }`: whatever a scanner read, a product passport code or URL,
+   * else an identifier in any namespace (the answer then carries status, serial and passportCode).
    */
-  lookup(body: { value: string; namespace?: UnitIdNamespace }) {
+  lookup(body: { value: string; namespace?: UnitIdNamespace } | { code: string }) {
     return this.http.request<JsonObject>({
       method: 'POST',
       path: '/v1/inventory/units/lookup',

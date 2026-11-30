@@ -2,9 +2,22 @@
  * createClient / createCbxClient and the CrosslyClient shape (split out of index.ts, which re-exports them).
  */
 import { type ClientConfig, HttpClient } from './client.js';
+import { type StoreOpsClient, storeOpsResources } from './create-client-store-ops.js';
+import { type DataSyncClient, dataSyncResources } from './create-client-data-sync.js';
+import { type CarnivalClient, carnivalResources } from './create-client-carnival.js';
+import { ListingPhotosResource } from './resources/listing-photos.js';
+import { ListingsCsvResource } from './resources/listings-csv.js';
 import { ListingReadinessResource } from './resources/listing-readiness.js';
+import { MarketplaceFitResource } from './resources/marketplace-fit.js';
 import { SellerProfileResource } from './resources/seller-profile.js';
+import { SlackAppResource } from './resources/slack-app.js';
+import { SentryResource } from './resources/sentry.js';
+import { LinearResource } from './resources/linear.js';
+import { StoreSetupResource } from './resources/store-setup.js';
 import { WorkAssignmentResource } from './resources/work-assignment.js';
+import { ConnectionHealthResource } from './resources/connection-health.js';
+import { ConnectionPanelsResource } from './resources/connection-panels.js';
+import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
 import {
   AccountResource, AccountsResource, ActionLogResource, AdsResource, AIResource, AnalyticsResource, BooksResource,
   AppManagedResource, AppsResource, AutomationResource, BrandDropsResource, BrandingResource, BreaksResource,
@@ -15,15 +28,16 @@ import {
   CreatorCardsResource, CreatorEntitlementsResource, CreatorItemsResource, CrosslyWalletResource, CustomersResource,
   DaoResource, DetectedEventsResource, DevicesResource, ProfileShareResource, DropsResource, EmailConnectionsResource,
   EmailEventsResource, EmbedsResource,
-  VideoStudioResource, EventPoliciesResource, EvidenceResource, ExperienceKeysResource, FieldRulesResource,
+  VideoStudioResource, EventPoliciesResource, EvidenceResource, FieldRulesResource,
   FundingControlsResource, FundingPayResource,
   FundingResource, GamesResource, GradingResource, GroupBuysResource, HomesResource,
   HubProgramsResource, HotspotsResource, HouseGamesResource, ImportsResource, InboxResource, InventoryResource,
   ListingsResource, LiveShowsResource, LiveStudioResource, LookbooksResource, LoyaltyResource, DiscountCodesResource,
-  AutomaticDiscountsResource, LoyaltyAirdropsResource, LoyaltyProgramResource, MagicResource, MarketResource, MembershipResource,
+  StoreGiftCardsResource, MarketingResource, StoreCampaignsResource, StoreReviewsResource, ConsignmentResource, AgentChangesResource,
+  AutomaticDiscountsResource, PromoRulesResource, StoreCreditResource, LoyaltyAirdropsResource, LoyaltyProgramResource, MagicResource, MarketResource, MembershipResource,
   MobileResource, NeighbourhoodsResource, NetworkResource, NftMarketResource, NotificationsResource, OffersResource,
   OrdersResource, PassportsResource, PatResource, PayoutResource, PoliciesResource, PolicyPresetsResource, PolicyReturnsResource,
-  PriceRulesResource, PricingResource, SkuPresetsResource, ProductFeedsResource, ProductionResource, ProductSetsResource,
+  PriceRulesResource, StoreSettingsCopyResource, PricingResource, SkuPresetsResource, ProductFeedsResource, ProductionResource, ProductSetsResource,
   ListingTagsResource, ProfileResource, ReferenceResource, RentalsResource, ReputationResource,
   RestockPromptsResource, ReturnsResource, SalesResource, SandboxResource, SavedViewsResource, ScanResource,
   SellerEventsResource, ShowroomResource, ShowroomsResource, SourceSyncResource, SourcingResource,
@@ -38,39 +52,21 @@ import {
   WorldConventionsResource, WorldCreatorResource, WorldFirefliesResource, WorldGamesResource, WorldGrailsResource,
   WorldHallResource, WorldHomesResource, WorldHuntResource, WorldKitesResource, WorldLanternsResource,
   WorldLiveResource, WorldManageResource, WorldPartiesResource, WorldPlacesResource, WorldProvenanceResource,
-  WorldResource, WorldsDataResource, WorldsMoneyResource, WorldSpacesResource, WorldsResource, WorldMarketResource,
+  WorldResource, WorldSpacesResource, WorldMarketResource,
   WorldStreetsResource, WorldTrialsResource, WorldWishesResource, WorldStaffResource, WorldWorkResource,
   WorldAttendantResource,
 } from './resources.js';
 import { AiIntegrationsResource } from './resources/ai-integrations.js';
 import { ConversationsResource } from './resources/conversations.js';
 import { ListingAdsResource } from './resources/listing-ads.js';
-import {
-  type CreatorPlatformClientExtras,
-  CreatorStudioResource,
-  ToolboxResource,
-  WorldsAdsResource,
-  WorldsAnalyticsResource,
-  WorldsAssetsResource,
-  WorldsAssistantResource,
-  WorldsBadgesResource,
-  WorldsEngageResource,
-  WorldsHttpResource,
-  WorldsPackagesResource,
-  WorldsRewardsResource,
-  WorldsSafetyResource,
-  WorldsStudioAgentResource,
-  WorldsStudioResource,
-  WorldsGamesResource,
-  WorldsTeamResource,
-} from './resources/creator-exports.js';
+import { MarketplaceAdsResource } from './resources/marketplace-ads.js';
+import { CreatorStudioResource } from './resources/creator-exports.js';
 import { CreatorCreationsResource } from './resources/creator-creations.js';
-import { CreatorRewardsResource, DeveloperAppsResource } from './resources/open-platform.js';
 import { SearchResource } from './resources/search.js';
-import { WorldsGuardiansResource } from './resources/worlds-guardians.js';
 import { CrmResource } from './resources/crm.js';
+import { SupabaseResource } from './resources/supabase.js';
 
-export interface CrosslyClient extends CreatorPlatformClientExtras {
+export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncClient {
   inventory: InventoryResource;
   listings: ListingsResource;
   orders: OrdersResource;
@@ -83,6 +79,10 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   books: BooksResource;
   /** Hub section setup checklists and Analytics → Programs reports. */
   hubPrograms: HubProgramsResource;
+  /** The store readiness checklist (Settings home + Dashboard): status and dismiss. */
+  storeSetup: StoreSetupResource;
+  /** Settings › Integrations › Linear: connection, team picks, filed issues, create an issue from a record. */
+  linear: LinearResource;
   accounts: AccountsResource;
   membership: MembershipResource;
   connectedApps: ConnectedAppsResource;
@@ -130,6 +130,8 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   sellerProfile: SellerProfileResource;
   /** Publish readiness: what each marketplace still needs from a listing before it can publish (listings:read). */
   listingReadiness: ListingReadinessResource;
+  /** Marketplace fit: rank your marketplaces for an item from your own results (est. net, days to sell; listings:read). */
+  marketplaceFit: MarketplaceFitResource;
   connections: ConnectionsResource;
   /** Marketplaces with their availability (connect / own_app / coming_soon), your own apps, the StockX catalog. */
   marketplaces: MarketplaceCatalogResource;
@@ -140,6 +142,10 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   savedViews: SavedViewsResource;
   mobile: MobileResource;
   team: TeamResource;
+  /** Settings › Integrations › Slack: the Crossly Slack app's workspaces, channel and event toggles. */
+  slackApp: SlackAppResource;
+  /** Settings › Integrations › Sentry: status, linked Sentry issues, the Alert Action log, disconnect. */
+  sentry: SentryResource;
   /** Account lifecycle (deletion + auth sessions). Distinct from `accounts` (platform connections). */
   account: AccountResource;
   sourcing: SourcingResource;
@@ -193,35 +199,6 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   worldGames: WorldGamesResource;
   /** Creator Studio: your plan, whether you can author, and every limit with used/remaining. */
   creatorEntitlements: CreatorEntitlementsResource;
-  /** Experience API keys for your back-ends and CI: list, issue (token once), rotate, revoke. */
-  experienceKeys: ExperienceKeysResource;
-  /** Crossly Carnival: experiences, places, version bundles, publishing, live servers, reserved servers, joining (worlds:play), and the Carnival Plaza launcher. */
-  worlds: WorldsResource;
-  /** Crossly Carnival data: DataStores (versioned, If-Match), OrderedStores, MemoryStores (queues, maps), Messaging, usage (worlds:data). */
-  worldsData: WorldsDataResource;
-  /** Crossly Carnival money: products, drop tables, receipts, revenue, earnings, payouts, the published formula; and a player's purchases and subscriptions. */
-  worldsMoney: WorldsMoneyResource;
-  /** Carnival Studio: drafts, publish checks, the seven-step publish (review + staged rollout), rollback, cloud playtest, sellable listings. */
-  worldsStudio: WorldsStudioResource;
-  /** Crossly Carnival safety: Policy, reports, bans (by sub), moderation status, appeals. */
-  worldsSafety: WorldsSafetyResource;
-  worldsGuardians: WorldsGuardiansResource; // + Mature (17+), parental controls, rating questionnaire, transparency
-  /** Open platform: your apps' Crossly Carnival client certification + verification (apps:*), and Creator Rewards. */ developerApps: DeveloperAppsResource;
-  creatorRewards: CreatorRewardsResource;
-  /** Crossly Carnival analytics + live ops: reports, custom-event queries, remote config (pushed live), A/B experiments, live events, alerts, audit. */
-  worldsAnalytics: WorldsAnalyticsResource;
-  /** Crossly Carnival Team Create: collaborators and roles, invitations, activity + revert, revenue splits, live co-editing (session, ops, save) and per-person script drafts. */
-  worldsTeam: WorldsTeamResource;
-  /** Carnival Studio: every game you own or collaborate on (both engines), a game's summary, access, playtesters, chat settings, restore and delete. */
-  worldsGames: WorldsGamesResource;
-  /** Crossly Carnival Http: domains server scripts may call (reviewed before they work) and write-only secrets. */
-  worldsHttp: WorldsHttpResource;
-  /** Crossly Carnival funded reward pools: deposit earnings, define rewards, daily caps, grant log (Rewards.grant). */
-  worldsRewards: WorldsRewardsResource;
-  /** Crossly Carnival badges: define a game's badges (BadgeService.AwardBadge awards them), public + profile reads, your own. */
-  worldsBadges: WorldsBadgesResource;
-  /** Crossly Toolbox asset store: search, insert, buy (checkout link), refund, library; publish, version and retire your own assets; sales (80% of net). */
-  toolbox: ToolboxResource;
   /** You in Crossly World: unblock, job shifts, price-check answers, place bans, identity, fit-value sharing. */
   worldAccount: WorldAccountResource;
   /** Crossly World streets, street and stall decor, leases, neighbourhoods, room attention, the room catalogue. */
@@ -286,13 +263,23 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   /** Continuous source-store sync + auto-export configuration. */ sourceSync: SourceSyncResource;
   /** Per-channel price rules: markup/markdown, rounding, floor/ceiling and automatic currency conversion; plus the per-channel price preview. */
   priceRules: PriceRulesResource;
+  /** Copy settings (policies, shipping, listing defaults, product feeds…) from one of your stores to others, with a preview. */
+  storeSettings: StoreSettingsCopyResource;
   /** SKU presets per store: named `{token}` templates, the default that auto-fills new listings, SKU generation. */
   skuPresets: SkuPresetsResource;
+  /** Custom channels per store: marketplaces kept by hand, and a listing's listed / sold / ended status on each. */
+  customChannels: CustomChannelsResource;
+  /** Custom listing fields per store (text, number, select, date) and a listing's values. */
+  customFields: CustomFieldsResource;
   /** Per-channel field rules: title/description/attribute transforms applied per platform at publish/update. */ fieldRules: FieldRulesResource;
+  /** A marketplace account's settings panels: offer defaults, Smart Pricing, Best Offer + policy import, bump schedule. */ connectionPanels: ConnectionPanelsResource;
+  /** Each marketplace account's expiry forecast and what depends on it (automations, detection rules, listings). */ connectionHealth: ConnectionHealthResource;
   /** Per-channel inventory controls: quantity cap, buffer, sync on/off, out-of-stock action and exclusions. */ channelInventory: ChannelInventoryResource;
   /** The developer sandbox (sandbox credentials only): reset, simulated orders/cancels/refunds/stock, simulator log. */ sandbox: SandboxResource;
   /** Saved product sets: reusable groups of listings by filter or explicit pick, usable as a bulk-action target. */ productSets: ProductSetsResource;
   /** Listing tags: your vocabulary with counts, bulk add/remove, rename/merge, delete, suggestions (storefront rails select by tag). */ listingTags: ListingTagsResource;
+  /** Batch photo cleanup: remove/white/colour background, auto-crop, square, shadow over listings or a bulk batch; progress; revert. */ listingPhotos: ListingPhotosResource;
+  /** Listings CSV: export with your own columns (renamable, per-marketplace status/URL/price), import by Id, saved presets. */ listingsCsv: ListingsCsvResource;
   /** Work assignment: who on the team works a listing, draft, inventory item, order or return (one, bulk, round robin). */ workAssignment: WorkAssignmentResource;
   /** "Is this the same product?" suggestions linking inventory to the catalog; confirm binds market_sku_id. */ catalogMatches: CatalogMatchesResource;
   /** Ship-from, which countries you ship to, and per-listing customs (HS code, origin, don't-ship-to). */ storefrontShipping: StorefrontShippingResource;
@@ -302,6 +289,7 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   /** Your stores (storefronts = profiles): list, create, rename, slug, status, default, publish, listing-gate requirements, per-store settings + sections, move listings, team access, optional onboarding. */ storefronts: StorefrontsResource;
   /** Lookbooks: design documents, share links, email campaigns to opted-in customers (BYOK providers), print-and-mail (beta). */ lookbooks: LookbooksResource;
   /** CRM connections: webhook / Mailchimp connect, sync settings (sources, opted-in only, field mapping), test, delivery log. */ crm: CrmResource;
+  /** Sync Crossly to Supabase: connect URL, project pick, status (last sync, row counts), Sync now, disconnect. */ supabase: SupabaseResource;
   /** Product feeds: hosted Google / Meta / TikTok feed URLs for connected channels. */ productFeeds: ProductFeedsResource;
   /** Brand drops: an approved drop partner's promoted drop-day releases (create, schedule or submit for review, choose listings). */ brandDrops: BrandDropsResource;
   /** Branding: drops with full config (shop, World, live, featured), live controls, events (settings, check-in, messages) and the brand center. */ branding: BrandingResource;
@@ -324,8 +312,24 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   loyalty: LoyaltyResource;
   /** Discount codes with every control: limits, regions, schedule, stacking, unique codes, redemptions. */
   discountCodes: DiscountCodesResource;
+  /** The store's own gift cards: list with totals, issue, settings, void, resend. */
+  storeGiftCards: StoreGiftCardsResource;
+  /** The store's email list and segments (Hub → Marketing → Audiences). */
+  marketing: MarketingResource;
+  /** The store's email campaigns and flows (Hub → Marketing → Campaigns, Flows). */
+  campaigns: StoreCampaignsResource;
+  /** The store's reviews, Crossly and imported (Hub → Storefront → Reviews): reply, hide / feature, import, AI drafts. */
+  storeReviews: StoreReviewsResource;
+  /** Approval-gated agent writes (Hub › Agent changes): stage, list, apply once the seller approves, withdraw. */
+  agentChanges: AgentChangesResource;
+  /** Consign with me (Hub → Storefront → Consignment): consignors, agreements, intake queue, payouts, statements. */
+  consignment: ConsignmentResource;
   /** Automatic discounts (buy more, save more) and their preview. */
   automaticDiscounts: AutomaticDiscountsResource;
+  /** Store promo rules (tiered bundles, BOGO, free gifts, spend thresholds, free shipping over) and their preview. */
+  promoRules: PromoRulesResource;
+  /** Store credit: buyers' balances at your store, issue / adjust credit, entry history, the expiry + return-bonus policy. */
+  storeCredit: StoreCreditResource;
   /** The typed loyalty program: qualification, tiers with typed perks, members and overrides. */
   loyaltyProgram: LoyaltyProgramResource;
   /** NFT airdrops your loyalty tiers earned members, sent from your own launch wallet. */
@@ -342,6 +346,8 @@ export interface CrosslyClient extends CreatorPlatformClientExtras {
   sponsoredAds: SponsoredAdsResource;
   /** Marketplace ads: eBay Promoted Listings, Depop Boost, Poshmark Recurring Boost — campaigns, listings, rates, status. */
   listingAds: ListingAdsResource;
+  /** Marketplace ads across every marketplace: one campaign list, reviewed bulk enrol with a margin guard, auto-enrol rules. */
+  marketplaceAds: MarketplaceAdsResource;
   /** Crossly Funding: inventory financing — offer, apply, draw, repay, statements. */ funding: FundingResource;
   /** Crossly Funding spend controls, approvals, approved-use draws, the pool and pool staking. */
   fundingControls: FundingControlsResource;
@@ -382,6 +388,8 @@ export function createClient(config: ClientConfig): CrosslyClient {
     analytics: new AnalyticsResource(http),
     books: new BooksResource(http),
     hubPrograms: new HubProgramsResource(http),
+    storeSetup: new StoreSetupResource(http),
+    linear: new LinearResource(http),
     accounts: new AccountsResource(http),
     membership: new MembershipResource(http),
     connectedApps: new ConnectedAppsResource(http),
@@ -409,6 +417,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     profile: new ProfileResource(http),
     sellerProfile: new SellerProfileResource(http),
     listingReadiness: new ListingReadinessResource(http),
+    marketplaceFit: new MarketplaceFitResource(http),
     connections: new ConnectionsResource(http),
     marketplaces: new MarketplaceCatalogResource(http),
     pat: new PatResource(http),
@@ -418,6 +427,8 @@ export function createClient(config: ClientConfig): CrosslyClient {
     savedViews: new SavedViewsResource(http),
     mobile: new MobileResource(http),
     team: new TeamResource(http),
+    slackApp: new SlackAppResource(http),
+    sentry: new SentryResource(http),
     account: new AccountResource(http),
     sourcing: new SourcingResource(http),
     actionLog: new ActionLogResource(http),
@@ -451,28 +462,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     worldContests: new WorldContestsResource(http),
     worldGames: new WorldGamesResource(http),
     creatorEntitlements: new CreatorEntitlementsResource(http),
-    experienceKeys: new ExperienceKeysResource(http),
-    worlds: new WorldsResource(http),
-    worldsData: new WorldsDataResource(http),
-    worldsMoney: new WorldsMoneyResource(http),
-    worldsStudio: new WorldsStudioResource(http),
-    worldsSafety: new WorldsSafetyResource(http),
-    worldsGuardians: new WorldsGuardiansResource(http),
-    developerApps: new DeveloperAppsResource(http),
-    creatorRewards: new CreatorRewardsResource(http),
-    worldsAnalytics: new WorldsAnalyticsResource(http),
-    worldsTeam: new WorldsTeamResource(http),
-    worldsGames: new WorldsGamesResource(http),
-    worldsAssets: new WorldsAssetsResource(http),
-    worldsAssistant: new WorldsAssistantResource(http),
-    worldsStudioAgent: new WorldsStudioAgentResource(http),
-    worldsEngage: new WorldsEngageResource(http),
-    worldsAds: new WorldsAdsResource(http),
-    worldsPackages: new WorldsPackagesResource(http),
-    worldsHttp: new WorldsHttpResource(http),
-    worldsRewards: new WorldsRewardsResource(http),
-    worldsBadges: new WorldsBadgesResource(http),
-    toolbox: new ToolboxResource(http),
+    ...carnivalResources(http),
     worldAccount: new WorldAccountResource(http),
     worldStreets: new WorldStreetsResource(http),
     worldMarket: new WorldMarketResource(http),
@@ -514,12 +504,19 @@ export function createClient(config: ClientConfig): CrosslyClient {
     policies: new PoliciesResource(http),
     sourceSync: new SourceSyncResource(http),
     priceRules: new PriceRulesResource(http),
+    storeSettings: new StoreSettingsCopyResource(http),
     skuPresets: new SkuPresetsResource(http),
+    customChannels: new CustomChannelsResource(http),
+    customFields: new CustomFieldsResource(http),
     fieldRules: new FieldRulesResource(http),
+    connectionPanels: new ConnectionPanelsResource(http),
+    connectionHealth: new ConnectionHealthResource(http),
     channelInventory: new ChannelInventoryResource(http),
     sandbox: new SandboxResource(http),
     productSets: new ProductSetsResource(http),
     listingTags: new ListingTagsResource(http),
+    listingPhotos: new ListingPhotosResource(http),
+    listingsCsv: new ListingsCsvResource(http),
     workAssignment: new WorkAssignmentResource(http),
     catalogMatches: new CatalogMatchesResource(http),
     storefrontShipping: new StorefrontShippingResource(http),
@@ -529,6 +526,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     storefronts: new StorefrontsResource(http),
     lookbooks: new LookbooksResource(http),
     crm: new CrmResource(http),
+    supabase: new SupabaseResource(http),
     productFeeds: new ProductFeedsResource(http),
     brandDrops: new BrandDropsResource(http),
     branding: new BrandingResource(http),
@@ -543,7 +541,15 @@ export function createClient(config: ClientConfig): CrosslyClient {
     liveStudio: new LiveStudioResource(http),
     loyalty: new LoyaltyResource(http),
     discountCodes: new DiscountCodesResource(http),
+    storeGiftCards: new StoreGiftCardsResource(http),
+    marketing: new MarketingResource(http),
+    campaigns: new StoreCampaignsResource(http),
+    storeReviews: new StoreReviewsResource(http),
+    agentChanges: new AgentChangesResource(http),
+    consignment: new ConsignmentResource(http),
     automaticDiscounts: new AutomaticDiscountsResource(http),
+    promoRules: new PromoRulesResource(http),
+    storeCredit: new StoreCreditResource(http),
     loyaltyProgram: new LoyaltyProgramResource(http),
     loyaltyAirdrops: new LoyaltyAirdropsResource(http),
     hotspots: new HotspotsResource(http),
@@ -552,11 +558,14 @@ export function createClient(config: ClientConfig): CrosslyClient {
     rentals: new RentalsResource(http),
     sponsoredAds: new SponsoredAdsResource(http),
     listingAds: new ListingAdsResource(http),
+    marketplaceAds: new MarketplaceAdsResource(http),
     funding: new FundingResource(http),
     fundingControls: new FundingControlsResource(http),
     fundingPay: new FundingPayResource(http),
     units: new UnitsResource(http),
     inventoryHolds: new InventoryHoldsResource(http),
+    ...storeOpsResources(http),
+    ...dataSyncResources(http),
     evidence: new EvidenceResource(http),
     spatial: new SpatialResource(http),
     spatialAuction: new SpatialAuctionResource(http),

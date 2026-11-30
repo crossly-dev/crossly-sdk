@@ -67,8 +67,11 @@ export interface GiftCardRedemption {
 
 export class BuyerGiftCardsResource {
   constructor(private http: HttpClient) {}
-
-  /** Cards you bought, newest first. Requires `buyer:giftcards:read`. */
+  /**
+   * Cards you bought, newest first. Requires `buyer:giftcards:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.giftCards.list`; removed from this SDK in the next release.
+   */
   list() {
     return this.http.request<{ data: PurchasedGiftCard[] }>({
       method: 'GET',
@@ -80,6 +83,8 @@ export class BuyerGiftCardsResource {
    * Gift card credit you redeemed and what is left of it.
    * `meta.giftCreditCents` / `meta.nextExpiresAt` summarise.
    * Requires `buyer:giftcards:read`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.giftCards.credit`; removed from this SDK in the next release.
    */
   credit() {
     return this.http.request<{
@@ -112,7 +117,11 @@ export class BuyerGiftCardsResource {
     });
   }
 
-  /** Redeem a code into your own balance. Requires `buyer:giftcards:write`. */
+  /**
+   * Redeem a code into your own balance. Requires `buyer:giftcards:write`.
+   *
+   * @deprecated Moved to `@crossly/buyer-sdk` as `client.giftCards.redeem`; removed from this SDK in the next release.
+   */
   redeem(code: string, opts: IdempotencyOpts = {}) {
     return this.http.request<{ data: GiftCardRedemption }>({
       method: 'POST',

@@ -6,39 +6,24 @@
  *
  * We wrap that into a `CrosslyAPIError` so callers can branch on `code`
  * (stable across versions) and surface `message` to end-users.
+ *
+ * The fields (`status`, `code`, `details`, `body`, `retryAfterSeconds`) live on
+ * the base class the buyer SDK's errors share (./transport); the classes stay
+ * distinct so a host that talks to both APIs can tell which one failed.
  */
-export interface CrosslyErrorPayload {
-  code: string;
-  message: string;
-  details?: unknown;
-}
+import { CrosslyApiErrorBase, CrosslyConfigErrorBase, type CrosslyErrorPayload } from './transport/index.js';
 
-export class CrosslyAPIError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly details?: unknown;
-  /** Raw response body — useful for debugging unfamiliar errors. */
-  readonly body?: unknown;
-  /**
-   * Seconds from the `Retry-After` header, when the API sent one: a 429
-   * (`rate_limited`, `retry_storm`) or a 402 `plan_limit_reached` on a monthly
-   * quota (until `details.resetsAt`). Retrying sooner gets the same answer.
-   */
-  readonly retryAfterSeconds?: number;
+export type { CrosslyErrorPayload } from './transport/index.js';
 
+export class CrosslyAPIError extends CrosslyApiErrorBase {
   constructor(status: number, payload: CrosslyErrorPayload, body?: unknown, retryAfterSeconds?: number) {
-    super(payload.message);
+    super(status, payload, body, retryAfterSeconds);
     this.name = 'CrosslyAPIError';
-    this.status = status;
-    this.code = payload.code;
-    this.details = payload.details;
-    this.body = body;
-    if (retryAfterSeconds !== undefined) this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
 /** Thrown when the SDK is misconfigured (e.g. missing/malformed PAT). */
-export class CrosslyConfigError extends Error {
+export class CrosslyConfigError extends CrosslyConfigErrorBase {
   constructor(message: string) {
     super(message);
     this.name = 'CrosslyConfigError';

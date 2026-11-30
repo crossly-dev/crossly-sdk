@@ -45,6 +45,17 @@ describe('a genuine webhook', () => {
     const header = `${sign(BODY, NOW)},v2=somethingelse`;
     await expect(verifyWebhook(BODY, header, SECRET, { nowSeconds: NOW })).resolves.toBeTruthy();
   });
+
+  it('accepts either secret during a rotation window (t=…,v1=<old>,v1=<new>)', async () => {
+    const OLD = 'whsec_old_value';
+    const v1Of = (s: string) => sign(BODY, NOW, s).split('v1=')[1];
+    const header = `t=${NOW},v1=${v1Of(OLD)},v1=${v1Of(SECRET)}`;
+    await expect(verifyWebhook(BODY, header, SECRET, { nowSeconds: NOW })).resolves.toBeTruthy();
+    await expect(verifyWebhook(BODY, header, OLD, { nowSeconds: NOW })).resolves.toBeTruthy();
+    await expect(verifyWebhook(BODY, header, 'whsec_neither', { nowSeconds: NOW })).rejects.toThrow(
+      WebhookVerificationError,
+    );
+  });
 });
 
 describe('forgery and tampering', () => {

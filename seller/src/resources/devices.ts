@@ -63,6 +63,67 @@ export interface PairedDevice {
   createdAt: string | null;
 }
 
+/** One browser profile the extension runs in. */
+export interface ExtensionProfile {
+  id: string;
+  /** chrome | edge | brave | opera | firefox | other */
+  browser: string;
+  version: string | null;
+  lastSeenAt: string;
+}
+
+export interface DevicesOverviewComputer {
+  id: string;
+  name: string;
+  os: string | null;
+  capabilities: string[];
+  printers: string[];
+  defaultPrinter: string | null;
+  lastSeenAt: string | null;
+  online: boolean;
+}
+
+/** GET /v1/devices/overview (Settings › Apps & devices). */
+export interface DevicesOverview {
+  extension: {
+    latestVersion: string;
+    minVersion: string;
+    chromeWebStoreUrl: string;
+    firefoxAddonsUrl: string | null;
+    online: boolean;
+    profiles: ExtensionProfile[];
+    keptAccounts: Array<{
+      id: string;
+      platform: string;
+      label: string | null;
+      username: string | null;
+      status: string;
+      lastBrowserPushAt: string | null;
+    }>;
+  };
+  desktop: { computers: DevicesOverviewComputer[] };
+  phones: {
+    /** Where the seller app is installed from, and that link as a QR code (PNG data URL; null when not drawn). */
+    appUrl: string;
+    appQr: string | null;
+    appSessions: Array<{ id: string; device: string; location: string | null; lastActiveAt: string | null; isCurrent: boolean }> | null;
+    pushTokens: Array<{ id: string; platform: string; createdAt: string; lastUsedAt: string }>;
+  };
+  print: { agents: DevicesOverviewComputer[] };
+}
+
+/** Change any subset of a computer's controls; `null` resets a field to Crossly's default. */
+export interface DeviceSettingsPatch {
+  /** Accounts this computer keeps signed in. `null` = every eligible connected account, `[]` = none. */
+  keepWarmAccountIds?: string[] | null;
+  backupSchedule?: 'off' | 'daily' | 'weekly' | null;
+  /** How many local backups stay on disk (1–90). */
+  backupRetention?: number | null;
+  /** One of the computer's reported printers. */
+  defaultLabelPrinter?: string | null;
+  defaultLabelSize?: '4x6' | 'letter' | 'a4' | '2x2' | '1x1' | '2x3.5' | null;
+}
+
 // ─── Connection health + paired machines ────────────────────────────────────
 
 export class DevicesResource {
@@ -90,6 +151,19 @@ export class DevicesResource {
     });
   }
 
+  /**
+   * Everything Crossly runs on, in one read (Settings › Apps & devices): the browser extension (newest release,
+   * whether a browser is talking to Crossly now, each browser profile's last heartbeat and build, the cookie accounts
+   * it keeps signed in), the paired computers, the seller-app sign-ins and phones with alerts on, and the print
+   * agents. Envelope: `{ data }`. `phones.appSessions` is null when the sign-ins could not be read — not "none".
+   */
+  overview() {
+    return this.http.request<{ data: DevicesOverview }>({
+      method: 'GET',
+      path: '/v1/devices/overview',
+    });
+  }
+
   /** Rename a paired machine (scope accounts:write). */
   rename(id: string, name: string, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
@@ -106,6 +180,33 @@ export class DevicesResource {
       method: 'DELETE',
       path: `/v1/devices/${encodeURIComponent(id)}`,
       idempotencyKey: opts.idempotencyKey,
+    });
+  }
+
+  /** A paired computer's controls and what each may choose from (scope accounts:read). Envelope: `{ data }`. */
+  settings(id: string) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/devices/${encodeURIComponent(id)}/settings`,
+    });
+  }
+
+  /** Change a paired computer's controls (scope accounts:write). Picked up on its next policy refresh. */
+  updateSettings(id: string, patch: DeviceSettingsPatch, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'PATCH',
+      path: `/v1/devices/${encodeURIComponent(id)}/settings`,
+      body: { ...patch },
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+
+  /** What a paired computer did: keep-warm visits, backups, print jobs (scope accounts:read). Envelope: `{ data }`. */
+  activity(id: string, params: { kind?: 'keep_warm' | 'backup' | 'print'; limit?: number } = {}) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/devices/${encodeURIComponent(id)}/activity`,
+      query: params,
     });
   }
 }

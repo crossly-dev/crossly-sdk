@@ -9,7 +9,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createBuyerClient, SCOPE_BY_METHOD, BUYER_SCOPES } from '../index.js';
 import { VaultMarketsResource } from '../vault-markets.js';
 
-const TOKEN = 'crossly_oat_test';
+const TOKEN = 'eyJhbGciOiJFZERTQSJ9.eyJzY29wZSI6ImJ1eWVyOm9yZGVyczpyZWFkIn0.c2ln';
 
 function stubFetch(body: unknown) {
   const calls: Array<{ url: string; init: RequestInit }> = [];

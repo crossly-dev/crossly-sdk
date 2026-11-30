@@ -34,6 +34,27 @@ export interface SendToVaultBody {
   parcel?: SupplyParcel | null;
 }
 
+/** A holding a live show or a drop can sell from the vault (GET /v1/vault-markets/holdings/sell-sources). */
+export interface VaultSellSource {
+  vaultItemId: string;
+  name: string | null;
+  imageUrl: string | null;
+  variantLabel: string | null;
+  condition: string;
+  gradeKey: string | null;
+  status: string;
+  situation: string;
+  valueCents: number | null;
+  valueSource: string;
+  inventoryItemId: string | null;
+  platformListingId: string | null;
+  listingId: string | null;
+  listingTitle: string | null;
+  priceCents: number | null;
+  blocked: 'not_sent_in' | 'not_on_shelf' | 'no_crossly_listing' | null;
+  blockedReason: string | null;
+}
+
 export interface PartnerBatchBody {
   items: Array<{ variantId: string; condition: VaultCondition; gradeKey?: string | null; photos: string[] }>;
   parcel?: SupplyParcel | null;
@@ -118,6 +139,19 @@ export class VaultMarketsSupplyResource {
     return this.http.request<ListVaultMarketHoldingsResponse>({
       method: 'GET',
       path: '/v1/vault-markets/holdings',
+      storefrontId: opts.storefrontId,
+    });
+  }
+
+  /**
+   * Your holdings a live show or a drop can sell straight from the vault: each unit's worth, the Crossly listing of
+   * its inventory item, and `blocked` (not_sent_in | not_on_shelf | no_crossly_listing) when it cannot go on the
+   * block yet. Put one in a lineup with `liveShows.setLineup(..., { fromVault })` or `liveShows.addToNextShow`.
+   */
+  sellSources(opts: VaultStoreOpts = {}) {
+    return this.http.request<{ data: VaultSellSource[] }>({
+      method: 'GET',
+      path: '/v1/vault-markets/holdings/sell-sources',
       storefrontId: opts.storefrontId,
     });
   }

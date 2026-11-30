@@ -1,25 +1,10 @@
-import type { HttpClient, IdempotencyOpts, JsonObject, StoreOpts } from './_shared.js';
-import { AccountBillingResource, type UpgradePlanBody } from './account-billing.js';
-import { AnalyticsExperimentsResource, csvQuery } from './analytics-experiments.js';
 import type {
-  AnalyticsQueryParams,
-  ComparePayload,
-  CompareParams,
-  DataEnvelope,
-  InventoryAnalyticsParams,
-  InventoryAnalyticsPayload,
-  ItemAnalyticsPayload,
-  MarketplaceDetailPayload,
-  MarketplacesParams,
-  MarketplacesPayload,
-  OverviewPayload,
-  PerformanceParams,
-  PerformancePayload,
-  SegmentDetailPayload,
-  SegmentDim,
-  SegmentsParams,
-  SegmentsPayload,
-} from '../types.js';
+  HttpClient,
+  IdempotencyOpts,
+  JsonObject,
+  StoreOpts,
+} from './_shared.js';
+import { AccountBillingResource, type UpgradePlanBody } from './account-billing.js';
 import type {
   CreateConnectionStoreAttachResponse,
   CreateConnectionStoreCopyResponse,
@@ -28,118 +13,7 @@ import type {
   GetConnectionStoreResponseData,
 } from '../generated/api-types.js';
 
-// One alias per response (no nested generics in a request call: api v1-parity.test.ts reads the calls as text).
-export type AnalyticsOverviewResponse = DataEnvelope<OverviewPayload>;
-export type AnalyticsPerformanceResponse = DataEnvelope<PerformancePayload>;
-export type AnalyticsItemResponse = DataEnvelope<ItemAnalyticsPayload>;
-export type AnalyticsCompareResponse = DataEnvelope<ComparePayload>;
-export type AnalyticsMarketplacesResponse = DataEnvelope<MarketplacesPayload>;
-export type AnalyticsMarketplaceResponse = DataEnvelope<MarketplaceDetailPayload>;
-export type AnalyticsSegmentsResponse = DataEnvelope<SegmentsPayload>;
-export type AnalyticsSegmentResponse = DataEnvelope<SegmentDetailPayload>;
-export type AnalyticsInventoryResponse = DataEnvelope<InventoryAnalyticsPayload>;
-
-/**
- * Seller analytics (`analytics:read`). The overhaul's pages (docs/ANALYTICS-API.md §9) are `overview` ...
- * `inventory` and `experiments`; every one of them answers `{ data: <payload> }`, money in integer cents and rates
- * as fractions 0-1. `summary` / `byPlatform` / `timeseries` read the same overview service (dollars, as before).
- */
-export class AnalyticsResource {
-  /** Listing A/B experiments (`analytics:write` to create, edit, stop, declare or delete). */
-  readonly experiments: AnalyticsExperimentsResource;
-
-  constructor(private http: HttpClient) {
-    this.experiments = new AnalyticsExperimentsResource(http);
-  }
-
-  // ─── The analytics pages ──────────────────────────────────────────────
-  /** KPIs with deltas, trend, by-marketplace split, top categories/brands/items, sell-through cohort, health, insights. */
-  overview(params: AnalyticsQueryParams & { stores?: string[] | string } = {}) {
-    return this.http.request<AnalyticsOverviewResponse>({ method: 'GET', path: '/v1/analytics/overview', query: csvQuery(params) });
-  }
-  /** One row per listing active or sold in the period, paged and sortable, with a 0-100 health score. */
-  performance(params: PerformanceParams = {}) {
-    return this.http.request<AnalyticsPerformanceResponse>({ method: 'GET', path: '/v1/analytics/performance', query: csvQuery(params) });
-  }
-  /** One listing in depth (404 if it is not yours). `by: 'inventory'` takes an inventory item id: `{ data: { redirectListingId } }`. */
-  item(listingId: string, params: { tz?: string; by?: 'listing' | 'inventory' } = {}) {
-    return this.http.request<AnalyticsItemResponse>({ method: 'GET', path: `/v1/analytics/items/${encodeURIComponent(listingId)}`, query: params });
-  }
-  /** 2-4 listings side by side with observational tests (the first id is A). */
-  compare(params: CompareParams) {
-    return this.http.request<AnalyticsCompareResponse>({ method: 'GET', path: '/v1/analytics/compare', query: csvQuery(params) });
-  }
-  /** Every marketplace side by side; `vs` (2-3 platforms) adds a head-to-head. */
-  marketplaces(params: MarketplacesParams = {}) {
-    return this.http.request<AnalyticsMarketplacesResponse>({ method: 'GET', path: '/v1/analytics/marketplaces', query: csvQuery(params) });
-  }
-  /** One marketplace in depth (404 for an unknown platform id). */
-  marketplace(platform: string, params: AnalyticsQueryParams = {}) {
-    return this.http.request<AnalyticsMarketplaceResponse>({ method: 'GET', path: `/v1/analytics/marketplaces/${encodeURIComponent(platform)}`, query: csvQuery(params) });
-  }
-  /** Niches along one dimension (category, brand, size, priceBand, ...); rows under minN are flagged lowSample. */
-  segments(params: SegmentsParams = {}) {
-    return this.http.request<AnalyticsSegmentsResponse>({ method: 'GET', path: '/v1/analytics/segments', query: csvQuery(params) });
-  }
-  /** One niche in depth. `key` is a segments row's key. */
-  segment(dim: SegmentDim, key: string, params: AnalyticsQueryParams = {}) {
-    return this.http.request<AnalyticsSegmentResponse>({ method: 'GET', path: `/v1/analytics/segments/${encodeURIComponent(dim)}/${encodeURIComponent(key)}`, query: csvQuery(params) });
-  }
-  /** Unsold stock: aging, worst 20, shelf history, cohort sell-through at `maturity` days, velocity, health. */
-  inventory(params: InventoryAnalyticsParams = {}) {
-    return this.http.request<AnalyticsInventoryResponse>({ method: 'GET', path: '/v1/analytics/inventory', query: csvQuery(params) });
-  }
-
-  // ─── Rolling-window KPIs (same overview service; DOLLARS) ─────────────
-  /** Headline KPIs for the last N calendar days: sales, revenue (net sales) and fees in dollars, plus *Cents twins. */
-  summary(params: { days?: number; tz?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/summary', query: params });
-  }
-  /** Units, revenue (net sales) and fees in dollars, net profit, by platform, with each platform's `pendingDetailsCount`. */
-  byPlatform(params: { days?: number; tz?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/by-platform', query: params });
-  }
-  /** One zero-filled row per calendar day (in `tz`, default UTC) of units and revenue; `granularity` is always day. */
-  timeseries(params: { days?: number; tz?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/timeseries', query: params });
-  }
-
-  // ─── Dashboard composite + extras ────────────────────────────────────
-  /** Composite dashboard payload — KPIs, breakdowns, recent activity. */
-  dashboard(
-    params: {
-      range?: '7d' | '30d' | '90d' | '1y' | 'custom';
-      startDate?: string;
-      endDate?: string;
-      labels?: string;
-    } = {},
-  ) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/dashboard', query: params });
-  }
-  /** Today's checklist + 14-day activity streak. */
-  today() {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/today' });
-  }
-  /** Per-item P&L (paginated, sortable). */
-  items(
-    params: {
-      page?: number;
-      limit?: number;
-      sortBy?: 'salePrice' | 'costOfGoods' | 'netProfit' | 'margin' | 'platform' | 'daysToSell' | 'detectedAt';
-      sortOrder?: 'asc' | 'desc';
-    } = {},
-  ) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/items', query: params });
-  }
-  /** Monthly P&L + per-platform breakdown for a calendar year. */
-  bookkeeping(params: { year?: number } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/bookkeeping', query: params });
-  }
-  /** Platform velocity + margin insight over the last 90 calendar days (in `tz`, default UTC). */
-  insightsByPlatform(params: { tz?: string } = {}) {
-    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/insights/by-platform', query: params });
-  }
-}
+export * from './analytics.js';
 
 // ─── Accounts / connections ─────────────────────────────────────────────────
 
@@ -488,6 +362,19 @@ export class AccountResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
+  /**
+   * When notifications reach you: `quietHours` ({ start, end, tz, allowUrgent } or null), `digest` ({ mode: off |
+   * daily | weekly, hour, weekday, tz, groups }), for you or (`storefrontId`) one store; `inherit` hands a store's
+   * part back to your own. Answers with the same view as `notificationPreferences()` (its `schedule`).
+   */
+  updateNotificationSchedule(body: JsonObject, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'PATCH',
+      path: '/v1/account/notification-preferences',
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
   /** How you sign in, at Atlas: `{ available, provider, linkedProviders, hasPassword, passkeys, twoStep }`. */
   signInIdentity() {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/account/sign-in-identity' });
@@ -621,7 +508,7 @@ export class AccountResource {
 
 // TeamResource (and its per-store types) lives in ./team.ts; re-exported here for existing imports.
 export { TeamResource } from './team.js';
-export type { TeamInviteQuery, TeamMemberQuery, TeamStoreGrantInput } from './team.js';
+export type { TeamInviteQuery, TeamMemberQuery, TeamRoleInput, TeamStoreGrantInput } from './team.js';
 
 // Connected apps (third-party OAuth apps with access to this account): split out for the 650-line limit.
 export * from './connected-apps.js';

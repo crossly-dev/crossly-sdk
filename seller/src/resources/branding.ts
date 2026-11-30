@@ -45,6 +45,23 @@ export interface BrandingDrop {
   unitsAvailable: number | null;
   currentPriceCents: number | null;
   href: string;
+  /** Drop everywhere: the other marketplaces the drop also publishes to (config.release.platforms). */
+  releasePlatforms: string[];
+  /** One drop read only: each marketplace's release state from the publish results. */
+  releases?: BrandingDropRelease[];
+}
+
+export interface BrandingDropRelease {
+  platform: string;
+  state: 'scheduled' | 'publishing' | 'published' | 'failed' | 'delisted' | 'not_released';
+  releaseAt: string;
+  listings: number;
+  published: number;
+  publishing: number;
+  failed: number;
+  delisted: number;
+  error: string | null;
+  retryable: boolean;
 }
 
 export interface BrandingDropInput {
@@ -109,6 +126,11 @@ export class BrandingResource {
     return this.http.request<{ data: Array<{ buyer: string | null; units: number; purchaseId: string | null; claimedAt: string }> }>({ method: 'GET', path: `/v1/branding/drops/${encodeURIComponent(id)}/buyers` });
   }
 
+  /** A vault-held drop's sales the Crossly vault ships: each order and its state (vault_ships | awaiting_payment | shipped), with tracking. */
+  dropVaultFulfilment(id: string) {
+    return this.http.request<{ data: Array<{ orderId: string; depositId: string; title: string | null; state: 'vault_ships' | 'awaiting_payment' | 'shipped'; trackingCode: string | null; soldAt: string | null; shippedAt: string | null }> }>({ method: 'GET', path: `/v1/branding/drops/${encodeURIComponent(id)}/vault-fulfilment` });
+  }
+
   createDrop(body: BrandingDropInput, opts: IdempotencyOpts = {}) {
     return this.http.request<{ data: { drop: BrandingDrop; problems: BrandingConfigProblem[] } }>({ method: 'POST', path: '/v1/branding/drops', body, idempotencyKey: opts.idempotencyKey });
   }
@@ -129,6 +151,11 @@ export class BrandingResource {
     return this.http.request<{ data: BrandingDrop }>({ method: 'POST', path: `/v1/branding/drops/${encodeURIComponent(id)}/controls/${control}`, body });
   }
 
+  /** Drop everywhere: resend one marketplace's failed publishes of a released drop. */
+  retryDropRelease(id: string, platform: string, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: { sent: number; drop: BrandingDrop } }>({ method: 'POST', path: `/v1/branding/drops/${encodeURIComponent(id)}/releases/${encodeURIComponent(platform)}/retry`, idempotencyKey: opts.idempotencyKey });
+  }
+
   /**
    * E5: a restock run on a sold-out or ended drop: a link-only group buy on one of its restocked listings. Its
    * waitlisted, raffle-losing and notify entrants are told and join first for priorityHours. One run per drop.
@@ -138,14 +165,15 @@ export class BrandingResource {
   }
 
   /**
-   * E4: the share card (og:image) of one of your group buys, drops or events (the image changes only when its state
-   * bucket does). `ref` is the id, or the slug for an event.
+   * E4: the share card (og:image) of one of your group buys, drops, events or live shows (the image changes only when
+   * its state bucket does). `ref` is the id, or the slug for an event.
    */
-  shareImage(kind: 'group-buys' | 'drops' | 'events', ref: string) {
+  shareImage(kind: 'group-buys' | 'drops' | 'events' | 'live-shows', ref: string) {
     // One literal path per kind, as the v1 routes are (share-images.ts): the parity check reads each path from the text.
     const r = encodeURIComponent(ref);
     if (kind === 'group-buys') return this.http.request<ShareImageResponse>({ method: 'GET', path: `/v1/share-images/group-buys/${r}` });
     if (kind === 'drops') return this.http.request<ShareImageResponse>({ method: 'GET', path: `/v1/share-images/drops/${r}` });
+    if (kind === 'live-shows') return this.http.request<ShareImageResponse>({ method: 'GET', path: `/v1/share-images/live-shows/${r}` });
     return this.http.request<ShareImageResponse>({ method: 'GET', path: `/v1/share-images/events/${r}` });
   }
 

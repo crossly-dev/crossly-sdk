@@ -23,6 +23,7 @@ export type {
   BrandingDropControl,
   BrandingDropInput,
   BrandingDropPhase,
+  BrandingDropRelease,
   BusinessVerification,
 } from './resources/branding.js';
 export type {
@@ -35,15 +36,20 @@ export type {
   ChannelListingFields,
   EbayShippingDetails,
   MarketplaceCategory,
+  PhotosOverride,
 } from './resources/categories.js';
 export { CategoriesResource } from './resources/categories.js';
 export type {
+  BuyerPanel,
   BuyerProfile,
   CustomerBestRating,
   CustomerDetail,
+  CustomerFlags,
   CustomerListRow,
   CustomerProfileRefresh,
   CustomerStats,
+  SendCouponParams,
+  SendCouponResult,
 } from './resources/customers-types.js';
 export type {
   DetectedEventRecord,
@@ -97,6 +103,12 @@ export type {
   UsGroup,
 } from './resources/geo-types.js';
 export type { ListingRowPrice, ListingRowPricing } from './resources/listing-pricing.js';
+export {
+  LISTINGS_SORT_FIELDS,
+  type ListingRowAge,
+  type ListingsListParams,
+  type ListingsSortField,
+} from './resources/listing-list.js';
 export type {
   LookbookAudience,
   LookbookCampaignCreate,
@@ -216,6 +228,8 @@ export type {
   MarketplacesParams,
   MarketplacesPayload,
   MetricValue,
+  OffersParams,
+  OffersPayload,
   OverviewPayload,
   PerformanceParams,
   PerformancePayload,
@@ -236,9 +250,38 @@ export type {
   ExperimentsListParams,
 } from './resources/analytics-experiments.js';
 export type {
+  CreateGoalBody,
+  GoalDeleted,
+  GoalEnvelope,
+  GoalList,
+  GoalMetric,
+  GoalPatch,
+  GoalPeriod,
+  GoalProgress,
+  GoalsProgress,
+  GoalStatus,
+  SellerGoal,
+} from './resources/analytics-goals.js';
+export type {
   Books1099kResponse,
   BooksDeletedResponse,
+  BooksDirectChannel,
+  BooksExpenseImportBody,
+  BooksExpenseImportResponse,
+  BooksExpenseImportResult,
+  BooksExpenseImportRow,
   BooksExpensesParams,
+  BooksNexusPayload,
+  BooksNexusResponse,
+  BooksNexusState,
+  BooksNexusStatus,
+  BooksNexusWindowTotals,
+  BooksReceiptAcceptBody,
+  BooksReceiptAcceptResponse,
+  BooksReceiptInbox,
+  BooksReceiptInboxResponse,
+  BooksReceiptsParams,
+  BooksReceiptsResponse,
   BooksResponse,
   BooksRowResponse,
   BooksRowsResponse,
@@ -277,6 +320,24 @@ export type {
   PlatformListingAdStatus,
   UpdatePlatformAdCampaign,
 } from './resources/listing-ads.js';
+export { MarketplaceAdsResource } from './resources/marketplace-ads.js';
+export type {
+  CreateMarketplaceAdRule,
+  MarketplaceAdCampaignRow,
+  MarketplaceAdPlatformRow,
+  MarketplaceAdRule,
+  MarketplaceAdRuleFilters,
+  MarketplaceAdRuleRun,
+  MarketplaceAdsListParams,
+  MarketplaceAdsPlatformState,
+  MarketplaceAdsRow,
+  MarketplaceCampaignListing,
+  MarketplaceCandidate,
+  MarketplaceEnrolInput,
+  MarketplaceEnrolPlanItem,
+  MarketplaceEnrolResult,
+  UpdateMarketplaceAdRule,
+} from './resources/marketplace-ads.js';
 export { SellerProfileResource } from './resources/seller-profile.js';
 export type {
   MilestoneCelebrateInput,
@@ -298,3 +359,28 @@ export {
   type PlatformPublishReadiness,
   type PublishReadinessGap,
 } from './resources/listing-readiness.js';
+export {
+  type MarketplaceFit,
+  type MarketplaceFitInput,
+  MarketplaceFitResource,
+  type MarketplaceFitRow,
+} from './resources/marketplace-fit.js';
+// The Crossly Slack app (Settings › Integrations › Slack).
+export type {
+  SlackChannel,
+  SlackInstallation,
+  SlackNotifyKey,
+  SlackNotifySettings,
+  SlackSettingsInput,
+  SlackStatus,
+} from './resources/slack-app.js';
+export { SlackAppResource } from './resources/slack-app.js';
+export type {
+  SentryAlertAction,
+  SentryInstallation,
+  SentryIssueLink,
+  SentryLinksQuery,
+  SentryRecordType,
+  SentryStatus,
+} from './resources/sentry.js';
+export { SentryResource } from './resources/sentry.js';

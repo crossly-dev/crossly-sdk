@@ -89,6 +89,44 @@ export interface WorkflowValidationIssue {
   paramKey?: string;
 }
 
+/** Body of POST /v1/workflows/draft-from-prompt. */
+export interface DraftWorkflowFromPromptBody {
+  /** What the automation should do, in plain words (8–2000 characters). */
+  prompt: string;
+  /** IANA zone the drafted schedules run in, unless the draft names one. Default UTC. */
+  timezone?: string;
+}
+
+/** One drafted step, in plain words. */
+export interface WorkflowDraftStep {
+  nodeId: string;
+  type: string;
+  label: string;
+  name: string;
+  kind: 'trigger' | 'action' | 'read' | 'flow' | 'data';
+  risk: 'read' | 'write' | 'destructive' | 'money';
+  explain: string;
+  /** The node this step follows; null for the trigger. */
+  after: string | null;
+  port: string | null;
+}
+
+/** A workflow drafted from a prompt. Nothing is saved: create it with `create({ name, graph })`. */
+export interface WorkflowDraft {
+  name: string;
+  summary: string;
+  graph: WorkflowGraph;
+  steps: WorkflowDraftStep[];
+  issues: WorkflowValidationIssue[];
+  /** true = activation would be refused until the issues are fixed. */
+  blocking: boolean;
+  warnings: string[];
+  /** What was asked for that no step can do. */
+  unsupported: string[];
+  ai: { provider: string; model: string };
+  attempts: number;
+}
+
 export interface WorkflowRecord {
   id: string;
   name: string;
@@ -257,6 +295,8 @@ export interface ListWorkflowsParams {
   tag?: string;
   /** A trigger node type, e.g. `on.listing.sold`. */
   trigger?: string;
+  /** Any trigger of this group: `inbox` = started by a buyer's message or offer (the inbox's automations). */
+  triggerFamily?: 'inbox';
   q?: string;
   /** The workflow an old automation became: `rule:<id>`, `chain:<id>` or `sale_event:<id>`. */
   legacyRef?: string;
@@ -339,3 +379,72 @@ export interface WorkflowTestRunResult {
 }
 
 export type WorkflowManualRunResult = CreateWorkflowRunResponseData;
+
+// ─── The unified "Waiting for you" queue (GET /v1/approvals) ──────────────────────────────────────────────────
+
+export type WaitingKind = 'workflow' | 'reprice' | 'detected_event';
+export type WaitingState = 'pending' | 'decided';
+export type WaitingOutcome = 'approved' | 'rejected' | 'expired';
+
+interface WaitingItemHead {
+  id: string;
+  title: string;
+  body: string | null;
+  /** What it is about (any may be null). */
+  subject: { listingId: string | null; orderId: string | null; itemId: string | null; platform: string | null };
+  /** The change waiting for a yes: one plain line, plus the prices for a reprice. */
+  proposed: { summary: string; fromCents?: number | null; toCents?: number | null } | null;
+  state: WaitingState;
+  /** Null while pending; a skipped reprice and a dismissed ask read `rejected`. */
+  outcome: WaitingOutcome | null;
+  /** The source's own status word (pending, skipped, asked, dismissed, …). */
+  sourceStatus: string;
+  createdAt: string;
+  decidedAt: string | null;
+  expiresAt: string | null;
+  /** The dashboard path that opens it. */
+  href: string;
+}
+
+export type WaitingItem =
+  | (WaitingItemHead & { kind: 'workflow'; workflow: WorkflowApproval })
+  | (WaitingItemHead & {
+      kind: 'reprice';
+      reprice: {
+        platform: string | null;
+        strategy: string;
+        reason: string;
+        oldPriceCents: number | null;
+        newPriceCents: number | null;
+        floorCents: number | null;
+        ruleId: string | null;
+      };
+    })
+  | (WaitingItemHead & {
+      kind: 'detected_event';
+      detectedEvent: {
+        eventKind: string;
+        platform: string | null;
+        ruleId: string | null;
+        ruleName: string | null;
+        steps: { action: string; targetLabel: string }[];
+        canConfirm: boolean;
+      };
+    });
+
+export interface ListWaitingParams {
+  /** Default every kind. */
+  kinds?: WaitingKind | WaitingKind[];
+  /** Default pending. */
+  state?: WaitingState;
+  page?: number;
+  limit?: number;
+}
+
+export interface DecideWaitingBody {
+  decision: 'approved' | 'rejected';
+  /** Kept with a workflow decision; the reason of a dismissed detected event. */
+  note?: string | null;
+  /** detected_event + approved only: the inventory item the ask is about. */
+  itemId?: string;
+}
