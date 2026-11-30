@@ -2388,7 +2388,11 @@ export type ErrorError = {
   code: string;
   /** Human-readable. May change. */
   message: string;
-  /** Optional structured context. */
+  /** Whether the same request can succeed if sent again. false: it gets the same answer until the body, the seller's setup or their plan changes. true: retry after Retry-After, or with backoff. */
+  retryable?: boolean;
+  /** Where this error code is documented. */
+  docsUrl?: string;
+  /** Optional structured context. Where the seller must act, `requirements` lists each step as { id, label, url } (url: the absolute link to the page that fixes it). */
   details?: unknown;
 };
 

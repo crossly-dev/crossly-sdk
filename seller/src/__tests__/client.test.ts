@@ -105,6 +105,29 @@ describe('HttpClient.request (via raw)', () => {
     });
   });
 
+  it('carries retryable and docsUrl from the envelope', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 'storefront_requirements_missing',
+            message: 'Finish payouts setup',
+            retryable: false,
+            docsUrl: 'https://crossly.net/docs/api-errors#storefront_requirements_missing',
+            details: { requirements: [{ id: 'payouts', label: 'Finish payouts setup', url: 'https://crossly.net/hub/payouts' }] },
+          },
+        }),
+        { status: 422, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    const client = createClient({ pat: 'crossly_pat_xyz', fetch: fetchImpl });
+    await expect(client.raw.request({ method: 'POST', path: '/v1/storefronts/s/publish' })).rejects.toMatchObject({
+      code: 'storefront_requirements_missing',
+      retryable: false,
+      docsUrl: 'https://crossly.net/docs/api-errors#storefront_requirements_missing',
+    });
+  });
+
   it('synthesizes code http_<status> when server returns no envelope', async () => {
     const fetchImpl = vi.fn(async () =>
       new Response('Internal Server Error', { status: 500 }),

@@ -52,6 +52,10 @@ export interface CrosslyErrorPayload {
   code: string;
   message: string;
   details?: unknown;
+  /** False: the same request gets the same answer until something changes (body, setup, plan). Absent on old APIs. */
+  retryable?: boolean;
+  /** Where this code is documented. */
+  docsUrl?: string;
 }
 
 /** The base of every SDK's API error class; each SDK sets its own `name`. */
@@ -67,6 +71,13 @@ export class CrosslyApiErrorBase extends Error {
    * quota (until `details.resetsAt`). Retrying sooner gets the same answer.
    */
   readonly retryAfterSeconds?: number;
+  /**
+   * Whether sending the same request again can succeed (`error.retryable`): false means stop and fix the cause or
+   * show the user `details.requirements`; true means retry after `retryAfterSeconds` or with backoff.
+   */
+  readonly retryable?: boolean;
+  /** The documentation of this error code (`error.docsUrl`). */
+  readonly docsUrl?: string;
 
   constructor(status: number, payload: CrosslyErrorPayload, body?: unknown, retryAfterSeconds?: number) {
     super(payload.message);
@@ -75,6 +86,8 @@ export class CrosslyApiErrorBase extends Error {
     this.details = payload.details;
     this.body = body;
     if (retryAfterSeconds !== undefined) this.retryAfterSeconds = retryAfterSeconds;
+    if (payload.retryable !== undefined) this.retryable = payload.retryable;
+    if (payload.docsUrl !== undefined) this.docsUrl = payload.docsUrl;
   }
 }
 
@@ -98,6 +111,8 @@ export function errorPayloadOf(status: number, statusText: string, parsed: unkno
     code: envelope?.code ?? `http_${status}`,
     message: envelope?.message ?? statusText ?? 'Request failed',
     details: envelope?.details,
+    ...(typeof envelope?.retryable === 'boolean' ? { retryable: envelope.retryable } : {}),
+    ...(typeof envelope?.docsUrl === 'string' ? { docsUrl: envelope.docsUrl } : {}),
   };
 }
 
