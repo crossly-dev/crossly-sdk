@@ -63,6 +63,7 @@ export * from './resources/lookbooks.js';
 export * from './resources/crm.js';
 export * from './resources/supabase.js';
 export * from './resources/notion.js';
+export * from './resources/quickbooks.js';
 export * from './resources/loyalty-looks.js';
 export * from './resources/loyalty-airdrops.js';
 export * from './resources/discount-programs.js';

@@ -36,6 +36,8 @@ export type { SkuPreset, SkuPresetFields, SkuPresetInput, SkuPresetList, SkuPrev
 // A marketplace account's settings panels (per-platform-panels-wave): /v1/connections/:accountId/settings/:panelId.
 export { ConnectionPanelsResource } from './resources/connection-panels.js';
 export { ConnectionHealthResource } from './resources/connection-health.js';
+export { DiscordResource } from './resources/discord.js';
+export type { DiscordAlertKey, DiscordAlertSettings, DiscordFeed, DiscordLink } from './resources/discord.js';
 export type {
   ConnectionForecast,
   ConnectionHealthAccount,

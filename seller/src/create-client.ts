@@ -16,6 +16,7 @@ import { LinearResource } from './resources/linear.js';
 import { StoreSetupResource } from './resources/store-setup.js';
 import { WorkAssignmentResource } from './resources/work-assignment.js';
 import { ConnectionHealthResource } from './resources/connection-health.js';
+import { DiscordResource } from './resources/discord.js';
 import { ConnectionPanelsResource } from './resources/connection-panels.js';
 import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
 import {
@@ -274,6 +275,7 @@ export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncC
   /** Per-channel field rules: title/description/attribute transforms applied per platform at publish/update. */ fieldRules: FieldRulesResource;
   /** A marketplace account's settings panels: offer defaults, Smart Pricing, Best Offer + policy import, bump schedule. */ connectionPanels: ConnectionPanelsResource;
   /** Each marketplace account's expiry forecast and what depends on it (automations, detection rules, listings). */ connectionHealth: ConnectionHealthResource;
+  /** The Crossly Discord app: your link, DM alert settings and store feeds in server channels. */ discord: DiscordResource;
   /** Per-channel inventory controls: quantity cap, buffer, sync on/off, out-of-stock action and exclusions. */ channelInventory: ChannelInventoryResource;
   /** The developer sandbox (sandbox credentials only): reset, simulated orders/cancels/refunds/stock, simulator log. */ sandbox: SandboxResource;
   /** Saved product sets: reusable groups of listings by filter or explicit pick, usable as a bulk-action target. */ productSets: ProductSetsResource;
@@ -511,6 +513,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     fieldRules: new FieldRulesResource(http),
     connectionPanels: new ConnectionPanelsResource(http),
     connectionHealth: new ConnectionHealthResource(http),
+    discord: new DiscordResource(http),
     channelInventory: new ChannelInventoryResource(http),
     sandbox: new SandboxResource(http),
     productSets: new ProductSetsResource(http),

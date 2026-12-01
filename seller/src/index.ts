@@ -568,6 +568,16 @@ export {
 export { CrmResource } from './resources/crm.js';
 export { NotionResource } from './resources/notion.js';
 export type { NotionSharedPage, NotionSyncKind, NotionSyncStatus } from './resources/notion.js';
+export { QuickBooksResource } from './resources/quickbooks.js';
+export type {
+  QuickBooksAccountOption,
+  QuickBooksAccountRole,
+  QuickBooksDocsParams,
+  QuickBooksSettings,
+  QuickBooksSettingsPatch,
+  QuickBooksStatus,
+  QuickBooksSyncDoc,
+} from './resources/quickbooks.js';
 export type { CrmIntegrationCreate, CrmIntegrationUpdate, CrmProvider, CrmSyncSettings, CrmSyncSource } from './resources/crm.js';
 export { SupabaseResource } from './resources/supabase.js';
 export type { SupabaseProject, SupabaseSyncStatus, SupabaseSyncTable } from './resources/supabase.js';

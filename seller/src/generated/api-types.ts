@@ -817,7 +817,7 @@ export type CreateAutomationRuleImportRequestOneOfTrigger = {
 };
 
 export type CreateAutomationRuleImportResponse = {
-  created: ListIntegrationLinearTeamProjectsItem[];
+  created: ListIntegrationQuickbookTaxCodesItem[];
   errors: CreateAutomationRuleImportResponseErrors[];
 };
 
@@ -4572,16 +4572,77 @@ export type CreateIntegrationLinearIssueResponse = {
   issue: ListIntegrationLinearIssuesItem;
 };
 
-export type CreateIntegrationNotionConnectUrlResponse = {
-  data: UpdateWorldExperienceGalleryTrailerUrlRequest;
+export type CreateIntegrationQuickbookDocRepostResponse = {
+  data: ListIntegrationQuickbookDocsItem;
 };
 
-export type CreateIntegrationNotionSyncResponse = {
-  data: CreateIntegrationNotionSyncResponseData;
+export type CreateIntegrationQuickbookStartResponse = {
+  data: CreateIntegrationQuickbookStartResponseData;
 };
 
-export type CreateIntegrationNotionSyncResponseData = {
-  queued: boolean;
+export type CreateIntegrationQuickbookStartResponseData = {
+  /** False when this Crossly has no Intuit app configured: the page says so, Connect is off. */
+  configured: boolean;
+  /** 'sandbox' | 'production': which Intuit environment this Crossly talks to. */
+  environment: "sandbox" | "production";
+  status: "active" | "revoked" | "not_connected" | "setup";
+  storefrontId?: string | null;
+  company?: CreateIntegrationQuickbookStartResponseDataCompany;
+  settings?: CreateIntegrationQuickbookStartResponseDataSettings;
+  connectedAt?: string | null;
+  /** When the refresh token runs out if nothing syncs before then (Intuit: 100 days, renewed on every refresh). */
+  refreshExpiresAt?: string | null;
+  lastSyncAt?: string | null;
+  lastSyncCounts?: CreateIntegrationQuickbookStartResponseDataLastSyncCounts;
+  /** One sanitized line, never upstream text. */
+  lastError?: string | null;
+  lastErrorAt?: string | null;
+  /** Documents that failed to post (they retry on the next sync). */
+  failedCount: number;
+  /** Documents deleted or voided in QuickBooks after Crossly posted them (out of sync until posted again). */
+  outOfSyncCount: number;
+};
+
+export type CreateIntegrationQuickbookStartResponseDataCompany = {
+  realmId: string;
+  name?: string | null;
+  /** ISO country of the company ("US", "CA", "GB", "AU"). */
+  country?: string | null;
+  homeCurrency?: string | null;
+  multiCurrency: boolean;
+} | null;
+
+export type CreateIntegrationQuickbookStartResponseDataLastSyncCounts = {
+  posted: number;
+  updated: number;
+  failed: number;
+  /** Sales newly assigned to a document in this run. */
+  salesAssigned: number;
+} | null;
+
+export type CreateIntegrationQuickbookStartResponseDataSettings = {
+  mode: "summary" | "per_order";
+  /** YYYY-MM-DD in `timezone`: sales detected before it are never posted. */
+  startDate: string;
+  /** IANA zone the daily summaries are cut in. */
+  timezone: string;
+  clearing: "single" | "per_marketplace";
+  /** Post a COGS journal entry from the item cost Crossly recorded at sale time. */
+  postCogs: boolean;
+  accounts: CreateIntegrationQuickbookStartResponseDataSettingsAccounts;
+  /** Companies outside the US: the tax code every line carries (an exempt / out-of-scope code). Null in the US. */
+  taxCodeId?: string | null;
+} | null;
+
+/** Role → account. Null = not chosen yet (the role's default is made or found on connect). */
+export type CreateIntegrationQuickbookStartResponseDataSettingsAccounts = {
+  sales?: { [key: string]: unknown } | null;
+  fees?: { [key: string]: unknown } | null;
+  cogs?: { [key: string]: unknown } | null;
+  shippingIncome?: { [key: string]: unknown } | null;
+  shippingExpense?: { [key: string]: unknown } | null;
+  clearing?: { [key: string]: unknown } | null;
+  inventoryAsset?: { [key: string]: unknown } | null;
 };
 
 export type CreateIntegrationSlackTestResponse = {
@@ -18111,14 +18172,6 @@ export type CreateWorldParentalChildrenUnlinkRequest = {
   pin: string;
 };
 
-export type CreateWorldParentalChildrenUnlinkResponse = {
-  data: CreateWorldParentalChildrenUnlinkResponseData;
-};
-
-export type CreateWorldParentalChildrenUnlinkResponseData = {
-  unlinked: boolean;
-};
-
 export type CreateWorldParentalInviteResponse = {
   data: CreateWorldParentalInviteResponseData;
 };
@@ -18776,6 +18829,14 @@ export type DeleteDeviceResponseData = {
   unpaired: boolean;
 };
 
+export type DeleteDiscordResponse = {
+  data: DeleteDiscordResponseData;
+};
+
+export type DeleteDiscordResponseData = {
+  unlinked: boolean;
+};
+
 export type DeleteDropResponse = {
   cancelled: boolean;
 };
@@ -18839,14 +18900,6 @@ export type DeleteFundingMemberResponseDataMembers = {
 export type DeleteIntegrationLinearResponse = {
   disconnected: boolean;
   revokedAtLinear: boolean;
-};
-
-export type DeleteIntegrationNotionResponse = {
-  data: DeleteIntegrationNotionResponseData;
-};
-
-export type DeleteIntegrationNotionResponseData = {
-  disconnected: boolean;
 };
 
 export type DeleteIntegrationSentryResponse = {
@@ -24153,6 +24206,56 @@ export type GetDeviceSettingResponseDataSettings = {
   updatedAt?: string | null;
 };
 
+export type GetDiscordResponse = {
+  data: GetDiscordResponseData;
+};
+
+export type GetDiscordResponseData = {
+  /** The deployment has the Discord app configured. */
+  available: boolean;
+  linked: boolean;
+  discordUserId?: string | null;
+  username?: string | null;
+  /** Discord refused a DM (they block DMs from apps); alerts resume after their next command. */
+  dmBlocked: boolean;
+  userInstalled: boolean;
+  linkedAt?: string | null;
+  /** The deployment has a community server set up: the connect pages show "Join the Crossly community server". */
+  communityAvailable: boolean;
+  /** Linked with the community-join box ticked and Discord added them (they may have left since). */
+  communityJoined: boolean;
+  /** Linked Roles are live for this link (Discord shows the Crossly connection on their profile). */
+  roleConnection: boolean;
+  /** Add the app to your Discord account (user install). */
+  installUrl?: string | null;
+  /** Add the app to a server (for a channel feed). */
+  serverInstallUrl?: string | null;
+  alerts: GetDiscordResponseDataAlerts;
+  feeds: GetDiscordResponseDataFeeds[];
+};
+
+export type GetDiscordResponseDataAlerts = {
+  /** Alert keys turned off for Discord (the phone's own switches apply first). */
+  muted: GetDiscordResponseDataAlertsMutedItem[];
+  /** instant: each alert as it happens; daily: one summary a day at `dailyHour`. */
+  mode: "daily" | "instant";
+  /** 0-23, in the account's notification time zone. */
+  dailyHour: number;
+};
+
+export type GetDiscordResponseDataAlertsMutedItem = "sale" | "message" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
+
+export type GetDiscordResponseDataFeeds = {
+  id: string;
+  guildId: string;
+  channelId: string;
+  storefrontId?: string | null;
+  events: GetDiscordResponseDataFeedsEventsItem[];
+  createdAt: string;
+};
+
+export type GetDiscordResponseDataFeedsEventsItem = "sales" | "listings";
+
 export type GetDiscountCodeResponse = {
   data: ListDiscountCodesItem;
 };
@@ -24422,7 +24525,7 @@ export type GetEventPolicyResponseData = {
   matrix: GetEventPolicyResponseDataMatrix[];
   rules: GetEventPolicyResponseDataRules[];
   platforms: GetEventPolicyResponseDataPlatforms[];
-  apps: ListIntegrationLinearTeamProjectsItem[];
+  apps: ListIntegrationQuickbookTaxCodesItem[];
 };
 
 export type GetEventPolicyResponseDataMatrix = {
@@ -25479,6 +25582,58 @@ export type GetIntegrationLinearResponseEventRules = {
   /** The Crossly events (shared/events/catalog.ts keys) that file it. */
   events: string[];
   defaultOn: boolean;
+};
+
+export type GetIntegrationQuickbookResponse = {
+  data: GetIntegrationQuickbookResponseData;
+};
+
+export type GetIntegrationQuickbookResponseData = {
+  /** False when this Crossly has no Intuit app configured: the page says so, Connect is off. */
+  configured: boolean;
+  /** 'sandbox' | 'production': which Intuit environment this Crossly talks to. */
+  environment: "sandbox" | "production";
+  status: "active" | "revoked" | "not_connected" | "setup";
+  storefrontId?: string | null;
+  company?: CreateIntegrationQuickbookStartResponseDataCompany;
+  settings?: GetIntegrationQuickbookResponseDataSettings;
+  connectedAt?: string | null;
+  /** When the refresh token runs out if nothing syncs before then (Intuit: 100 days, renewed on every refresh). */
+  refreshExpiresAt?: string | null;
+  lastSyncAt?: string | null;
+  lastSyncCounts?: CreateIntegrationQuickbookStartResponseDataLastSyncCounts;
+  /** One sanitized line, never upstream text. */
+  lastError?: string | null;
+  lastErrorAt?: string | null;
+  /** Documents that failed to post (they retry on the next sync). */
+  failedCount: number;
+  /** Documents deleted or voided in QuickBooks after Crossly posted them (out of sync until posted again). */
+  outOfSyncCount: number;
+};
+
+export type GetIntegrationQuickbookResponseDataSettings = {
+  mode: "summary" | "per_order";
+  /** YYYY-MM-DD in `timezone`: sales detected before it are never posted. */
+  startDate: string;
+  /** IANA zone the daily summaries are cut in. */
+  timezone: string;
+  clearing: "single" | "per_marketplace";
+  /** Post a COGS journal entry from the item cost Crossly recorded at sale time. */
+  postCogs: boolean;
+  accounts: GetIntegrationQuickbookResponseDataSettingsAccounts;
+  /** Companies outside the US: the tax code every line carries (an exempt / out-of-scope code). Null in the US. */
+  taxCodeId?: string | null;
+} | null;
+
+/** Role → account. Null = not chosen yet (the role's default is made or found on connect). */
+export type GetIntegrationQuickbookResponseDataSettingsAccounts = {
+  sales?: IdName;
+  fees?: IdName;
+  cogs?: IdName;
+  shippingIncome?: IdName;
+  shippingExpense?: IdName;
+  clearing?: IdName;
+  inventoryAsset?: IdName;
 };
 
 export type GetIntegrationResponse = {
@@ -30251,7 +30406,7 @@ export type GetSourceSyncLocationResponse = {
   /** 'shop' (Lightspeed R-Series), 'outlet' (X-Series) or 'location' (Square): what the seller calls it. */
   label: "location" | "shop" | "outlet";
   selectedId?: string | null;
-  locations: ListIntegrationLinearTeamProjectsItem[];
+  locations: ListIntegrationQuickbookTaxCodesItem[];
 };
 
 export type GetSourcingReceiptResponse = {
@@ -46826,6 +46981,26 @@ export type IntegrationNotionResponseDataWorkspace = {
   icon?: string | null;
 } | null;
 
+export type IntegrationResponse = {
+  data: UpdateWorldExperienceGalleryTrailerUrlRequest;
+};
+
+export type IntegrationResponse2 = {
+  data: IntegrationResponse2Data;
+};
+
+export type IntegrationResponse2Data = {
+  queued: boolean;
+};
+
+export type IntegrationResponse3 = {
+  data: IntegrationResponse3Data;
+};
+
+export type IntegrationResponse3Data = {
+  disconnected: boolean;
+};
+
 export type InventoryItemIdReason = {
   inventoryItemId: string;
   reason: string;
@@ -48589,7 +48764,7 @@ export type ListConnectionHealthItem = {
   /** Why it ends (CONNECTION_LIFETIMES note), when the platform has a typical lifetime. */
   lifetimeNote?: string | null;
   workflows: ListConnectionHealthItemWorkflows[];
-  rules: ListIntegrationLinearTeamProjectsItem[];
+  rules: ListIntegrationQuickbookTaxCodesItem[];
   /** Live listings here whose item is also live elsewhere: a sale elsewhere needs this account to delist them. */
   listingsAtRisk: number;
 };
@@ -51145,20 +51320,6 @@ export type ListIntegrationLinearTeamLabelsResponse = {
   meta?: { [key: string]: unknown };
 };
 
-export type ListIntegrationLinearTeamProjectsItem = {
-  id: string;
-  name: string;
-};
-
-/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
-export type ListIntegrationLinearTeamProjectsResponse = {
-  /** The rows. */
-  data: ListIntegrationLinearTeamProjectsItem[];
-  pagination?: Pagination;
-  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
-  meta?: { [key: string]: unknown };
-};
-
 export type ListIntegrationLinearTeamsItem = {
   id: string;
   name: string;
@@ -51186,6 +51347,70 @@ export type ListIntegrationNotionPagesItem = {
 export type ListIntegrationNotionPagesResponse = {
   /** The rows. */
   data: ListIntegrationNotionPagesItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListIntegrationQuickbookAccountsItem = {
+  id: string;
+  name: string;
+  /** Fully qualified ("Parent:Child"). */
+  fullName: string;
+  accountType: string;
+  accountSubType?: string | null;
+  currency?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListIntegrationQuickbookAccountsResponse = {
+  /** The rows. */
+  data: ListIntegrationQuickbookAccountsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListIntegrationQuickbookDocsItem = {
+  id: string;
+  kind: "sales_receipt" | "expense" | "refund_receipt" | "fee_refund" | "journal_entry";
+  /** The marketplace (platform id), or null for a COGS journal entry covering every marketplace. */
+  marketplace?: string | null;
+  currency: string;
+  /** YYYY-MM-DD: the transaction date in QuickBooks. */
+  txnDate: string;
+  status: "pending" | "failed" | "posted" | "deleted_in_qbo";
+  /** Signed dollars as posted (a Deposit / refund is the amount returned). */
+  total: number;
+  saleCount: number;
+  docNumber?: string | null;
+  qboId?: string | null;
+  /** Opens the transaction in QuickBooks (null until posted). */
+  qboUrl?: string | null;
+  error?: string | null;
+  attempts: number;
+  postedAt?: string | null;
+  updatedAt: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListIntegrationQuickbookDocsResponse = {
+  /** The rows. */
+  data: ListIntegrationQuickbookDocsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListIntegrationQuickbookTaxCodesItem = {
+  id: string;
+  name: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListIntegrationQuickbookTaxCodesResponse = {
+  /** The rows. */
+  data: ListIntegrationQuickbookTaxCodesItem[];
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
@@ -56794,7 +57019,7 @@ export type ListToolboxMineResponse = {
 
 export type ListToolboxSalesItem = {
   purchaseId: string;
-  asset: ListIntegrationLinearTeamProjectsItem;
+  asset: ListIntegrationQuickbookTaxCodesItem;
   grossCents: number;
   netCents: number;
   authorCents: number;
@@ -67215,7 +67440,7 @@ export type UpdateDeviceRequest = {
 };
 
 export type UpdateDeviceResponse = {
-  data: ListIntegrationLinearTeamProjectsItem;
+  data: ListIntegrationQuickbookTaxCodesItem;
 };
 
 export type UpdateDeviceSettingRequest = {
@@ -67228,6 +67453,22 @@ export type UpdateDeviceSettingRequest = {
 
 export type UpdateDeviceSettingResponse = {
   data: GetDeviceSettingResponseDataSettings;
+};
+
+export type UpdateDiscordAlertRequest = {
+  muted?: UpdateDiscordAlertRequestMutedItem[];
+  mode?: "daily" | "instant";
+  dailyHour?: number;
+};
+
+export type UpdateDiscordAlertRequestMutedItem = "sale" | "message" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
+
+export type UpdateDiscordAlertResponse = {
+  data: UpdateDiscordAlertResponseData;
+};
+
+export type UpdateDiscordAlertResponseData = {
+  alerts: GetDiscordResponseDataAlerts;
 };
 
 export type UpdateDiscountCodeRequest = {
@@ -67542,6 +67783,26 @@ export type UpdateIntegrationNotionSettingRequest = {
   listings: boolean;
 };
 
+export type UpdateIntegrationQuickbookSettingRequest = {
+  mode?: "summary" | "per_order";
+  startDate?: string;
+  timezone?: string;
+  clearing?: "single" | "per_marketplace";
+  postCogs?: boolean;
+  accounts?: UpdateIntegrationQuickbookSettingRequestAccounts;
+  taxCodeId?: string | null;
+};
+
+export type UpdateIntegrationQuickbookSettingRequestAccounts = {
+  sales?: string | null;
+  shippingIncome?: string | null;
+  fees?: string | null;
+  shippingExpense?: string | null;
+  clearing?: string | null;
+  cogs?: string | null;
+  inventoryAsset?: string | null;
+};
+
 export type UpdateIntegrationSlackRequest = {
   channelId?: string | null;
   notify?: { [key: string]: unknown };
@@ -67748,15 +68009,10 @@ export type UpdateListingRequest = {
   overrides?: { [key: string]: { [key: string]: string | number | boolean | UpdateListingRequestOverridesValueValueAnyOf3 } };
   policies?: UpdateListingRequestPolicies;
   packageWeightAndSize?: unknown;
-  PackageWeightAndSize?: unknown;
   listingPolicies?: unknown;
-  ListingPolicies?: unknown;
   shippingDetails?: unknown;
-  ShippingDetails?: unknown;
   dispatchTimeMax?: unknown;
-  DispatchTimeMax?: unknown;
   shippingPackageDetails?: unknown;
-  ShippingPackageDetails?: unknown;
   data?: { [key: string]: unknown };
 };
 
@@ -77100,6 +77356,44 @@ export interface ApiOperations {
     body: UpdateDeviceSettingRequest;
     response: UpdateDeviceSettingResponse;
   };
+  /** Your Crossly Discord app link: Discord account, whether DMs reach you, install links, alert settings and channel feeds. */
+  getDiscord: {
+    method: 'GET';
+    path: "/v1/discord";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetDiscordResponse;
+  };
+  /** Disconnect your Discord account: alerts and store commands stop. */
+  deleteDiscord: {
+    method: 'DELETE';
+    path: "/v1/discord";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: DeleteDiscordResponse;
+  };
+  /** Which alerts reach you in Discord, and instant or one daily summary at an hour of your timezone. */
+  updateDiscordAlert: {
+    method: 'PATCH';
+    path: "/v1/discord/alerts";
+    pathParams: never;
+    query: never;
+    body: UpdateDiscordAlertRequest;
+    response: UpdateDiscordAlertResponse;
+  };
+  /** Turn off a store feed you set up in a Discord channel. */
+  deleteDiscordFeed: {
+    method: 'DELETE';
+    path: "/v1/discord/feeds/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: DeleteLiveClipResponse;
+  };
   /** Your discount codes: kind, status (active, scheduled, paused, expired, exhausted, archived), every rule, and usage. */
   listDiscountCodes: {
     method: 'GET';
@@ -78991,7 +79285,7 @@ export interface ApiOperations {
     };
     query: never;
     body: never;
-    response: ListIntegrationLinearTeamProjectsResponse;
+    response: ListIntegrationQuickbookTaxCodesResponse;
   };
   /** The store's Notion sync: workspace, parent page, the Crossly databases, last sync, rows per database, the last error. */
   getIntegrationNotion: {
@@ -79009,7 +79303,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: DeleteIntegrationNotionResponse;
+    response: IntegrationResponse3;
   };
   /** The Notion consent URL to open in a browser. Share one page in Notion's picker; Crossly makes its databases there. */
   createIntegrationNotionConnectUrl: {
@@ -79018,7 +79312,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: CreateIntegrationNotionConnectUrlResponse;
+    response: IntegrationResponse;
   };
   /** Sync under this Notion page: makes the Crossly Sales and Inventory databases (and Listings, when on) there now and queues the first full sync. */
   updateIntegrationNotionPage: {
@@ -79054,7 +79348,112 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: CreateIntegrationNotionSyncResponse;
+    response: IntegrationResponse2;
+  };
+  /** The store's QuickBooks Online connection: company, settings, last sync, failed and out-of-sync documents, the last error. */
+  getIntegrationQuickbook: {
+    method: 'GET';
+    path: "/v1/integrations/quickbooks";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetIntegrationQuickbookResponse;
+  };
+  /** Disconnect QuickBooks for this store: Crossly revokes and forgets its tokens and stops posting. Posted documents stay in QuickBooks. */
+  deleteIntegrationQuickbook: {
+    method: 'DELETE';
+    path: "/v1/integrations/quickbooks";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: IntegrationResponse3;
+  };
+  /** The QuickBooks company's active accounts (id, name, type), for the account mapping. */
+  listIntegrationQuickbookAccounts: {
+    method: 'GET';
+    path: "/v1/integrations/quickbooks/accounts";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListIntegrationQuickbookAccountsResponse;
+  };
+  /** Create the default accounts and items the company is missing (Marketplace Sales, Marketplace Fees, …) and map them. */
+  createIntegrationQuickbookAccountDefault: {
+    method: 'POST';
+    path: "/v1/integrations/quickbooks/accounts/defaults";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: CreateIntegrationQuickbookStartResponse;
+  };
+  /** Intuit's consent URL to open in a browser. Connecting lands on the QuickBooks settings page. */
+  createIntegrationQuickbookConnectUrl: {
+    method: 'POST';
+    path: "/v1/integrations/quickbooks/connect-url";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: IntegrationResponse;
+  };
+  /** Sync history: the QuickBooks documents Crossly posted or will post, newest first, with status and error. Page with `cursor`. */
+  listIntegrationQuickbookDocs: {
+    method: 'GET';
+    path: "/v1/integrations/quickbooks/docs";
+    pathParams: never;
+    query: {
+      status?: "pending" | "failed" | "posted" | "deleted_in_qbo";
+      limit?: number;
+      cursor?: string;
+    };
+    body: never;
+    response: ListIntegrationQuickbookDocsResponse;
+  };
+  /** Post a failed document, or one deleted or voided in QuickBooks, again (queued with the next sync). */
+  createIntegrationQuickbookDocRepost: {
+    method: 'POST';
+    path: "/v1/integrations/quickbooks/docs/{id}/repost";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: CreateIntegrationQuickbookDocRepostResponse;
+  };
+  /** Change the sync settings: summary or per-order mode, start date, time zone, clearing account mode, COGS posting, the account mapping (role → QuickBooks account id) and the tax code. */
+  updateIntegrationQuickbookSetting: {
+    method: 'PATCH';
+    path: "/v1/integrations/quickbooks/settings";
+    pathParams: never;
+    query: never;
+    body: UpdateIntegrationQuickbookSettingRequest;
+    response: GetIntegrationQuickbookResponse;
+  };
+  /** Start syncing with the current settings: posts every sale since the start date, then keeps posting daily. */
+  createIntegrationQuickbookStart: {
+    method: 'POST';
+    path: "/v1/integrations/quickbooks/start";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: CreateIntegrationQuickbookStartResponse;
+  };
+  /** Sync now: queue a sync (new sales and refunds assigned and posted, failed documents retried). */
+  createIntegrationQuickbookSync: {
+    method: 'POST';
+    path: "/v1/integrations/quickbooks/sync";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: IntegrationResponse2;
+  };
+  /** The QuickBooks company's tax codes (companies outside the US pick the exempt one every line carries). */
+  listIntegrationQuickbookTaxCodes: {
+    method: 'GET';
+    path: "/v1/integrations/quickbooks/tax-codes";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListIntegrationQuickbookTaxCodesResponse;
   };
   /** The store's Sentry integration: configured, install link, linked org and status. */
   getIntegrationSentry: {
@@ -79176,7 +79575,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: DeleteIntegrationNotionResponse;
+    response: IntegrationResponse3;
   };
   /** The Supabase consent URL to open in a browser. After consent the seller lands on Settings › Integrations › Supabase to pick a project. */
   createIntegrationSupabaseConnectUrl: {
@@ -79185,7 +79584,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: CreateIntegrationNotionConnectUrlResponse;
+    response: IntegrationResponse;
   };
   /** Sync into this Supabase project: creates the crossly schema there now and queues the first full sync. */
   updateIntegrationSupabaseProject: {
@@ -79212,7 +79611,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: CreateIntegrationNotionSyncResponse;
+    response: IntegrationResponse2;
   };
   /** List inventory items. */
   listInventory: {
@@ -105875,7 +106274,7 @@ export interface ApiOperations {
     };
     query: never;
     body: CreateWorldParentalChildrenUnlinkRequest;
-    response: CreateWorldParentalChildrenUnlinkResponse;
+    response: DeleteDiscordResponse;
   };
   /** An under-18 account asks for a parent: a one-time code (72 hours) the parent enters while signed in to their own account. Replaces any pending code. */
   createWorldParentalInvite: {
@@ -106692,6 +107091,10 @@ export interface ApiRoutes {
   "GET /v1/devices/{id}/activity": ApiOperations["listDeviceActivity"];
   "GET /v1/devices/{id}/settings": ApiOperations["getDeviceSetting"];
   "PATCH /v1/devices/{id}/settings": ApiOperations["updateDeviceSetting"];
+  "GET /v1/discord": ApiOperations["getDiscord"];
+  "DELETE /v1/discord": ApiOperations["deleteDiscord"];
+  "PATCH /v1/discord/alerts": ApiOperations["updateDiscordAlert"];
+  "DELETE /v1/discord/feeds/{id}": ApiOperations["deleteDiscordFeed"];
   "GET /v1/discount-codes": ApiOperations["listDiscountCodes"];
   "POST /v1/discount-codes": ApiOperations["createDiscountCode"];
   "POST /v1/discount-codes/pause-all": ApiOperations["createDiscountCodePauseAll"];
@@ -106884,6 +107287,17 @@ export interface ApiRoutes {
   "GET /v1/integrations/notion/pages": ApiOperations["listIntegrationNotionPages"];
   "PATCH /v1/integrations/notion/settings": ApiOperations["updateIntegrationNotionSetting"];
   "POST /v1/integrations/notion/sync": ApiOperations["createIntegrationNotionSync"];
+  "GET /v1/integrations/quickbooks": ApiOperations["getIntegrationQuickbook"];
+  "DELETE /v1/integrations/quickbooks": ApiOperations["deleteIntegrationQuickbook"];
+  "GET /v1/integrations/quickbooks/accounts": ApiOperations["listIntegrationQuickbookAccounts"];
+  "POST /v1/integrations/quickbooks/accounts/defaults": ApiOperations["createIntegrationQuickbookAccountDefault"];
+  "POST /v1/integrations/quickbooks/connect-url": ApiOperations["createIntegrationQuickbookConnectUrl"];
+  "GET /v1/integrations/quickbooks/docs": ApiOperations["listIntegrationQuickbookDocs"];
+  "POST /v1/integrations/quickbooks/docs/{id}/repost": ApiOperations["createIntegrationQuickbookDocRepost"];
+  "PATCH /v1/integrations/quickbooks/settings": ApiOperations["updateIntegrationQuickbookSetting"];
+  "POST /v1/integrations/quickbooks/start": ApiOperations["createIntegrationQuickbookStart"];
+  "POST /v1/integrations/quickbooks/sync": ApiOperations["createIntegrationQuickbookSync"];
+  "GET /v1/integrations/quickbooks/tax-codes": ApiOperations["listIntegrationQuickbookTaxCodes"];
   "GET /v1/integrations/sentry": ApiOperations["getIntegrationSentry"];
   "DELETE /v1/integrations/sentry": ApiOperations["deleteIntegrationSentry"];
   "GET /v1/integrations/sentry/actions": ApiOperations["listIntegrationSentryActions"];
