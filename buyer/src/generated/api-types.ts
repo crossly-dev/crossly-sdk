@@ -867,6 +867,10 @@ export type CreateBuyerAgentSessionTurnResponseOptions = {
   shopSlug?: string | null;
 };
 
+export type CreateBuyerAppointmentCancelRequest = {
+  reason?: string;
+};
+
 export type CreateBuyerAuctionBidRequest = {
   /** Your bid now, in cents. */
   amountCents: number;
@@ -1351,6 +1355,7 @@ export type CreateBuyerDropJoinResponseMe = {
 
 export type CreateBuyerEventRsvpRequest = {
   status?: "going" | "interested";
+  occurrence?: string;
 };
 
 export type CreateBuyerEventRsvpResponse = {
@@ -1359,6 +1364,7 @@ export type CreateBuyerEventRsvpResponse = {
 
 export type CreateBuyerEventRsvpResponseData = {
   status: "going" | "interested";
+  occurrenceAt: string;
 };
 
 export type CreateBuyerFeedbackItem = {
@@ -2429,6 +2435,39 @@ export type GetBuyerAnywhereResponse = {
   alternates: CreateBuyerLockonConfirmResponseAlternates[];
 };
 
+export type GetBuyerAppointmentResponse = {
+  data: GetBuyerAppointmentResponseData;
+};
+
+export type GetBuyerAppointmentResponseData = {
+  upcoming: GetBuyerAppointmentResponseDataUpcoming[];
+  past: GetBuyerAppointmentResponseDataUpcoming[];
+};
+
+export type GetBuyerAppointmentResponseDataUpcoming = {
+  /** Crossly's id (appointment_bookings.id). */
+  id: string;
+  bookingId: string;
+  storefrontId: string;
+  storeName?: string | null;
+  storeSlug?: string | null;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone?: string | null;
+  status: "pending" | "completed" | "cancelled" | "confirmed" | "no_show";
+  location?: GetBuyerAppointmentResponseDataUpcomingLocation;
+  /** Calendoro's manage page for this booking (reschedule there). */
+  manageUrl?: string | null;
+};
+
+export type GetBuyerAppointmentResponseDataUpcomingLocation = {
+  kind: "phone" | "video" | "in_person";
+  /** The address (in person) or the number to call (phone); null for video. */
+  value?: string | null;
+  joinUrl?: string | null;
+} | null;
+
 export type GetBuyerAuctionMeResponse = {
   data: GetBuyerAuctionMeResponseData;
 };
@@ -3086,6 +3125,8 @@ export type GetBuyerEventResponseData = {
   interestedCount: number;
   spotsLeft?: number | null;
   myRsvp?: string | null;
+  nextOccurrenceAt?: string | null;
+  occurrences: GetBuyerEventResponseDataOccurrences[];
   host?: GetBuyerEventResponseDataHost;
   listings: GetBuyerEventResponseDataListings[];
   liveShow?: GetBuyerEventResponseDataLiveShow;
@@ -3125,6 +3166,19 @@ export type GetBuyerEventResponseDataLiveShow = {
   status: string;
   scheduledAt: string;
 } | null;
+
+export type GetBuyerEventResponseDataOccurrences = {
+  startsAt: string;
+  endsAt: string;
+  cancelled: boolean;
+  ended: boolean;
+  goingCount: number;
+  interestedCount: number;
+  /** null = no capacity. */
+  spotsLeft?: number | null;
+  /** The viewer's own RSVP for this date (buyer views only). */
+  myRsvp?: string | null;
+};
 
 export type GetBuyerEventResponseDataPromo = {
   code: string;
@@ -7784,6 +7838,26 @@ export interface ApiOperations {
     body: never;
     response: GetBuyerAnywhereResponse;
   };
+  /** Your appointments with stores: upcoming (soonest first) and past (latest first). */
+  getBuyerAppointment: {
+    method: 'GET';
+    path: "/v1/buyer/appointments";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetBuyerAppointmentResponse;
+  };
+  /** Cancel one of your upcoming appointments. */
+  createBuyerAppointmentCancel: {
+    method: 'POST';
+    path: "/v1/buyer/appointments/{id}/cancel";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreateBuyerAppointmentCancelRequest;
+    response: BuyerResponse;
+  };
   /** Auctions you have bid in — bidding, won or lost (last 100). */
   listBuyerAuctions: {
     method: 'GET';
@@ -8793,7 +8867,7 @@ export interface ApiOperations {
     body: never;
     response: GetBuyerEventResponse;
   };
-  /** RSVP to an event: going (counts against its capacity) or interested. */
+  /** RSVP to an event: going (counts against its capacity) or interested. A repeating event takes RSVPs per date: pass occurrence (one of the occurrences[].startsAt); default the next date. */
   createBuyerEventRsvp: {
     method: 'POST';
     path: "/v1/buyer/events/{slug}/rsvp";
@@ -8804,14 +8878,16 @@ export interface ApiOperations {
     body: CreateBuyerEventRsvpRequest;
     response: CreateBuyerEventRsvpResponse;
   };
-  /** Take back your RSVP. */
+  /** Take back your RSVP: for one date (?occurrence=), or every date still ahead. */
   deleteBuyerEventRsvp: {
     method: 'DELETE';
     path: "/v1/buyer/events/{slug}/rsvp";
     pathParams: {
       slug: string;
     };
-    query: never;
+    query: {
+      occurrence?: string;
+    };
     body: never;
     response: BuyerResponse;
   };
@@ -11525,6 +11601,8 @@ export interface ApiRoutes {
   "POST /v1/buyer/agent/sessions/{id}/react": ApiOperations["createBuyerAgentSessionReact"];
   "POST /v1/buyer/agent/sessions/{id}/turns": ApiOperations["createBuyerAgentSessionTurn"];
   "GET /v1/buyer/anywhere": ApiOperations["getBuyerAnywhere"];
+  "GET /v1/buyer/appointments": ApiOperations["getBuyerAppointment"];
+  "POST /v1/buyer/appointments/{id}/cancel": ApiOperations["createBuyerAppointmentCancel"];
   "GET /v1/buyer/auctions": ApiOperations["listBuyerAuctions"];
   "GET /v1/buyer/auctions/{slug}/bids": ApiOperations["listBuyerAuctionBids"];
   "POST /v1/buyer/auctions/{slug}/bids": ApiOperations["createBuyerAuctionBid"];

@@ -145,6 +145,7 @@ export * from './resources/automation-guardrails.js';
 export * from './resources/sharing-schedules.js';
 export * from './resources/automation-activity.js';
 export * from './resources/calendar.js';
+export * from './resources/appointments.js';
 export * from './resources/listing-automation.js';
 export * from './resources/discount-promos.js';
 export * from './resources/offer-rules.js';

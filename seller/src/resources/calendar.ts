@@ -16,7 +16,8 @@ export type CalendarKind =
   | 'workflow_run'
   | 'vacation'
   | 'tax_deadline'
-  | 'goal_period_end';
+  | 'goal_period_end'
+  | 'appointment';
 
 export interface CalendarConflict {
   /** The other entry's id. */

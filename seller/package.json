@@ -1,6 +1,6 @@
 {
   "name": "@crossly/sdk",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Official TypeScript SDK for the Crossly public API. Multi-marketplace crossposting + automation — list once, sell on 15+ platforms (Poshmark, eBay, Etsy, Mercari, Depop, Grailed, Vinted, Whatnot, Shopify, and more).",
   "type": "module",
   "main": "./dist/index.js",
@@ -70,6 +70,6 @@
     "url": "https://github.com/crossly-dev/crossly-sdk/issues"
   },
   "crossly": {
-    "sourceHash": "bfc103dde2be2286cc2fae8f41cb5111fc90bab8b677a2d88423f5d30f39f49a"
+    "sourceHash": "0b36a62286648bb70074631a50a9d7d9413e96bbfd1663c2825ec867f32500cf"
   }
 }

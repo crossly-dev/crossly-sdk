@@ -88,6 +88,10 @@ export type AnalyticExperimentResponseDataRecommendation = {
   text: string;
 };
 
+export type AppointmentBookingResponse = {
+  data: ListAppointmentBookingsItem;
+};
+
 export type AuctionRoom = {
   auction: string;
   room?: string | null;
@@ -590,6 +594,47 @@ export type CreateAnalyticGoalResponseData = {
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type CreateAppointmentBookingRequest = {
+  /** One of the slots the slots read returned (ISO 8601 instant). */
+  startAt: string;
+  timeZone: string;
+  typeId: string;
+  name: string;
+  email: string;
+  /** A note for the store ("I'm bringing two bags"). */
+  note?: string;
+};
+
+export type CreateAppointmentBookingRescheduleRequest = {
+  startAt: string;
+  reason?: string;
+};
+
+export type CreateAppointmentTypeRequest = {
+  title: string;
+  durationMinutes: number;
+  location: CreateAppointmentTypeRequestLocation;
+  description?: string;
+  purpose?: "other" | "authentication" | "viewing" | "consignment_intake" | "wholesale_call";
+  bufferBeforeMinutes?: number;
+  bufferAfterMinutes?: number;
+  /** How far ahead a buyer must book. Calendoro's own default is 4 hours. */
+  minimumNoticeMinutes?: number;
+  /** How many days ahead it can be booked. */
+  maxHorizonDays?: number;
+  /** False = disabled: hidden from buyers, existing bookings stand. */
+  active?: boolean;
+};
+
+export type CreateAppointmentTypeRequestLocation = {
+  kind: "phone" | "video" | "in_person";
+  value?: string | null;
+};
+
+export type CreateAppointmentTypeResponse = {
+  data: ListAppointmentTypesItem;
 };
 
 export type CreateApprovalDecideRequest = {
@@ -1319,6 +1364,9 @@ export type CreateBrandingEventCancelResponseData = {
   worldConfig?: { [key: string]: unknown } | null;
   worldRef?: CreateBrandingEventCancelResponseDataWorldRef;
   remindersSent: number[];
+  calendoroEventTypeId?: string | null;
+  calendoroStorefrontId?: string | null;
+  cancelledOccurrences: string[];
 };
 
 export type CreateBrandingEventCancelResponseDataWorldRef = {
@@ -21354,6 +21402,43 @@ export type GetAppListingAllowanceResponseData = {
   trustedForShopSpace: boolean;
 };
 
+export type GetAppointmentAvailabilityResponse = {
+  data?: GetAppointmentAvailabilityResponseData;
+  meta: EnabledRequest;
+};
+
+export type GetAppointmentAvailabilityResponseData = {
+  timeZone: string;
+  weekly: GetAppointmentAvailabilityResponseDataWeekly;
+  /** Dates that replace the weekly hours; empty ranges close the date. */
+  overrides: GetAppointmentAvailabilityResponseDataOverrides[];
+} | null;
+
+export type GetAppointmentAvailabilityResponseDataOverrides = {
+  date: string;
+  ranges: { [key: string]: unknown }[];
+};
+
+/** A missing (or empty) day is closed. */
+export type GetAppointmentAvailabilityResponseDataWeekly = {
+  "1"?: StartEnd[] | null;
+  "2"?: StartEnd[] | null;
+  "3"?: StartEnd[] | null;
+  "4"?: StartEnd[] | null;
+  "5"?: StartEnd[] | null;
+  "6"?: StartEnd[] | null;
+  "7"?: StartEnd[] | null;
+};
+
+export type GetAppointmentTypeSlotResponse = {
+  data: GetAppointmentTypeSlotResponseData;
+};
+
+export type GetAppointmentTypeSlotResponseData = {
+  timeZone: string;
+  slots: string[];
+};
+
 export type GetAssigneeResponse = {
   members: GetAssigneeResponseMembers[];
 };
@@ -35776,7 +35861,7 @@ export type GetVaultMarketNavResponseHoldings = {
   lentUnits: number;
   insuredValueCents?: number | null;
   mark: GetVaultMarketNavResponseHoldingsMark;
-  asc820: ReasonRequest;
+  asc820: ReasonRequest2;
   markValueCents: number;
   bid: GetVaultMarketNavResponseHoldingsBid;
   liquidation: GetVaultMarketNavResponseHoldingsLiquidation;
@@ -47321,6 +47406,75 @@ export type ListActionLogResponse = {
   meta?: { [key: string]: unknown };
 };
 
+export type ListAppointmentBookingsItem = {
+  id: string;
+  typeId: string;
+  typeTitle: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone: string;
+  status: "pending" | "completed" | "cancelled" | "confirmed" | "no_show";
+  invitee: ListAppointmentBookingsItemInvitee;
+  /** The Crossly buyer, when Crossly booked it (or the buyer claimed it from the web embed). */
+  buyerUserId?: string | null;
+  location?: ListAppointmentBookingsItemLocation;
+  cancelReason?: string | null;
+};
+
+export type ListAppointmentBookingsItemInvitee = {
+  name: string;
+  email?: string | null;
+};
+
+export type ListAppointmentBookingsItemLocation = {
+  kind: "phone" | "video" | "in_person";
+  /** The address (in person) or the number to call (phone); null for video. */
+  value?: string | null;
+  joinUrl?: string | null;
+} | null;
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListAppointmentBookingsResponse = {
+  /** The rows. */
+  data: ListAppointmentBookingsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListAppointmentTypesItem = {
+  /** Calendoro's event type id (`evt_…`). */
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  purpose: "other" | "authentication" | "viewing" | "consignment_intake" | "wholesale_call";
+  durationMinutes: number;
+  location?: ListAppointmentTypesItemLocation;
+  bufferBeforeMinutes: number;
+  bufferAfterMinutes: number;
+  minimumNoticeMinutes: number;
+  maxHorizonDays: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ListAppointmentTypesItemLocation = {
+  kind: "phone" | "video" | "in_person";
+  /** The address (in person) or the number to call (phone); null for video. */
+  value?: string | null;
+} | null;
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListAppointmentTypesResponse = {
+  /** The rows. */
+  data: ListAppointmentTypesItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
 export type ListApprovalsItem = {
   id: string;
   title: string;
@@ -48229,7 +48383,7 @@ export type ListBulkBatchesResponse = {
 export type ListCalendarItem = {
   /** `<source>:<sourceId>`, plus the occurrence for repeating things (a workflow fire, a goal period). */
   id: string;
-  kind: "sale" | "scheduled_publish" | "drop" | "live_show" | "event" | "rental" | "workflow_run" | "vacation" | "tax_deadline" | "goal_period_end";
+  kind: "sale" | "scheduled_publish" | "drop" | "live_show" | "event" | "rental" | "workflow_run" | "vacation" | "tax_deadline" | "goal_period_end" | "appointment";
   /** The exact source (`brand_drop`, `auction`, `party`…), finer than the kind. */
   source: string;
   /** The id of the row it comes from (the listing, the drop, the workflow…). */
@@ -50580,6 +50734,7 @@ export type ListEmbedKeysResponse = {
 export type ListEventAttendeesItem = {
   userId: string;
   status: string;
+  occurrenceAt: string;
   createdAt: string;
   name: string;
   username?: string | null;
@@ -65980,11 +66135,11 @@ export type PromoRuleResponse = {
 };
 
 export type ReasonRequest = {
-  reason: string;
+  reason?: string;
 };
 
 export type ReasonRequest2 = {
-  reason?: string;
+  reason: string;
 };
 
 export type RentalResponse = {
@@ -67025,6 +67180,48 @@ export type UpdateAnalyticExperimentRequest = {
   hypothesis?: string | null;
   notes?: string | null;
   plannedEndAt?: string | null;
+};
+
+export type UpdateAppointmentAvailabilityRequest = {
+  timeZone: string;
+  weekly: UpdateAppointmentAvailabilityRequestWeekly;
+  /** Dates that replace the weekly hours; empty ranges close the date. */
+  overrides?: GetAppointmentAvailabilityResponseDataOverrides[];
+};
+
+/** A missing (or empty) day is closed. */
+export type UpdateAppointmentAvailabilityRequestWeekly = {
+  "1"?: StartEnd[];
+  "2"?: StartEnd[];
+  "3"?: StartEnd[];
+  "4"?: StartEnd[];
+  "5"?: StartEnd[];
+  "6"?: StartEnd[];
+  "7"?: StartEnd[];
+};
+
+export type UpdateAppointmentAvailabilityResponse = {
+  data: UpdateAppointmentAvailabilityResponseData;
+};
+
+export type UpdateAppointmentAvailabilityResponseData = {
+  timeZone: string;
+  weekly: GetAppointmentAvailabilityResponseDataWeekly;
+  /** Dates that replace the weekly hours; empty ranges close the date. */
+  overrides: GetAppointmentAvailabilityResponseDataOverrides[];
+};
+
+export type UpdateAppointmentTypeRequest = {
+  title?: string;
+  description?: string;
+  purpose?: "other" | "authentication" | "viewing" | "consignment_intake" | "wholesale_call";
+  durationMinutes?: number;
+  location?: CreateAppointmentTypeRequestLocation;
+  bufferBeforeMinutes?: number;
+  bufferAfterMinutes?: number;
+  minimumNoticeMinutes?: number;
+  maxHorizonDays?: number;
+  active?: boolean;
 };
 
 export type UpdateAutomationGuardrailRequest = {
@@ -72599,6 +72796,124 @@ export interface ApiOperations {
     body: never;
     response: GetAnalyticTodayResponse;
   };
+  /** Your weekly appointment hours: timeZone, weekly ranges per ISO weekday (1 = Monday) and date overrides. */
+  getAppointmentAvailability: {
+    method: 'GET';
+    path: "/v1/appointments/availability";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetAppointmentAvailabilityResponse;
+  };
+  /** Replace your weekly appointment hours (a missing or empty day is closed). */
+  updateAppointmentAvailability: {
+    method: 'PUT';
+    path: "/v1/appointments/availability";
+    pathParams: never;
+    query: never;
+    body: UpdateAppointmentAvailabilityRequest;
+    response: UpdateAppointmentAvailabilityResponse;
+  };
+  /** Booked appointments: `when=upcoming` (default, soonest first) or `past` (latest first); page with `cursor`. */
+  listAppointmentBookings: {
+    method: 'GET';
+    path: "/v1/appointments/bookings";
+    pathParams: never;
+    query: {
+      /** upcoming (default): from now on, soonest first; past: before now, latest first. */
+      when?: "upcoming" | "past";
+      cursor?: string;
+      limit?: number;
+    };
+    body: never;
+    response: ListAppointmentBookingsResponse;
+  };
+  /** Book an open time for someone: typeId, startAt (one of the slots), timeZone, name, email, note. 409 when the time was taken. */
+  createAppointmentBooking: {
+    method: 'POST';
+    path: "/v1/appointments/bookings";
+    pathParams: never;
+    query: never;
+    body: CreateAppointmentBookingRequest;
+    response: AppointmentBookingResponse;
+  };
+  /** Cancel a booked appointment (`reason` is sent to the buyer). */
+  createAppointmentBookingCancel: {
+    method: 'POST';
+    path: "/v1/appointments/bookings/{id}/cancel";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: ReasonRequest;
+    response: AppointmentBookingResponse;
+  };
+  /** Mark that the buyer did not come to a booked appointment. */
+  createAppointmentBookingNoShow: {
+    method: 'POST';
+    path: "/v1/appointments/bookings/{id}/no-show";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: AppointmentBookingResponse;
+  };
+  /** Move a booked appointment to another open time (`startAt`). */
+  createAppointmentBookingReschedule: {
+    method: 'POST';
+    path: "/v1/appointments/bookings/{id}/reschedule";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreateAppointmentBookingRescheduleRequest;
+    response: AppointmentBookingResponse;
+  };
+  /** Your appointment types (viewings, consignment intake, authentication checks, calls), disabled ones too. */
+  listAppointmentTypes: {
+    method: 'GET';
+    path: "/v1/appointments/types";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListAppointmentTypesResponse;
+  };
+  /** Create an appointment type buyers can book on your store page: title, purpose, durationMinutes, location and limits. */
+  createAppointmentType: {
+    method: 'POST';
+    path: "/v1/appointments/types";
+    pathParams: never;
+    query: never;
+    body: CreateAppointmentTypeRequest;
+    response: CreateAppointmentTypeResponse;
+  };
+  /** Change an appointment type; `active: false` disables it (booked appointments stand). */
+  updateAppointmentType: {
+    method: 'PATCH';
+    path: "/v1/appointments/types/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: UpdateAppointmentTypeRequest;
+    response: CreateAppointmentTypeResponse;
+  };
+  /** Open times of an appointment type between two dates (`start`, `end`: YYYY-MM-DD; `timeZone`: IANA). */
+  getAppointmentTypeSlot: {
+    method: 'GET';
+    path: "/v1/appointments/types/{id}/slots";
+    pathParams: {
+      id: string;
+    };
+    query: {
+      start: string;
+      end: string;
+      timeZone: string;
+    };
+    body: never;
+    response: GetAppointmentTypeSlotResponse;
+  };
   /** Everything waiting on the seller in one queue, newest first: workflow approval steps, reprice proposals from rules that ask first, and detected events whose rule asked before acting. Each item has a `kind`. Decide one with POST /v1/approvals/{kind}/{id}/decide. */
   listApprovals: {
     method: 'GET';
@@ -73671,7 +73986,7 @@ export interface ApiOperations {
       id: string;
     };
     query: never;
-    body: ReasonRequest;
+    body: ReasonRequest2;
     response: CreateBrandingEventCancelResponse;
   };
   /** Check a ticket in at the door by its QR token. */
@@ -73937,7 +74252,7 @@ export interface ApiOperations {
       from?: string;
       /** End: YYYY-MM-DD (that whole day) or an ISO 8601 date-time. */
       to?: string;
-      /** Comma list of kinds: scheduled_publish, drop, live_show, sale, event, rental, workflow_run, vacation, tax_deadline, goal_period_end. Default: every kind. */
+      /** Comma list of kinds: scheduled_publish, drop, live_show, sale, event, rental, workflow_run, vacation, tax_deadline, goal_period_end, appointment. Default: every kind. */
       kinds?: string;
     };
     body: never;
@@ -74062,7 +74377,7 @@ export interface ApiOperations {
       accrualId: string;
     };
     query: never;
-    body: ReasonRequest;
+    body: ReasonRequest2;
     response: CreateCbxSpendReverseResponse;
   };
   /** Unspent advertising credit, in cents. */
@@ -74451,7 +74766,7 @@ export interface ApiOperations {
       externalId: string;
     };
     query: never;
-    body: ReasonRequest;
+    body: ReasonRequest2;
     response: CreateCbxSpendReverseResponse;
   };
   /** Staking tiers — what locking tokens buys. */
@@ -76288,7 +76603,7 @@ export interface ApiOperations {
       reviewId: string;
     };
     query: never;
-    body: ReasonRequest2;
+    body: ReasonRequest;
     response: CreatorReviewResponse;
   };
   /** Reply to a buyer review of your creation (or change your reply). */
@@ -76310,7 +76625,7 @@ export interface ApiOperations {
       reviewId: string;
     };
     query: never;
-    body: ReasonRequest;
+    body: ReasonRequest2;
     response: CreatorReviewResponse;
   };
   /** Show a hidden buyer review on your page again. */
@@ -90622,7 +90937,7 @@ export interface ApiOperations {
       purchaseId: string;
     };
     query: never;
-    body: ReasonRequest2;
+    body: ReasonRequest;
     response: CreateWorldMeReceiptRefundResponse;
   };
   /** Your Toolbox sales: gross, net, your 80% share after refunds. Never who bought. */
@@ -96437,7 +96752,7 @@ export interface ApiOperations {
       id: string;
     };
     query: never;
-    body: ReasonRequest;
+    body: ReasonRequest2;
     response: CreateVaultMarketShareRoomHideResponse;
   };
   /** Vault Shares series: open offerings first, then trading, then the rest. `status` and `bookKey` narrow it. Each with its terms, progress, last share price and implied item value (display only, never a mark), and your holding. */
@@ -99730,7 +100045,7 @@ export interface ApiOperations {
       id: string;
     };
     query: never;
-    body: ReasonRequest2;
+    body: ReasonRequest;
     response: WholesaleQuoteResponse;
   };
   /** Requests from buyers to open your private or trade-only catalogs, with each buyer's business-verification and tax-exempt status. ?status=all includes decided ones. */
@@ -104321,7 +104636,7 @@ export interface ApiOperations {
       experimentId: string;
     };
     query: never;
-    body: ReasonRequest2;
+    body: ReasonRequest;
     response: WorldExperienceExperimentResponse;
   };
   /** The game's gallery: every screenshot and video with its review state (pending / approved / rejected with the reviewer's note), position and caption, plus the limits. */
@@ -105616,7 +105931,7 @@ export interface ApiOperations {
       requestId: string;
     };
     query: never;
-    body: ReasonRequest2;
+    body: ReasonRequest;
     response: WorldExperienceResponse2;
   };
   /** Step 7: serve the approved version to percent (1–100) of new joins; 100 makes it current. Crash-heavy rollouts halt automatically. */
@@ -106710,6 +107025,17 @@ export interface ApiRoutes {
   "GET /v1/analytics/summary": ApiOperations["getAnalyticSummary"];
   "GET /v1/analytics/timeseries": ApiOperations["getAnalyticTimesery"];
   "GET /v1/analytics/today": ApiOperations["getAnalyticToday"];
+  "GET /v1/appointments/availability": ApiOperations["getAppointmentAvailability"];
+  "PUT /v1/appointments/availability": ApiOperations["updateAppointmentAvailability"];
+  "GET /v1/appointments/bookings": ApiOperations["listAppointmentBookings"];
+  "POST /v1/appointments/bookings": ApiOperations["createAppointmentBooking"];
+  "POST /v1/appointments/bookings/{id}/cancel": ApiOperations["createAppointmentBookingCancel"];
+  "POST /v1/appointments/bookings/{id}/no-show": ApiOperations["createAppointmentBookingNoShow"];
+  "POST /v1/appointments/bookings/{id}/reschedule": ApiOperations["createAppointmentBookingReschedule"];
+  "GET /v1/appointments/types": ApiOperations["listAppointmentTypes"];
+  "POST /v1/appointments/types": ApiOperations["createAppointmentType"];
+  "PATCH /v1/appointments/types/{id}": ApiOperations["updateAppointmentType"];
+  "GET /v1/appointments/types/{id}/slots": ApiOperations["getAppointmentTypeSlot"];
   "GET /v1/approvals": ApiOperations["listApprovals"];
   "POST /v1/approvals/{kind}/{id}/decide": ApiOperations["createApprovalDecide"];
   "GET /v1/apps": ApiOperations["listApps"];

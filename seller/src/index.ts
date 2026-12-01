@@ -471,6 +471,7 @@ export {
   SharingSchedulesResource,
   AutomationActivityResource,
   CalendarResource,
+  AppointmentsResource,
   ListingAutomationResource,
   DiscountPromosResource,
   OfferRulesResource,

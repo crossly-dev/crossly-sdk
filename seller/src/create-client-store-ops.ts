@@ -5,7 +5,7 @@
  */
 import type { HttpClient } from './client.js';
 import {
-  AutomationActivityResource, AutomationGuardrailsResource, CalendarResource, DelistOutcomesResource,
+  AppointmentsResource, AutomationActivityResource, AutomationGuardrailsResource, CalendarResource, DelistOutcomesResource,
   DiscountPromosResource, InventoryLocationsResource, ListingAutomationResource, ListingDefaultsResource,
   ListingIssuesResource, ListingProposalsResource, ListingScheduleResource, ListingRevisionsResource, ListingWordRulesResource,
   OfferRulesResource, PublishTasksResource, RestockOrdersResource, SharingSchedulesResource, StockAdjustmentsResource,
@@ -50,6 +50,8 @@ export interface StoreOpsClient {
   /** The store calendar: scheduled listings, drops, live shows, sales, rentals, workflow runs, vacation, deadlines, clashes. */ calendar: CalendarResource;
   /** One-click bulk automations on a selection: send offers to likers/watchers, share now, smart relist, price drop. */
   listingAutomation: ListingAutomationResource; discountPromos: DiscountPromosResource;
+  /** Appointments buyers book with the store (viewings, consignment intake, authentication, calls): types, hours, bookings. */
+  appointments: AppointmentsResource;
   /** Offer rules: per marketplace, price-band discounts to likers / watchers, exclusions, delay and follow-ups. */
   offerRules: OfferRulesResource;
   /** The Publishing queue: crosspost / update / delist / relist tasks by state; retry or discard the failed ones. */
@@ -74,6 +76,7 @@ export function storeOpsResources(http: HttpClient): StoreOpsClient {
     listingWordRules: new ListingWordRulesResource(http),
     automationGuardrails: new AutomationGuardrailsResource(http),
     sharingSchedules: new SharingSchedulesResource(http), automationActivity: new AutomationActivityResource(http), calendar: new CalendarResource(http), listingAutomation: new ListingAutomationResource(http), discountPromos: new DiscountPromosResource(http),
+    appointments: new AppointmentsResource(http),
     offerRules: new OfferRulesResource(http),
     publishTasks: new PublishTasksResource(http),
   };
