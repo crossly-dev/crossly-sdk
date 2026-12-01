@@ -6422,10 +6422,9 @@ export type CreateListingImportByUrlResponseListing = {
 } | null;
 
 export type CreateListingIssueDismissRequest = {
-  days: CreateListingIssueDismissRequestDays;
+  /** Accepts 7 | 30, or "7" | "30" | "forever". */
+  days: unknown;
 };
-
-export type CreateListingIssueDismissRequestDays = 7 | 30 | "7" | "30" | "forever";
 
 export type CreateListingIssueDismissResponse = {
   data: CreateListingIssueDismissResponseData;
@@ -11086,12 +11085,10 @@ export type CreateStoreCreditResponseDataEntry = {
 export type CreateStoreSettingCopyRequest = {
   fromStorefrontId: string;
   toStorefrontIds: string[];
-  families?: CreateStoreSettingCopyRequestFamilies;
+  /** Groups to copy (shared store-settings STORE_SETTING_FAMILIES), or 'all'. Accepts "all", or an array of string. */
+  families?: unknown;
   mode?: "merge" | "replace";
 };
-
-/** Groups to copy (shared store-settings STORE_SETTING_FAMILIES), or 'all'. */
-export type CreateStoreSettingCopyRequestFamilies = "all" | string[];
 
 export type CreateStoreSettingCopyResponse = {
   mode: "replace" | "merge";
@@ -11109,7 +11106,8 @@ export type CreateStoreSettingImportRequest = {
   /** The store to import into. */
   storefrontId: string;
   document: CreateStoreSettingImportRequestDocument;
-  families?: CreateStoreSettingImportRequestFamilies;
+  /** Groups to import (shared store-settings STORE_SETTING_FAMILIES), or 'all' = every group the file holds. Accepts "all", or an array of string. */
+  families?: unknown;
   mode?: "merge" | "replace";
 };
 
@@ -11125,9 +11123,6 @@ export type CreateStoreSettingImportRequestDocument = {
 export type CreateStoreSettingImportRequestDocumentStore = {
   name?: string;
 };
-
-/** Groups to import (shared store-settings STORE_SETTING_FAMILIES), or 'all' = every group the file holds. */
-export type CreateStoreSettingImportRequestFamilies = "all" | string[];
 
 export type CreateStoreSettingImportResponse = {
   mode: "replace" | "merge";
@@ -68006,7 +68001,7 @@ export type UpdateListingRequest = {
   strictItemSpecifics?: boolean;
   condition?: "new" | "like_new" | "good" | "fair" | "poor" | "refurbished";
   brand?: string;
-  overrides?: { [key: string]: { [key: string]: string | number | boolean | UpdateListingRequestOverridesValueValueAnyOf3 } };
+  overrides?: { [key: string]: { [key: string]: UpdateListingRequestOverridesValueValue } };
   policies?: UpdateListingRequestPolicies;
   packageWeightAndSize?: unknown;
   listingPolicies?: unknown;
@@ -68015,6 +68010,8 @@ export type UpdateListingRequest = {
   shippingPackageDetails?: unknown;
   data?: { [key: string]: unknown };
 };
+
+export type UpdateListingRequestOverridesValueValue = string | number | boolean | UpdateListingRequestOverridesValueValueAnyOf3;
 
 export type UpdateListingRequestOverridesValueValueAnyOf3 = {
   ids: string[];
@@ -73956,7 +73953,7 @@ export interface ApiOperations {
     pathParams: never;
     query: {
       q?: string;
-      path?: string;
+      nodePath?: string;
       limit?: number;
     };
     body: never;
@@ -105197,7 +105194,7 @@ export interface ApiOperations {
       placeId: string;
     };
     query: {
-      path?: string;
+      nodePath?: string;
       id?: string;
     };
     body: never;
@@ -105278,7 +105275,7 @@ export interface ApiOperations {
       placeId: string;
     };
     query: {
-      path: string;
+      nodePath: string;
     };
     body: never;
     response: GetWorldExperiencePlaceStudioScriptResponse;
@@ -105304,7 +105301,7 @@ export interface ApiOperations {
       placeId: string;
     };
     query: {
-      path: string;
+      nodePath: string;
     };
     body: never;
     response: DeleteWorldExperiencePlaceCollabScriptResponse;
@@ -105330,7 +105327,7 @@ export interface ApiOperations {
       placeId: string;
     };
     query: {
-      path?: string;
+      nodePath?: string;
       view?: "top" | "front";
       labels?: boolean;
     };
@@ -105346,7 +105343,7 @@ export interface ApiOperations {
       placeId: string;
     };
     query: {
-      path?: string;
+      nodePath?: string;
       depth?: number;
     };
     body: never;
