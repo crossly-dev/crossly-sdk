@@ -3377,6 +3377,7 @@ export type CreateDeveloperAppResponseData = {
   createdAt: string;
   revokedAt?: string | null;
   description?: string | null;
+  verifiedAt?: string | null;
   scopes: string[];
   slug?: string | null;
   category?: string | null;
@@ -3386,7 +3387,6 @@ export type CreateDeveloperAppResponseData = {
   featured: boolean;
   audience: string;
   isPublic: boolean;
-  verifiedAt?: string | null;
   termsUrl?: string | null;
   tagline?: string | null;
   listingStatus: string;
@@ -19608,7 +19608,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@6143": { [key: string]: unknown };
+  "__@asyncIterator@6174": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
