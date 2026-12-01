@@ -24402,6 +24402,59 @@ export type GetDropResponseDrop = {
   street?: ListDropMineItemStreet;
 };
 
+export type GetEmailEventLookupResponse = {
+  data: GetEmailEventLookupResponseData;
+};
+
+export type GetEmailEventLookupResponseData = {
+  email?: GetEmailEventLookupResponseDataEmail;
+  platform?: string | null;
+  order?: GetEmailEventLookupResponseDataOrder;
+  listing?: GetEmailEventLookupResponseDataListing;
+  conversation?: GetEmailEventLookupResponseDataConversation;
+};
+
+export type GetEmailEventLookupResponseDataConversation = {
+  id: string;
+  offerAmount?: string | null;
+  offerStatus?: string | null;
+  buyerUsername?: string | null;
+} | null;
+
+export type GetEmailEventLookupResponseDataEmail = {
+  id: string;
+  platform?: string | null;
+  event?: string | null;
+  status: string;
+  subject: string;
+  receivedAt?: string | null;
+  orderId?: string | null;
+  listingId?: string | null;
+  title?: string | null;
+  price?: AmountCurrency;
+  offerAmount?: AmountCurrency;
+  trackingNumber?: string | null;
+} | null;
+
+export type GetEmailEventLookupResponseDataListing = {
+  id: string;
+  title?: string | null;
+  price?: string | null;
+  status?: string | null;
+} | null;
+
+export type GetEmailEventLookupResponseDataOrder = {
+  id: string;
+  platform: string;
+  platformOrderId?: string | null;
+  orderNumber?: string | null;
+  status: string;
+  buyerUsername?: string | null;
+  trackingNumber?: string | null;
+  carrier?: string | null;
+  shippedAt?: string | null;
+} | null;
+
 export type GetEmailEventPreviewResponse = {
   data: GetEmailEventPreviewResponseData;
 };
@@ -77735,6 +77788,20 @@ export interface ApiOperations {
     body: never;
     response: ListEmailEventsResponse;
   };
+  /** Which Crossly order, listing and offer thread one marketplace email is about, by its Message-ID header (and From, to name the marketplace when Crossly has not read the email). Identifier-first: never a title match. */
+  getEmailEventLookup: {
+    method: 'GET';
+    path: "/v1/email-events/lookup";
+    pathParams: never;
+    query: {
+      /** The Message-ID header, with or without <>. */
+      messageId: string;
+      /** The From header (names the marketplace by its domain). */
+      from?: string;
+    };
+    body: never;
+    response: GetEmailEventLookupResponse;
+  };
   /** One marketplace email Crossly read: what it did with it (outcome), the fields the template extracted, and the mailbox it came from. */
   getEmailEvent: {
     method: 'GET';
@@ -107125,6 +107192,7 @@ export interface ApiRoutes {
   "PATCH /v1/drops/{id}": ApiOperations["updateDrop"];
   "DELETE /v1/drops/{id}": ApiOperations["deleteDrop"];
   "GET /v1/email-events": ApiOperations["listEmailEvents"];
+  "GET /v1/email-events/lookup": ApiOperations["getEmailEventLookup"];
   "GET /v1/email-events/{id}": ApiOperations["getEmailEvent"];
   "POST /v1/email-events/{id}/confirm": ApiOperations["createEmailEventConfirm"];
   "POST /v1/email-events/{id}/dismiss": ApiOperations["createEmailEventDismiss"];

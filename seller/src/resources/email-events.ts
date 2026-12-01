@@ -11,6 +11,18 @@ import type { HttpClient, IdempotencyOpts, JsonObject, StoreOpts } from './_shar
 export class EmailEventsResource {
   constructor(private http: HttpClient) {}
 
+  /**
+   * Which Crossly order, listing and offer thread one marketplace email is about, by its Message-ID header (with or
+   * without <>). Pass `from` (the From header) so `platform` is named even when Crossly has not read the email.
+   */
+  lookup(query: { messageId: string; from?: string }) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: '/v1/email-events/lookup',
+      query: { messageId: query.messageId, ...(query.from ? { from: query.from } : {}) },
+    });
+  }
+
   /** The cards waiting on the seller (status `needs_review`), newest first. Each lists the listings it could be about. */
   list() {
     return this.http.request<JsonObject>({

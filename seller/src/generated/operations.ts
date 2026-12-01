@@ -578,6 +578,7 @@ export const OPERATIONS = {
   updateDrop: { method: 'PATCH', path: "/v1/drops/{id}", pathParams: ["id"], query: [], body: false, args: 'body' },
   deleteDrop: { method: 'DELETE', path: "/v1/drops/{id}", pathParams: ["id"], query: [], body: false, args: 'query' },
   listEmailEvents: { method: 'GET', path: "/v1/email-events", pathParams: [], query: ["status"], body: false, args: 'query' },
+  getEmailEventLookup: { method: 'GET', path: "/v1/email-events/lookup", pathParams: [], query: ["messageId","from"], body: false, args: 'query' },
   getEmailEvent: { method: 'GET', path: "/v1/email-events/{id}", pathParams: ["id"], query: [], body: false, args: 'query' },
   createEmailEventConfirm: { method: 'POST', path: "/v1/email-events/{id}/confirm", pathParams: ["id"], query: [], body: true, args: 'body' },
   createEmailEventDismiss: { method: 'POST', path: "/v1/email-events/{id}/dismiss", pathParams: ["id"], query: [], body: false, args: 'body' },
