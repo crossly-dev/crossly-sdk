@@ -57,7 +57,7 @@ Every `/api/v1/*` endpoint is wrapped. The namespaces:
 | `listings` | list, get, create, update, delist, bulkRelist, bulkCrosspost, bulkCrosspostPreflight, bulkDelist, bulkDelete, bulkHardDelete, bulkUpdate, bulkCheckStatus, bulkDelistPreview, byIds | Coordinator returns instantly; fan-out streams to workers |
 | `orders` | list, get, submitTracking, refund, updateOrder, dispute, rates, label, pullPlatformLabel, packingSlip, bulkPackingSlips, bulkDelete, bulkMarkShipped, bulkMarkDisputed, bulkExport, counts; `orders.bulk`: message, markDelivered, markCompleted, reprintLabels, cancel | EasyPost rate-quote + label purchase + bulk PDF slips |
 | `sales` | list, bulkDelete | Soft-delete keeps idempotency cookies + analytics history |
-| `inbox` | list, get, reply, offer, updateConversation, conversationMessages, unreadCount, offerAction, cannedResponsesList, cannedResponsesCreate, cannedResponsesUpdate, cannedResponsesDelete, aiSuggest, triageMessage | Includes AI-suggested reply + re-triage |
+| `inbox` | list, get, reply, offer, updateConversation, conversationMessages, unreadCount, offerAction, reportConversation, blockConversationBuyer, cannedResponsesList, cannedResponsesCreate, cannedResponsesUpdate, cannedResponsesDelete, aiSuggest, triageMessage | Includes AI-suggested reply + re-triage |
 | `analytics` | summary, byPlatform, timeseries | |
 | `accounts` | list, listConnections, create, delete | |
 | `connections` | connect, disconnect, refreshStatus, oauthInitUrl, byIdDelete, requestInterest, updatePreferences, imapList, imapCreate, imapUpdate, imapDelete, imapTest, extensionOnline, platformLimits | Programmatic OAuth init + IMAP CRUD + per-platform settings |

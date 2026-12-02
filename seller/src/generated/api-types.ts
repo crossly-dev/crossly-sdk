@@ -4506,6 +4506,11 @@ export type CreateInboxCannedResponseResponseCannedResponse = {
   surface: string;
 };
 
+export type CreateInboxConversationBlockResponse = {
+  blocked?: boolean;
+  hidden?: boolean;
+};
+
 export type CreateInboxConversationBulkAiRespondRequest = {
   conversationIds: string[];
   mode: "draft" | "send";
@@ -4538,6 +4543,18 @@ export type CreateInboxConversationBulkResponse = {
 export type CreateInboxConversationOfferActionRequest = {
   action: "accept" | "decline" | "counter";
   counterAmount?: unknown;
+};
+
+export type CreateInboxConversationReportRequest = {
+  reason: "spam" | "scam_or_fraud" | "harassment" | "off_platform_payment" | "offensive" | "other";
+  /** Optional note for the trust team. */
+  details?: string;
+  /** One message in this conversation to report; left out = the conversation as a whole. */
+  messageId?: string;
+};
+
+export type CreateInboxConversationReportResponse = {
+  ok?: boolean;
 };
 
 export type CreateInboxMessageTriageResponse = {
@@ -17822,7 +17839,7 @@ export type CreateWorldHomeAskResponseData = {
 };
 
 export type CreateWorldHomeGuestbookReportRequest = {
-  reason: "other" | "scam" | "harassment" | "sexual" | "spam" | "hate" | "impersonation";
+  reason: "other" | "scam" | "harassment" | "spam" | "sexual" | "hate" | "impersonation";
   detail?: string;
 };
 
@@ -67924,7 +67941,7 @@ export type UpdateInboxCannedResponseRequest = {
 
 export type UpdateInboxConversationRequest = {
   isRead?: boolean;
-  status?: "open" | "closed" | "replied" | "spam";
+  status?: "open" | "closed" | "spam" | "replied";
   /** Assign to the owner or an active teammate; null = unassign (team permission inbox.assign). */
   assigneeUserId?: string | null;
   /** Snooze until then (at most SNOOZE_MAX_DAYS ahead); null = bring it back now. */
@@ -79460,6 +79477,17 @@ export interface ApiOperations {
     body: UpdateInboxConversationRequest;
     response: UpdateInboxConversationResponse;
   };
+  /** Hide a conversation and, on a Crossly thread, block its buyer from messaging or buying from this seller again. `blocked: false` means a marketplace thread (eBay, Poshmark…): it is hidden, but only the marketplace can block its own member. */
+  createInboxConversationBlock: {
+    method: 'POST';
+    path: "/v1/inbox/conversations/{id}/block";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: CreateInboxConversationBlockResponse;
+  };
   /** Paginated messages for a conversation. */
   getInboxConversationMessage: {
     method: 'GET';
@@ -79481,6 +79509,17 @@ export interface ApiOperations {
     query: never;
     body: CreateInboxConversationOfferActionRequest;
     response: UpdateInboxConversationResponse;
+  };
+  /** Report a conversation's buyer (or one of their messages, `messageId`) to Crossly's trust team. Any platform's thread can be reported; on a Crossly thread the buyer is the reported member, on a marketplace thread the trust team reads the thread. Nothing is sent to the buyer. */
+  createInboxConversationReport: {
+    method: 'POST';
+    path: "/v1/inbox/conversations/{id}/report";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreateInboxConversationReportRequest;
+    response: CreateInboxConversationReportResponse;
   };
   /** Inbox badges: unread and needs-reply, split into conversations and offers. */
   getInboxCount: {
@@ -107651,8 +107690,10 @@ export interface ApiRoutes {
   "POST /v1/inbox/conversations/bulk-ai-respond": ApiOperations["createInboxConversationBulkAiRespond"];
   "GET /v1/inbox/conversations/unread-count": ApiOperations["getInboxConversationUnreadCount"];
   "PATCH /v1/inbox/conversations/{id}": ApiOperations["updateInboxConversation"];
+  "POST /v1/inbox/conversations/{id}/block": ApiOperations["createInboxConversationBlock"];
   "GET /v1/inbox/conversations/{id}/messages": ApiOperations["getInboxConversationMessage"];
   "POST /v1/inbox/conversations/{id}/offer-action": ApiOperations["createInboxConversationOfferAction"];
+  "POST /v1/inbox/conversations/{id}/report": ApiOperations["createInboxConversationReport"];
   "GET /v1/inbox/counts": ApiOperations["getInboxCount"];
   "POST /v1/inbox/messages/{id}/triage": ApiOperations["createInboxMessageTriage"];
   "GET /v1/inbox/settings": ApiOperations["getInboxSetting"];

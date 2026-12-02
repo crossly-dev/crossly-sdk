@@ -33,8 +33,13 @@ export class InboxResource {
    * Send a reply in the conversation. The wire field is `body` (1-8000 chars). `message` is the old SDK spelling and
    * is still accepted (deprecated); `body` wins when both are set.
    */
-  reply(id: string, input: { body: string } | { /** @deprecated use `body` */ message: string }, opts: IdempotencyOpts = {}) {
-    const text = 'body' in input && typeof input.body === 'string' ? input.body : (input as { message: string }).message;
+  reply(
+    id: string,
+    input: { body: string } | { /** @deprecated use `body` */ message: string },
+    opts: IdempotencyOpts = {},
+  ) {
+    const text =
+      'body' in input && typeof input.body === 'string' ? input.body : (input as { message: string }).message;
     return this.http.request<JsonObject>({
       method: 'POST',
       path: `/v1/inbox/${encodeURIComponent(id)}/reply`,
@@ -137,6 +142,38 @@ export class InboxResource {
       method: 'POST',
       path: `/v1/inbox/conversations/${encodeURIComponent(conversationId)}/offer-action`,
       body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /**
+   * Report the conversation's buyer (or one of their messages, `messageId`) to Crossly's trust team. Any platform's
+   * thread can be reported; nothing is sent to the buyer. Returns `{ ok: true }`.
+   */
+  reportConversation(
+    conversationId: string,
+    body: {
+      reason: 'spam' | 'scam_or_fraud' | 'harassment' | 'off_platform_payment' | 'offensive' | 'other';
+      details?: string;
+      messageId?: string;
+    },
+    opts: IdempotencyOpts = {},
+  ) {
+    return this.http.request<{ ok: boolean }>({
+      method: 'POST',
+      path: `/v1/inbox/conversations/${encodeURIComponent(conversationId)}/report`,
+      body,
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+  /**
+   * Hide the conversation and, on a Crossly thread, block its buyer from messaging or buying from you again.
+   * `blocked: false` = a marketplace thread: hidden, but only the marketplace can block its own member.
+   */
+  blockConversationBuyer(conversationId: string, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ blocked: boolean; hidden: boolean }>({
+      method: 'POST',
+      path: `/v1/inbox/conversations/${encodeURIComponent(conversationId)}/block`,
+      body: {},
       idempotencyKey: opts.idempotencyKey,
     });
   }
