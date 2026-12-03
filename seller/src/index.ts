@@ -22,7 +22,7 @@
  */
 export type { CbxClient } from './cbx-client.js';
 export type { BuyerStoreCredit, IssueStoreCreditInput, StoreCreditAccount, StoreCreditEntry, StoreCreditIssueReason, StoreCreditPolicy, StoreCreditReason, StoreCreditWrite } from './resources.js';
-export { createCbxClient, createClient, type CrosslyClient } from './create-client.js';
+export { createCbxClient, createClient, createPartnerClient, type CrosslyClient, type PartnerClient } from './create-client.js';
 export * from './public-exports.js';
 export type {
   OfferRuleActivityItem,

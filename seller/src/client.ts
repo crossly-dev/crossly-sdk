@@ -30,7 +30,14 @@ export type { QueryParams } from './transport/index.js';
  * Token kinds the API accepts. A personal token and an OAuth-issued one are
  * verified through the same path server-side; only the prefix differs.
  */
-export const TOKEN_PREFIXES = ['crossly_pat_', 'crossly_oat_', 'cbx_'] as const;
+export const TOKEN_PREFIXES = ['crossly_pat_', 'crossly_oat_', 'cbx_', 'cpk_', 'cst_'] as const;
+
+/**
+ * White-label partners (docs/PARTNER-PLATFORM.md): `cpk_live_…` is a partner key, a PARTNER principal that reaches only
+ * `/v1/partner/*` (use `createPartnerClient`); `cst_live_…` is a 15-minute seller token a partner mints for one of its
+ * managed sellers, used like any seller token on the seller API (`createClient`).
+ */
+export const PARTNER_KEY_PREFIX = 'cpk_';
 
 /**
  * `cbx_` is a third kind, and a different PRINCIPAL rather than a

@@ -66,6 +66,7 @@ import { CreatorCreationsResource } from './resources/creator-creations.js';
 import { SearchResource } from './resources/search.js';
 import { CrmResource } from './resources/crm.js';
 import { SupabaseResource } from './resources/supabase.js';
+import { PartnerResource } from './resources/partner.js';
 
 export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncClient {
   inventory: InventoryResource;
@@ -596,4 +597,19 @@ export function createCbxClient(config: ClientConfig): CbxClient {
     walletPayments: new CbxWalletPaymentsResource(http),
     raw: http,
   };
+}
+
+/**
+ * A white-label PARTNER client (`cpk_live_…` partner key, server-side only): `/v1/partner/*`, the partner's managed
+ * sellers, connect sessions, seller tokens, webhook, AI key and usage. A partner is not a seller, so like
+ * createCbxClient it exposes only what the key can reach; act for a seller with `createClient({ pat: sellerToken })`.
+ */
+export interface PartnerClient {
+  partner: PartnerResource;
+  raw: HttpClient;
+}
+
+export function createPartnerClient(config: ClientConfig): PartnerClient {
+  const http = new HttpClient(config);
+  return { partner: new PartnerResource(http), raw: http };
 }

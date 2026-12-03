@@ -384,3 +384,15 @@ export type {
   SentryStatus,
 } from './resources/sentry.js';
 export { SentryResource } from './resources/sentry.js';
+export { PartnerResource } from './resources/partner.js';
+export type {
+  PartnerConnectSession,
+  PartnerConnectSessionStatus,
+  PartnerSeller,
+  PartnerSellerCreate,
+  PartnerSellerDetail,
+  PartnerSellerPage,
+  PartnerSellerToken,
+  PartnerUsage,
+  PartnerWebhook,
+} from './resources/partner.js';

@@ -3657,6 +3657,75 @@ export type CreateEmailEventConfirmResponse = {
   detail?: string | null;
 };
 
+export type CreateEmailEventPushRequest = {
+  /** The raw RFC822 message, base64 or base64url. */
+  raw: string;
+};
+
+export type CreateEmailEventPushResponse = {
+  data: CreateEmailEventPushResponseData;
+};
+
+export type CreateEmailEventPushResponseData = {
+  /** The ledger row (null when the sender is no marketplace: nothing kept). */
+  ledgerId?: string | null;
+  /** What the pipeline did: actioned / notified / logged / needs_review / unmatched / ignored / … */
+  status: "dismissed" | "failed" | "rejected" | "ignored" | "logged" | "ambiguous" | "notified" | "duplicate" | "unmatched" | "needs_review" | "actioned";
+  /** Crossly had this email already (pressed twice, or a mailbox / forward got it first). */
+  duplicate: boolean;
+  messageId: string;
+  lookup: CreateEmailEventPushResponseDataLookup;
+};
+
+export type CreateEmailEventPushResponseDataLookup = {
+  email?: CreateEmailEventPushResponseDataLookupEmail;
+  platform?: string | null;
+  order?: CreateEmailEventPushResponseDataLookupOrder;
+  listing?: CreateEmailEventPushResponseDataLookupListing;
+  conversation?: CreateEmailEventPushResponseDataLookupConversation;
+};
+
+export type CreateEmailEventPushResponseDataLookupConversation = {
+  id: string;
+  offerAmount?: string | null;
+  offerStatus?: string | null;
+  buyerUsername?: string | null;
+} | null;
+
+export type CreateEmailEventPushResponseDataLookupEmail = {
+  id: string;
+  platform?: string | null;
+  event?: string | null;
+  status: string;
+  subject: string;
+  receivedAt?: string | null;
+  orderId?: string | null;
+  listingId?: string | null;
+  title?: string | null;
+  price?: { [key: string]: unknown } | null;
+  offerAmount?: { [key: string]: unknown } | null;
+  trackingNumber?: string | null;
+} | null;
+
+export type CreateEmailEventPushResponseDataLookupListing = {
+  id: string;
+  title?: string | null;
+  price?: string | null;
+  status?: string | null;
+} | null;
+
+export type CreateEmailEventPushResponseDataLookupOrder = {
+  id: string;
+  platform: string;
+  platformOrderId?: string | null;
+  orderNumber?: string | null;
+  status: string;
+  buyerUsername?: string | null;
+  trackingNumber?: string | null;
+  carrier?: string | null;
+  shippedAt?: string | null;
+} | null;
+
 export type CreateEmailProviderRequest = {
   provider: string;
   fromEmail: string;
@@ -9164,6 +9233,94 @@ export type CreateOrderWhatnotPackageRequest = {
   heightIn?: number;
   /** Cents the seller has agreed Whatnot may charge for this change. */
   acceptCostCents?: number;
+};
+
+export type CreatePartnerConnectSessionCookyRequest = {
+  cookies: CreatePartnerConnectSessionCookyRequestCookies[];
+  /** The WebView's User-Agent. */
+  userAgent: string;
+  /** The marketplace username, when the app knows it. */
+  platformUser?: string;
+};
+
+export type CreatePartnerConnectSessionCookyRequestCookies = {
+  name: string;
+  value: string;
+  domain: string;
+  path?: string;
+  /** Epoch milliseconds; absent for a session cookie. */
+  expires?: number;
+  httpOnly?: boolean;
+  secure?: boolean;
+  sameSite?: "Strict" | "Lax" | "None";
+};
+
+export type CreatePartnerConnectSessionCookyResponse = {
+  data: CreatePartnerConnectSessionCookyResponseData;
+};
+
+export type CreatePartnerConnectSessionCookyResponseData = {
+  id: string;
+  status: "active" | "expired" | "open" | "failed" | "uploaded";
+};
+
+export type CreatePartnerConnectSessionRelayResponse = {
+  data: CreatePartnerConnectSessionRelayResponseData;
+};
+
+export type CreatePartnerConnectSessionRelayResponseData = {
+  host: string;
+  port: number;
+  scheme: string;
+  username: string;
+  password: string;
+  hosts: string[];
+  expiresAt: string;
+};
+
+export type CreatePartnerSellerConnectSessionRequest = {
+  /** A Crossly platform id, e.g. poshmark, mercari, ebay. */
+  platform: string;
+  /** Reconnect this account; default: the seller's account on it. */
+  accountId?: string;
+  /** Add another account on the platform (a new slot, within caps). */
+  newAccount?: boolean;
+};
+
+export type CreatePartnerSellerRequest = {
+  /** The seller's id in the partner's system; create is idempotent on it. */
+  externalId: string;
+  email?: string;
+  name?: string;
+  /** ISO 3166-1 alpha-2; picks the proxy region. */
+  country?: string;
+};
+
+export type CreatePartnerSellerResponse = {
+  data: ListPartnerSellersItem;
+};
+
+export type CreatePartnerSellerTokenRequest = {
+  /** Seller API scopes; default all a seller token may hold. */
+  scopes?: string[];
+};
+
+export type CreatePartnerSellerTokenResponse = {
+  data: CreatePartnerSellerTokenResponseData;
+};
+
+export type CreatePartnerSellerTokenResponseData = {
+  token: string;
+  expiresAt: string;
+  scopes: string[];
+};
+
+export type CreatePartnerWebhookRotateSecretResponse = {
+  data: CreatePartnerWebhookRotateSecretResponseData;
+};
+
+export type CreatePartnerWebhookRotateSecretResponseData = {
+  secret: string;
 };
 
 export type CreatePassportDraftCaptureLinkResponse = {
@@ -15432,6 +15589,7 @@ export type CreateWholesaleDropResponse = {
 export type CreateWholesaleDropResponseData = {
   id: string;
   name: string;
+  partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
   description?: string | null;
@@ -15447,7 +15605,6 @@ export type CreateWholesaleDropResponseData = {
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
-  partnerId?: string | null;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
   poReference?: string | null;
@@ -19673,7 +19830,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@6174": { [key: string]: unknown };
+  "__@asyncIterator@6179": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
@@ -22222,9 +22379,9 @@ export type GetBrandingBrandTermResponseDataCurrent = {
 
 export type GetBrandingBrandTermResponseDataHistory = {
   id: string;
+  partnerId: string;
   createdAt: string;
   version: number;
-  partnerId: string;
   terms: { [key: string]: unknown };
   changedBy?: string | null;
 };
@@ -24511,17 +24668,10 @@ export type GetEmailEventLookupResponse = {
 export type GetEmailEventLookupResponseData = {
   email?: GetEmailEventLookupResponseDataEmail;
   platform?: string | null;
-  order?: GetEmailEventLookupResponseDataOrder;
-  listing?: GetEmailEventLookupResponseDataListing;
-  conversation?: GetEmailEventLookupResponseDataConversation;
+  order?: CreateEmailEventPushResponseDataLookupOrder;
+  listing?: CreateEmailEventPushResponseDataLookupListing;
+  conversation?: CreateEmailEventPushResponseDataLookupConversation;
 };
-
-export type GetEmailEventLookupResponseDataConversation = {
-  id: string;
-  offerAmount?: string | null;
-  offerStatus?: string | null;
-  buyerUsername?: string | null;
-} | null;
 
 export type GetEmailEventLookupResponseDataEmail = {
   id: string;
@@ -24536,25 +24686,6 @@ export type GetEmailEventLookupResponseDataEmail = {
   price?: AmountCurrency;
   offerAmount?: AmountCurrency;
   trackingNumber?: string | null;
-} | null;
-
-export type GetEmailEventLookupResponseDataListing = {
-  id: string;
-  title?: string | null;
-  price?: string | null;
-  status?: string | null;
-} | null;
-
-export type GetEmailEventLookupResponseDataOrder = {
-  id: string;
-  platform: string;
-  platformOrderId?: string | null;
-  orderNumber?: string | null;
-  status: string;
-  buyerUsername?: string | null;
-  trackingNumber?: string | null;
-  carrier?: string | null;
-  shippedAt?: string | null;
 } | null;
 
 export type GetEmailEventPreviewResponse = {
@@ -28281,6 +28412,90 @@ export type GetOrderWhatnotShipmentResponseShipmentDimensionsIn = {
   width: number;
   height: number;
 } | null;
+
+export type GetPartnerConnectSessionResponse = {
+  data: GetPartnerConnectSessionResponseData;
+};
+
+export type GetPartnerConnectSessionResponseData = {
+  id: string;
+  sellerId: string;
+  platform: string;
+  accountId?: string | null;
+  status: "active" | "expired" | "open" | "failed" | "uploaded";
+  failure?: string | null;
+  expiresAt: string;
+  createdAt: string;
+  completedAt?: string | null;
+  login?: GetPartnerConnectSessionResponseDataLogin;
+  relay?: GetPartnerConnectSessionResponseDataRelay;
+  oauth?: GetPartnerConnectSessionResponseDataOauth;
+  /** Only on create: shown once, never stored (its sha256 is). */
+  uploadToken?: string | null;
+};
+
+export type GetPartnerConnectSessionResponseDataLogin = {
+  url: string;
+  cookieDomains: string[];
+  loggedInMatchers: string[];
+} | null;
+
+export type GetPartnerConnectSessionResponseDataOauth = {
+  authorizeUrl: string;
+} | null;
+
+export type GetPartnerConnectSessionResponseDataRelay = {
+  host: string;
+  port: number;
+  scheme: string;
+  username: string;
+  password: string;
+  hosts: string[];
+  expiresAt: string;
+} | null;
+
+export type GetPartnerSellerResponse = {
+  data: GetPartnerSellerResponseData;
+};
+
+export type GetPartnerSellerResponseData = {
+  connections: ListPartnerSellersItemConnections[];
+  id: string;
+  externalId?: string | null;
+  email?: string | null;
+  name?: string | null;
+  country?: string | null;
+  suspended: boolean;
+  createdAt: string;
+};
+
+export type GetPartnerUsageResponse = {
+  data: GetPartnerUsageResponseData;
+};
+
+export type GetPartnerUsageResponseData = {
+  from: string;
+  to: string;
+  rows: GetPartnerUsageResponseDataRows[];
+  /** Distinct sellers counted as MAS on any day of the current UTC month. */
+  monthToDateMas: number;
+  month: string;
+};
+
+export type GetPartnerUsageResponseDataRows = {
+  day: string;
+  metric: string;
+  quantity: number;
+};
+
+export type GetPartnerWebhookResponse = {
+  data: GetPartnerWebhookResponseData;
+};
+
+export type GetPartnerWebhookResponseData = {
+  url?: string | null;
+  secretSet: boolean;
+};
 
 export type GetPassportPrintResponse = {
   data: GetPassportPrintResponseData;
@@ -47946,6 +48161,7 @@ export type ListBrandDropListingsResponse = {
 export type ListBrandDropsItem = {
   id: string;
   name: string;
+  partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
   description?: string | null;
@@ -47961,7 +48177,6 @@ export type ListBrandDropsItem = {
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
-  partnerId?: string | null;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
   poReference?: string | null;
@@ -48019,12 +48234,12 @@ export type ListBrandingBrandSellersItem = {
   storeName?: string | null;
   storeSlug?: string | null;
   id: string;
+  partnerId: string;
   createdAt: string;
   status: string;
   storefrontId?: string | null;
   note?: string | null;
   sellerUserId: string;
-  partnerId: string;
   decidedAt?: string | null;
 };
 
@@ -54184,6 +54399,35 @@ export type ListOrdersItem = {
 export type ListOrdersResponse = {
   /** The rows. */
   data: ListOrdersItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPartnerSellersItem = {
+  id: string;
+  externalId?: string | null;
+  email?: string | null;
+  name?: string | null;
+  country?: string | null;
+  suspended: boolean;
+  createdAt: string;
+  connections?: ListPartnerSellersItemConnections[] | null;
+};
+
+export type ListPartnerSellersItemConnections = {
+  accountId?: string | null;
+  platform: string;
+  kind: "cookie" | "oauth";
+  status: string;
+  accountSlot?: number | null;
+  username?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPartnerSellersResponse = {
+  /** The rows. */
+  data: ListPartnerSellersItem[];
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
@@ -62485,6 +62729,7 @@ export type ListWholesaleCatalogsResponse = {
 export type ListWholesaleDropsItem = {
   id: string;
   name: string;
+  partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
   description?: string | null;
@@ -62500,7 +62745,6 @@ export type ListWholesaleDropsItem = {
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
-  partnerId?: string | null;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
   poReference?: string | null;
@@ -67335,12 +67579,12 @@ export type UpdateBrandingBrandSellerResponse = {
 
 export type UpdateBrandingBrandSellerResponseData = {
   id: string;
+  partnerId: string;
   createdAt: string;
   status: string;
   storefrontId?: string | null;
   note?: string | null;
   sellerUserId: string;
-  partnerId: string;
   decidedAt?: string | null;
 };
 
@@ -68632,6 +68876,40 @@ export type UpdateOrderResponse = {
   fulfillmentMethod: string;
   platformConfirmedAt?: string | null;
   deletedAt?: string | null;
+};
+
+export type UpdatePartnerAiKeyRequest = {
+  provider: string;
+  apiKey: string;
+};
+
+export type UpdatePartnerAiKeyResponse = {
+  data: UpdatePartnerAiKeyResponseData;
+};
+
+export type UpdatePartnerAiKeyResponseData = {
+  provider: string;
+  last4: string;
+  updatedAt: string;
+};
+
+export type UpdatePartnerSellerRequest = {
+  suspended: boolean;
+};
+
+export type UpdatePartnerWebhookRequest = {
+  /** https only; null clears it. */
+  url: string | null;
+};
+
+export type UpdatePartnerWebhookResponse = {
+  data: UpdatePartnerWebhookResponseData;
+};
+
+export type UpdatePartnerWebhookResponseData = {
+  url?: string | null;
+  secretSet: boolean;
+  secret?: string | null;
 };
 
 export type UpdatePassportDraftRequest = {
@@ -78134,6 +78412,15 @@ export interface ApiOperations {
     body: never;
     response: GetEmailEventLookupResponse;
   };
+  /** Send one marketplace email to Crossly: its raw RFC822 source (base64 or base64url, up to 12 MB) runs through the same pipeline as a forwarded email. Idempotent on its Message-ID (a second send is a duplicate). Answers what Crossly did and the order, listing and offer thread it matched. */
+  createEmailEventPush: {
+    method: 'POST';
+    path: "/v1/email-events/push";
+    pathParams: never;
+    query: never;
+    body: CreateEmailEventPushRequest;
+    response: CreateEmailEventPushResponse;
+  };
   /** One marketplace email Crossly read: what it did with it (outcome), the fields the template extracted, and the mailbox it came from. */
   getEmailEvent: {
     method: 'GET';
@@ -84669,6 +84956,157 @@ export interface ApiOperations {
     query: never;
     body: never;
     response: GetOrderWhatnotShipmentResponse;
+  };
+  /** Set the partner's AI key (BYOK) */
+  updatePartnerAiKey: {
+    method: 'PUT';
+    path: "/v1/partner/ai-key";
+    pathParams: never;
+    query: never;
+    body: UpdatePartnerAiKeyRequest;
+    response: UpdatePartnerAiKeyResponse;
+  };
+  /** A connect session's status */
+  getPartnerConnectSession: {
+    method: 'GET';
+    path: "/v1/partner/connect-sessions/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: GetPartnerConnectSessionResponse;
+  };
+  /** Upload the signed-in session (from the app, with the upload token) */
+  createPartnerConnectSessionCooky: {
+    method: 'POST';
+    path: "/v1/partner/connect-sessions/{id}/cookies";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePartnerConnectSessionCookyRequest;
+    response: CreatePartnerConnectSessionCookyResponse;
+  };
+  /** Renew the relay route (from the app, with the upload token) */
+  createPartnerConnectSessionRelay: {
+    method: 'POST';
+    path: "/v1/partner/connect-sessions/{id}/relay";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: CreatePartnerConnectSessionRelayResponse;
+  };
+  /** List managed sellers */
+  listPartnerSellers: {
+    method: 'GET';
+    path: "/v1/partner/sellers";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListPartnerSellersResponse;
+  };
+  /** Create a managed seller (idempotent on externalId) */
+  createPartnerSeller: {
+    method: 'POST';
+    path: "/v1/partner/sellers";
+    pathParams: never;
+    query: never;
+    body: CreatePartnerSellerRequest;
+    response: CreatePartnerSellerResponse;
+  };
+  /** A managed seller and its marketplace connections */
+  getPartnerSeller: {
+    method: 'GET';
+    path: "/v1/partner/sellers/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: GetPartnerSellerResponse;
+  };
+  /** Suspend or resume a managed seller */
+  updatePartnerSeller: {
+    method: 'PATCH';
+    path: "/v1/partner/sellers/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: UpdatePartnerSellerRequest;
+    response: CreatePartnerSellerResponse;
+  };
+  /** Delete a managed seller and its data (GDPR) */
+  deletePartnerSeller: {
+    method: 'DELETE';
+    path: "/v1/partner/sellers/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: DeleteStoryResponse;
+  };
+  /** Start connecting a managed seller to a marketplace */
+  createPartnerSellerConnectSession: {
+    method: 'POST';
+    path: "/v1/partner/sellers/{id}/connect-sessions";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePartnerSellerConnectSessionRequest;
+    response: GetPartnerConnectSessionResponse;
+  };
+  /** Mint a 15-minute seller token */
+  createPartnerSellerToken: {
+    method: 'POST';
+    path: "/v1/partner/sellers/{id}/tokens";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePartnerSellerTokenRequest;
+    response: CreatePartnerSellerTokenResponse;
+  };
+  /** Daily usage and month-to-date monthly active sellers */
+  getPartnerUsage: {
+    method: 'GET';
+    path: "/v1/partner/usage";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetPartnerUsageResponse;
+  };
+  /** The partner webhook URL */
+  getPartnerWebhook: {
+    method: 'GET';
+    path: "/v1/partner/webhook";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetPartnerWebhookResponse;
+  };
+  /** Set the partner webhook URL */
+  updatePartnerWebhook: {
+    method: 'PUT';
+    path: "/v1/partner/webhook";
+    pathParams: never;
+    query: never;
+    body: UpdatePartnerWebhookRequest;
+    response: UpdatePartnerWebhookResponse;
+  };
+  /** Rotate the webhook signing secret */
+  createPartnerWebhookRotateSecret: {
+    method: 'POST';
+    path: "/v1/partner/webhook/rotate-secret";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: CreatePartnerWebhookRotateSecretResponse;
   };
   /** Product passports you registered (optionally for one Crossly listing): the code and URL each tag carries. */
   listPassports: {
@@ -107558,6 +107996,7 @@ export interface ApiRoutes {
   "DELETE /v1/drops/{id}": ApiOperations["deleteDrop"];
   "GET /v1/email-events": ApiOperations["listEmailEvents"];
   "GET /v1/email-events/lookup": ApiOperations["getEmailEventLookup"];
+  "POST /v1/email-events/push": ApiOperations["createEmailEventPush"];
   "GET /v1/email-events/{id}": ApiOperations["getEmailEvent"];
   "POST /v1/email-events/{id}/confirm": ApiOperations["createEmailEventConfirm"];
   "POST /v1/email-events/{id}/dismiss": ApiOperations["createEmailEventDismiss"];
@@ -108180,6 +108619,21 @@ export interface ApiRoutes {
   "POST /v1/orders/{id}/whatnot/package/quote": ApiOperations["createOrderWhatnotPackageQuote"];
   "GET /v1/orders/{id}/whatnot/packing-slip": ApiOperations["getOrderWhatnotPackingSlip"];
   "GET /v1/orders/{id}/whatnot/shipment": ApiOperations["getOrderWhatnotShipment"];
+  "PUT /v1/partner/ai-key": ApiOperations["updatePartnerAiKey"];
+  "GET /v1/partner/connect-sessions/{id}": ApiOperations["getPartnerConnectSession"];
+  "POST /v1/partner/connect-sessions/{id}/cookies": ApiOperations["createPartnerConnectSessionCooky"];
+  "POST /v1/partner/connect-sessions/{id}/relay": ApiOperations["createPartnerConnectSessionRelay"];
+  "GET /v1/partner/sellers": ApiOperations["listPartnerSellers"];
+  "POST /v1/partner/sellers": ApiOperations["createPartnerSeller"];
+  "GET /v1/partner/sellers/{id}": ApiOperations["getPartnerSeller"];
+  "PATCH /v1/partner/sellers/{id}": ApiOperations["updatePartnerSeller"];
+  "DELETE /v1/partner/sellers/{id}": ApiOperations["deletePartnerSeller"];
+  "POST /v1/partner/sellers/{id}/connect-sessions": ApiOperations["createPartnerSellerConnectSession"];
+  "POST /v1/partner/sellers/{id}/tokens": ApiOperations["createPartnerSellerToken"];
+  "GET /v1/partner/usage": ApiOperations["getPartnerUsage"];
+  "GET /v1/partner/webhook": ApiOperations["getPartnerWebhook"];
+  "PUT /v1/partner/webhook": ApiOperations["updatePartnerWebhook"];
+  "POST /v1/partner/webhook/rotate-secret": ApiOperations["createPartnerWebhookRotateSecret"];
   "GET /v1/passports": ApiOperations["listPassports"];
   "POST /v1/passports": ApiOperations["createPassport"];
   "POST /v1/passports/drafts": ApiOperations["createPassportDraft"];

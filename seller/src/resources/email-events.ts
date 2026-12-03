@@ -2,11 +2,10 @@ import type { HttpClient, IdempotencyOpts, JsonObject, StoreOpts } from './_shar
 
 /**
  * Email events — the seller's answer to something an email detected that was not certain enough to act on
- * automatically ("Possible sale on Grailed: <title>, $15"). Sellers never submit emails; these are only the cards
- * waiting for a confirm or a dismiss. Listing needs `activity:read`; confirm / dismiss need `orders:write`.
+ * automatically ("Possible sale on Grailed: <title>, $15"): the cards waiting for a confirm or a dismiss. Listing needs `activity:read`; confirm / dismiss need `orders:write`.
  *
  * Also one email of a mailbox's inbox (`get`, `preview`) and `reprocess` (spec CN6; the inbox list is
- * `emailConnections.emails`).
+ * `emailConnections.emails`), and `push`: send one email's raw source through the same pipeline as a forwarded one.
  */
 export class EmailEventsResource {
   constructor(private http: HttpClient) {}
@@ -77,6 +76,20 @@ export class EmailEventsResource {
       method: 'POST',
       path: `/v1/email-events/${encodeURIComponent(id)}/reprocess`,
       body: {},
+      idempotencyKey: opts?.idempotencyKey,
+      storefrontId: opts?.storefrontId,
+    });
+  }
+
+  /**
+   * Send one marketplace email to Crossly: its raw RFC822 source (base64 or base64url, up to 12 MB). Idempotent on its
+   * Message-ID. Answers `{ data: { status, duplicate, ledgerId, messageId, lookup } }`.
+   */
+  push(body: { raw: string }, opts?: StoreOpts & IdempotencyOpts) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: '/v1/email-events/push',
+      body,
       idempotencyKey: opts?.idempotencyKey,
       storefrontId: opts?.storefrontId,
     });
