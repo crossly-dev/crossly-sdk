@@ -1042,7 +1042,7 @@ export type CreateBookReceiptInboxReceiptAcceptResponseData = {
 
 export type CreateBookReceiptInboxReceiptAcceptResponseDataReceipt = {
   id: string;
-  status: "pending" | "dismissed" | "accepted";
+  status: "pending" | "accepted" | "dismissed";
   via: "inbox" | "forward";
   fromAddress?: string | null;
   fromDomain?: string | null;
@@ -1339,9 +1339,9 @@ export type CreateBrandingEventCancelResponseData = {
   title: string;
   endsAt?: string | null;
   cancelledAt?: string | null;
-  sellerUserId: string;
   seriesId?: string | null;
   config: { [key: string]: unknown };
+  sellerUserId: string;
   coverImageUrl?: string | null;
   viewCount: number;
   startsAt: string;
@@ -1476,9 +1476,9 @@ export type CreateBulkBatchItemResponse = {
   costBasisCents?: number | null;
   title?: string | null;
   listingId?: string | null;
-  position: number;
-  error?: string | null;
   batchId: string;
+  error?: string | null;
+  position: number;
   identifyRoute?: string | null;
   sourceImageUrl: string;
   imageUrls: string[];
@@ -1800,7 +1800,7 @@ export type CreateCbxClaimSendResponse = {
 };
 
 export type CreateCbxClaimSendResponseData = {
-  status: "confirmed" | "failed" | "unconfirmed";
+  status: "failed" | "confirmed" | "unconfirmed";
   txSig?: string | null;
   reason?: string | null;
 };
@@ -2456,16 +2456,16 @@ export type CreateCosmCosmeticBuyCbxResponseData = {
 export type CreateCosmCosmeticBuyCbxResponseDataOwnership = {
   id: string;
   acquiredAt: string;
-  merchantId: string;
-  subjectId: string;
-  paymentRef?: string | null;
   cosmeticId: string;
+  merchantId: string;
   retiredAt?: string | null;
+  subjectId: string;
   acquiredVia: string;
   bound: boolean;
   paidCents?: number | null;
   ledgerId?: string | null;
   editionNumber?: number | null;
+  paymentRef?: string | null;
   retiredReason?: string | null;
   requestRef?: string | null;
 };
@@ -3670,7 +3670,7 @@ export type CreateEmailEventPushResponseData = {
   /** The ledger row (null when the sender is no marketplace: nothing kept). */
   ledgerId?: string | null;
   /** What the pipeline did: actioned / notified / logged / needs_review / unmatched / ignored / … */
-  status: "dismissed" | "failed" | "rejected" | "ignored" | "logged" | "ambiguous" | "notified" | "duplicate" | "unmatched" | "needs_review" | "actioned";
+  status: "failed" | "rejected" | "ignored" | "dismissed" | "logged" | "ambiguous" | "notified" | "duplicate" | "unmatched" | "needs_review" | "actioned";
   /** Crossly had this email already (pressed twice, or a mailbox / forward got it first). */
   duplicate: boolean;
   messageId: string;
@@ -4665,7 +4665,6 @@ export type CreateInboxSendOfferResponse = {
 export type CreateInboxSendOfferResponseMessage = {
   id: string;
   videoUrl?: string | null;
-  syncedAt?: string | null;
   offerAmount?: string | null;
   offerStatus?: "expired" | "pending" | "accepted" | "declined" | "voided" | null;
   conversationId: string;
@@ -4675,6 +4674,7 @@ export type CreateInboxSendOfferResponseMessage = {
   authorUserId?: string | null;
   attachments?: string[] | null;
   sentAt: string;
+  syncedAt?: string | null;
   aiIntent?: string | null;
   aiUrgency?: string | null;
   aiScamScore?: number | null;
@@ -8356,11 +8356,11 @@ export type CreateNftMarketListingResponseListing = {
   updatedAt: string;
   status: string;
   soldAt?: string | null;
-  sellerUserId?: string | null;
-  merchantId: string;
   buyerUserId?: string | null;
   priceCents: number;
+  sellerUserId?: string | null;
   cosmeticId: string;
+  merchantId: string;
   ownershipId: string;
   sellerSubjectId: string;
   txSig?: string | null;
@@ -9894,14 +9894,14 @@ export type CreateProductionCandidateAcceptResponseCandidate = {
   updatedAt: string;
   status: string;
   retailPriceCents?: number | null;
-  merchantId: string;
-  unitCostCents?: number | null;
   acceptedAt?: string | null;
   completedAt?: string | null;
   creatorUserId?: string | null;
   cosmeticId: string;
+  merchantId: string;
   creatorSubjectId: string;
   editionSize?: number | null;
+  unitCostCents?: number | null;
   runCostCents?: number | null;
   designerRoyaltyBps: number;
   fundingAtEligibleCents: number;
@@ -9969,8 +9969,8 @@ export type CreateProductionDesignSpecResponsePrefs = {
   id: string;
   createdAt: string;
   updatedAt: string;
-  merchantId: string;
   cosmeticId: string;
+  merchantId: string;
   creatorSubjectId: string;
   spec?: CreateProductionDesignSpecResponsePrefsSpec;
   physicalOptOut: boolean;
@@ -10866,10 +10866,10 @@ export type CreateSpatialPropertyDeedListResponseData = {
   createdAt: string;
   status: string;
   storefrontId?: string | null;
-  sellerUserId: string;
-  closedAt?: string | null;
   buyerUserId?: string | null;
   priceCents: number;
+  sellerUserId: string;
+  closedAt?: string | null;
   deedId: string;
 };
 
@@ -11823,9 +11823,9 @@ export type CreateStoryItem = {
   createdAt: string;
   expiresAt: string;
   publishAt?: string | null;
-  sellerUserId: string;
-  position: number;
   batchId?: string | null;
+  position: number;
+  sellerUserId: string;
   viewCount: number;
   caption?: string | null;
   audience: string;
@@ -12119,7 +12119,7 @@ export type CreateTeamRoleResponseDataFollowing = {
 };
 
 export type CreateToolboxAssetRequest = {
-  kind: "package" | "image" | "model" | "script" | "sound" | "animation" | "plugin";
+  kind: "image" | "model" | "script" | "package" | "sound" | "animation" | "plugin";
   name: string;
   payload: CreateToolboxAssetRequestPayload;
   description?: string;
@@ -12213,10 +12213,10 @@ export type CreateTradeBlockEvolutionRecipeResponseRecipe = {
   active: boolean;
   createdAt: string;
   updatedAt: string;
-  note?: string | null;
-  merchantId: string;
   version: number;
+  note?: string | null;
   reviewedAt?: string | null;
+  merchantId: string;
   creatorSubjectId: string;
   outputCosmeticId: string;
   inputAVariantId: string;
@@ -12277,11 +12277,11 @@ export type CreateTradeBlockSetRecipeResponseRecipe = {
   active: boolean;
   createdAt: string;
   updatedAt: string;
-  note?: string | null;
-  merchantId: string;
   version: number;
+  note?: string | null;
   reviewedAt?: string | null;
   members: CreateTradeBlockEvolutionRecipeRequestInputA[];
+  merchantId: string;
   creatorSubjectId: string;
   outputCosmeticId: string;
   frozenAt?: string | null;
@@ -15530,8 +15530,8 @@ export type CreateWholesaleCatalogResponseData = {
   storefrontId?: string | null;
   listedAt?: string | null;
   minOrderQuantity?: number | null;
-  sellerUserId: string;
   visibility: string;
+  sellerUserId: string;
   coverImageUrl?: string | null;
   minOrderCents?: number | null;
   listed: boolean;
@@ -15598,15 +15598,15 @@ export type CreateWholesaleDropResponseData = {
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  supplierName?: string | null;
-  sellerUserId: string;
   format: string;
   config: { [key: string]: unknown };
+  sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
+  supplierName?: string | null;
   poReference?: string | null;
   retailUnitPriceCents?: number | null;
   buyerApiEnabled: boolean;
@@ -15715,12 +15715,12 @@ export type CreateWholesaleInvoiceCreditNoteResponseDataCreditNote = {
   createdAt: string;
   kind: string;
   invoiceId: string;
-  note?: string | null;
-  createdByUserId?: string | null;
-  sellerUserId: string;
-  amountCents: number;
   buyerUserId: string;
   reason?: string | null;
+  createdByUserId?: string | null;
+  note?: string | null;
+  amountCents: number;
+  sellerUserId: string;
 };
 
 export type CreateWholesaleInvoiceCreditNoteResponseDataInvoice = {
@@ -19423,7 +19423,7 @@ export type DetectedEventEventResponseData = {
 
 export type DetectedEventEventResponseDataEvent = {
   id: string;
-  status: "confirmed" | "dismissed" | "failed" | "acted" | "held" | "asked" | "ignored" | "undone";
+  status: "failed" | "acted" | "held" | "asked" | "confirmed" | "ignored" | "undone" | "dismissed";
   ruleId?: string | null;
   ruleName?: string | null;
   reports: { [key: string]: unknown }[];
@@ -19535,8 +19535,8 @@ export type DiscountCodeResponseData = {
   storefrontId?: string | null;
   kind?: string | null;
   code: string;
-  sellerUserId?: string | null;
   batchId?: string | null;
+  sellerUserId?: string | null;
   startsAt?: string | null;
   discountType: string;
   percentOffBps?: number | null;
@@ -20647,7 +20647,7 @@ export type GetAnalyticInventoryResponseDataAging = {
   over90CostCents: number;
   over90ListedValueCents: number;
   attentionCostCents: number;
-  sizeBy: "value" | "units" | "cost";
+  sizeBy: "value" | "cost" | "units";
 };
 
 export type GetAnalyticInventoryResponseDataAgingBuckets = {
@@ -21882,7 +21882,7 @@ export type GetBook1099kResponseDataRows = {
   booksRefundsCents: number;
   transactions: number;
   expected: boolean;
-  expectedBasis?: "state" | "federal" | null;
+  expectedBasis?: "federal" | "state" | null;
   reportedGrossCents?: number | null;
   transactionsReported?: number | null;
   differenceCents?: number | null;
@@ -24772,7 +24772,7 @@ export type GetEmailEventResponseDataMailbox = {
 } | null;
 
 export type GetEmailEventResponseDataOutcome = {
-  kind: "dismissed" | "failed" | "matched" | "acted" | "ignored" | "waiting" | "told_you" | "logged" | "not_recognised" | "processing";
+  kind: "failed" | "matched" | "acted" | "ignored" | "dismissed" | "waiting" | "told_you" | "logged" | "not_recognised" | "processing";
   label: string;
   reason?: string | null;
   ref?: GetEmailEventResponseDataOutcomeRef;
@@ -26048,7 +26048,7 @@ export type GetInventoryAgingResponseData = {
   costUnknownItems: number;
   listedValueCents: number;
   marketValueCents?: number | null;
-  sizeBy: "value" | "units" | "cost";
+  sizeBy: "value" | "cost" | "units";
 };
 
 export type GetInventoryAgingResponseDataBuckets = {
@@ -26409,7 +26409,7 @@ export type GetInventoryStockCountVarianceResponseData = {
 
 export type GetInventoryStockCountVarianceResponseDataRows = {
   variance: number;
-  kind: "match" | "unexpected" | "over" | "missing" | "short" | "uncounted";
+  kind: "match" | "over" | "missing" | "short" | "uncounted" | "unexpected";
   id: string;
   inventoryItemId: string;
   /** Set on a unit line: one identified copy. */
@@ -26457,10 +26457,10 @@ export type GetInventoryValueHistoryResponseDataPoints = {
   id: string;
   createdAt: string;
   userId: string;
+  costCents: number;
   snapshotDate: string;
   itemCount: number;
   unitCount: number;
-  costCents: number;
   retailCents: number;
   marketCents?: number | null;
   stuckCostCents: number;
@@ -27549,13 +27549,13 @@ export type GetMarketProductResponseDataProduct = {
   name: string;
   createdAt: string;
   status: string;
-  retailCents?: number | null;
-  externalId?: string | null;
-  approvedAt?: string | null;
   imageUrl?: string | null;
+  retailCents?: number | null;
   featured: boolean;
   categorySlug: string;
   approvedByUserId?: string | null;
+  approvedAt?: string | null;
+  externalId?: string | null;
   model?: string | null;
   colorway?: string | null;
   styleCode?: string | null;
@@ -27600,13 +27600,13 @@ export type GetMarketProductResponseDataProductProposedVariants = {
 export type GetMarketProductResponseDataVariants = {
   id: string;
   label: string;
-  sortKey: number;
-  externalId?: string | null;
   skuId: string;
+  externalId?: string | null;
   externalSource?: string | null;
   externalSyncedAt?: string | null;
   lastSaleCents?: number | null;
   tradesCount: number;
+  sortKey: number;
   lastSaleAt?: string | null;
   bestBidCents?: number | null;
   bestAskCents?: number | null;
@@ -29200,14 +29200,14 @@ export type GetProductionCandidateResponseCandidates = {
   updatedAt: string;
   status: string;
   retailPriceCents?: number | null;
-  merchantId: string;
-  unitCostCents?: number | null;
   acceptedAt?: string | null;
   completedAt?: string | null;
   creatorUserId?: string | null;
   cosmeticId: string;
+  merchantId: string;
   creatorSubjectId: string;
   editionSize?: number | null;
+  unitCostCents?: number | null;
   runCostCents?: number | null;
   designerRoyaltyBps: number;
   fundingAtEligibleCents: number;
@@ -29242,8 +29242,8 @@ export type GetProductionDesignPrefResponsePrefs = {
   id: string;
   createdAt: string;
   updatedAt: string;
-  merchantId: string;
   cosmeticId: string;
+  merchantId: string;
   creatorSubjectId: string;
   spec?: CreateProductionDesignSpecResponsePrefsSpec;
   physicalOptOut: boolean;
@@ -30222,8 +30222,8 @@ export type GetReturnResponse = {
   assigneeMemberId?: string | null;
   refundAmount?: string | null;
   orderId: string;
-  receivedAt?: string | null;
   reason?: string | null;
+  receivedAt?: string | null;
   restockedToInventoryItemId?: string | null;
   requestedAt: string;
   inspectedAt?: string | null;
@@ -33381,7 +33381,7 @@ export type GetToolboxAssetResponseData = {
   classes: { [key: string]: unknown };
   purchase?: GetToolboxAssetResponseDataPurchase;
   id: string;
-  kind: "package" | "image" | "model" | "script" | "sound" | "animation";
+  kind: "image" | "model" | "script" | "package" | "sound" | "animation";
   name: string;
   description: string;
   tags: string[];
@@ -37369,7 +37369,6 @@ export type GetVaultMarketPositionResponseLegs = {
 export type GetVaultMarketPositionResponseLoans = {
   id: string;
   status: string;
-  aprBps: number;
   closedAt?: string | null;
   openedAt: string;
   vaultItemId: string;
@@ -37379,6 +37378,7 @@ export type GetVaultMarketPositionResponseLoans = {
   feesPaidCents: number;
   latePenaltyPaidCents: number;
   lenderUserId: string;
+  aprBps: number;
   markCentsAtOpen: number;
   feesAccruedCents: string;
   lenderStorageCents: number;
@@ -38584,9 +38584,9 @@ export type GetVaultMarketSetGoalResponse = {
   status: "active" | "archived" | "complete";
   category: string;
   title: string;
-  options: GetVaultMarketSetGoalResponseOptions;
   completedAt?: string | null;
   target: GetVaultMarketSetGoalResponseTarget;
+  options: GetVaultMarketSetGoalResponseOptions;
   total: number;
   href: string;
   brandSlug: string;
@@ -38803,7 +38803,7 @@ export type GetVaultMarketShareMeResponseHoldings = {
 export type GetVaultMarketShareMeResponseHoldingsSeries = {
   id: string;
   code: string;
-  status: "trading" | "proposed" | "failed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
+  status: "trading" | "failed" | "proposed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
   statusText: string;
   venue: string;
   practice: boolean;
@@ -39450,8 +39450,8 @@ export type GetVaultMarketTaxOptionResponse = {
 
 export type GetVaultMarketTaxOptionResponseDisposals = {
   symbol: string;
-  costCents: number;
   position: "short" | "long";
+  costCents: number;
   qtyMilli: number;
   contractId: string;
   proceedsCents: number;
@@ -41845,8 +41845,8 @@ export type GetWholesaleOverviewResponseDataProfile = {
   storefrontId?: string | null;
   minOrderQuantity?: number | null;
   sellerUserId: string;
-  contactEmail?: string | null;
   minOrderCents?: number | null;
+  contactEmail?: string | null;
   tagline?: string | null;
   logoUrl?: string | null;
   bannerUrl?: string | null;
@@ -41937,8 +41937,8 @@ export type GetWholesaleProfileResponseData = {
   storefrontId?: string | null;
   minOrderQuantity?: number | null;
   sellerUserId: string;
-  contactEmail?: string | null;
   minOrderCents?: number | null;
+  contactEmail?: string | null;
   tagline?: string | null;
   logoUrl?: string | null;
   bannerUrl?: string | null;
@@ -42237,9 +42237,9 @@ export type GetWorkflowResponseData = {
 
 export type GetWorkflowRunNodeItem = {
   status: "skipped" | "failed" | "pinned" | "running" | "waiting" | "succeeded" | "dry";
-  error?: GetWorkflowRunNodeItemError;
   startedAt: string;
   finishedAt?: string | null;
+  error?: GetWorkflowRunNodeItemError;
   nodeId: string;
   attempt: number;
   truncated?: boolean | null;
@@ -42291,9 +42291,9 @@ export type GetWorkflowRunResponseDataGraph = {
 
 export type GetWorkflowRunResponseDataNodeRuns = {
   status: "skipped" | "failed" | "pinned" | "running" | "waiting" | "succeeded" | "dry";
-  error?: GetWorkflowRunNodeItemError;
   startedAt: string;
   finishedAt?: string | null;
+  error?: GetWorkflowRunNodeItemError;
   nodeId: string;
   attempt: number;
   truncated?: boolean | null;
@@ -48170,15 +48170,15 @@ export type ListBrandDropsItem = {
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  supplierName?: string | null;
-  sellerUserId: string;
   format: string;
   config: { [key: string]: unknown };
+  sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
+  supplierName?: string | null;
   poReference?: string | null;
   retailUnitPriceCents?: number | null;
   buyerApiEnabled: boolean;
@@ -48589,7 +48589,6 @@ export type ListBulkBatchesItem = {
   userId: string;
   status: string;
   lastError?: string | null;
-  stage: string;
   startedAt?: string | null;
   finishedAt?: string | null;
   totalItems: number;
@@ -48599,6 +48598,7 @@ export type ListBulkBatchesItem = {
   vertical: string;
   preset?: string | null;
   identifyRoute: string;
+  stage: string;
   destinations: string[];
   resolvedItems: number;
 };
@@ -50008,7 +50008,7 @@ export type ListCreatorReviewsItem = {
   subjectId: string;
   subjectName: string;
   version?: string | null;
-  state: "superseded" | "in_review" | "rejected" | "approved" | "withdrawn";
+  state: "in_review" | "rejected" | "approved" | "withdrawn" | "superseded";
   note?: string | null;
   submittedAt: string;
   decidedAt?: string | null;
@@ -50244,7 +50244,7 @@ export type ListDaoProposalsResponse = {
 
 export type ListDetectedEventEventsItem = {
   id: string;
-  status: "confirmed" | "dismissed" | "failed" | "acted" | "held" | "asked" | "ignored" | "undone";
+  status: "failed" | "acted" | "held" | "asked" | "confirmed" | "ignored" | "undone" | "dismissed";
   ruleId?: string | null;
   ruleName?: string | null;
   reports: ListDetectedEventEventsItemReports[];
@@ -50409,7 +50409,7 @@ export type ListDeveloperAppClientVersionsItem = {
   previousVersion?: string | null;
   buildUrl?: string | null;
   releaseNotes: string;
-  status: "superseded" | "failed" | "running" | "rejected" | "approved" | "awaiting_run" | "carried" | "ops_review";
+  status: "failed" | "running" | "rejected" | "approved" | "superseded" | "awaiting_run" | "carried" | "ops_review";
   rule?: string | null;
   ruleText?: string | null;
   runId?: string | null;
@@ -51176,7 +51176,7 @@ export type ListFundingDrawsItemInvoiceFile = {
 } | null;
 
 export type ListFundingDrawsItemTimeline = {
-  stage: "disbursed" | "requested" | "rejected" | "reversed" | "approved" | "spent" | "repaid";
+  stage: "requested" | "rejected" | "reversed" | "approved" | "disbursed" | "spent" | "repaid";
   label: string;
   at?: string | null;
   state: "skipped" | "current" | "upcoming" | "done";
@@ -51925,14 +51925,14 @@ export type ListInventoryActivityItem = {
   actorUserId?: string | null;
   inventoryItemId?: string | null;
   orderId?: string | null;
-  costCents?: number | null;
-  note?: string | null;
   reason?: string | null;
   type: string;
   delta?: number | null;
   quantityBefore?: number | null;
   quantityAfter?: number | null;
   saleId?: string | null;
+  note?: string | null;
+  costCents?: number | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -52998,8 +52998,8 @@ export type ListLookbookCampaignRecipientsItem = {
   name?: string | null;
   createdAt: string;
   status: string;
-  error?: string | null;
   sentAt?: string | null;
+  error?: string | null;
   attempts: number;
   emailLower: string;
   handleLower?: string | null;
@@ -53028,12 +53028,12 @@ export type ListLookbookCampaignsItem = {
   id: string;
   createdAt: string;
   status: string;
-  sellerUserId: string;
-  error?: string | null;
   subject: string;
   startedAt?: string | null;
   finishedAt?: string | null;
   skippedCount: number;
+  error?: string | null;
+  sellerUserId: string;
   scheduledAt: string;
   designVersion: number;
   collectionId: string;
@@ -53772,8 +53772,8 @@ export type ListMileageItem = {
   createdAt: string;
   userId: string;
   notes?: string | null;
-  purpose: string;
   miles: string;
+  purpose: string;
   startLocation?: string | null;
   endLocation?: string | null;
   clientEntryId?: string | null;
@@ -54642,12 +54642,12 @@ export type ListPolicyReturnsItem = {
   carrier?: string | null;
   shippedAt?: string | null;
   refundedAt?: string | null;
-  note?: string | null;
-  sellerUserId: string;
-  receivedAt?: string | null;
   buyerUserId: string;
   reason: string;
+  receivedAt?: string | null;
+  note?: string | null;
   labelUrl?: string | null;
+  sellerUserId: string;
   refundStripeId?: string | null;
   purchaseId: string;
   feeCents: number;
@@ -57398,7 +57398,7 @@ export type ListTeamStoresResponse = {
 
 export type ListToolboxAssetsItem = {
   id: string;
-  kind: "package" | "image" | "model" | "script" | "sound" | "animation";
+  kind: "image" | "model" | "script" | "package" | "sound" | "animation";
   name: string;
   description: string;
   tags: string[];
@@ -57450,7 +57450,7 @@ export type ListToolboxMineItem = {
   /** Author's credited total from creator_ledger (80% of net, after refunds). */
   earningsCents: number;
   id: string;
-  kind: "package" | "image" | "model" | "script" | "sound" | "animation";
+  kind: "image" | "model" | "script" | "package" | "sound" | "animation";
   name: string;
   description: string;
   tags: string[];
@@ -57685,10 +57685,10 @@ export type ListVaultMarketAlertsItem = {
   id: string;
   createdAt: string;
   userId: string;
-  firedAt?: string | null;
   thresholdCents: number;
   bookKey: string;
   direction: string;
+  firedAt?: string | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -59268,8 +59268,8 @@ export type ListVaultMarketOptionComboRfqItem = {
   createdAt: string;
   expiresAt: string;
   status: "expired" | "cancelled" | "open" | "filled";
-  closedAt?: string | null;
   seriesId: string;
+  closedAt?: string | null;
   holderAccountId?: string | null;
   side: "buy" | "sell";
   strategy: string;
@@ -60970,7 +60970,7 @@ export type ListVaultMarketShareOrdersResponse = {
 export type ListVaultMarketShareSeriesItem = {
   id: string;
   code: string;
-  status: "trading" | "proposed" | "failed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
+  status: "trading" | "failed" | "proposed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
   statusText: string;
   venue: string;
   practice: boolean;
@@ -62694,8 +62694,8 @@ export type ListWholesaleCatalogsItem = {
   storefrontId?: string | null;
   listedAt?: string | null;
   minOrderQuantity?: number | null;
-  sellerUserId: string;
   visibility: string;
+  sellerUserId: string;
   coverImageUrl?: string | null;
   minOrderCents?: number | null;
   listed: boolean;
@@ -62738,15 +62738,15 @@ export type ListWholesaleDropsItem = {
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  supplierName?: string | null;
-  sellerUserId: string;
   format: string;
   config: { [key: string]: unknown };
+  sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
   dropAt: string;
   wholesaleUnitCostCents?: number | null;
   unitsPurchased?: number | null;
+  supplierName?: string | null;
   poReference?: string | null;
   retailUnitPriceCents?: number | null;
   buyerApiEnabled: boolean;
@@ -62799,10 +62799,10 @@ export type ListWholesaleFreightRequestsItem = {
   createdAt: string;
   updatedAt: string;
   status: string;
+  buyerUserId: string;
   note?: string | null;
   sellerUserId: string;
   lines: CreateWholesaleFreightRequestAnswerResponseDataLines[];
-  buyerUserId: string;
   shipTo?: { [key: string]: unknown } | null;
   sellerNote?: string | null;
   quotedCents?: number | null;
@@ -63926,7 +63926,7 @@ export type ListWorldExperienceActivityItem = {
   id: string;
   placeId?: string | null;
   actor?: ListWorldCollaborationsItemInvitedBy;
-  via: "api" | "system" | "package" | "mcp" | "studio" | "assistant" | "cli";
+  via: "api" | "system" | "mcp" | "studio" | "assistant" | "package" | "cli";
   action: string;
   summary: string;
   targets: string[];
@@ -64412,7 +64412,7 @@ export type ListWorldExperiencePlacePublishesItem = {
   placeId: string;
   versionId: string;
   versionNumber?: number | null;
-  state: "draft" | "live" | "cancelled" | "superseded" | "in_review" | "rejected" | "approved" | "halted" | "rolling_out";
+  state: "draft" | "live" | "cancelled" | "in_review" | "rejected" | "approved" | "superseded" | "halted" | "rolling_out";
   details: ListWorldExperiencePlacePublishesItemDetails;
   ratingAnswers?: ListWorldExperiencePlacePublishesItemRatingAnswers;
   rating?: string | null;
@@ -66418,15 +66418,15 @@ export type RentalResponseData = {
   deliveredAt?: string | null;
   cancelledAt?: string | null;
   orderId?: string | null;
-  shippingCents: number;
-  sellerUserId: string;
-  approvedAt?: string | null;
-  closedAt?: string | null;
   inspectedAt?: string | null;
   returnLabelUrl?: string | null;
+  sellerUserId: string;
   stripePaymentIntentId?: string | null;
   payoutAccountId?: string | null;
   crosslyFeeCents: number;
+  shippingCents: number;
+  closedAt?: string | null;
+  approvedAt?: string | null;
   terms: { [key: string]: unknown };
   depositCents: number;
   outboundLabelUrl?: string | null;
@@ -69121,8 +69121,8 @@ export type UpdateProductionPoResponsePo = {
   status: string;
   notes?: string | null;
   supplierName?: string | null;
-  merchantId: string;
   trackingCode?: string | null;
+  merchantId: string;
   candidateId: string;
   supplierContact?: string | null;
   freightMode?: string | null;
@@ -70473,8 +70473,8 @@ export type UpdateWholesaleBuyerTermResponseData = {
   id: string;
   active: boolean;
   createdAt: string;
-  sellerUserId: string;
   buyerUserId: string;
+  sellerUserId: string;
   netDays: number;
   creditLimitCents?: number | null;
   discountPercentBps: number;
@@ -91259,7 +91259,7 @@ export interface ApiOperations {
     pathParams: never;
     query: {
       q?: string;
-      kind?: "package" | "image" | "model" | "script" | "sound" | "animation" | "plugin";
+      kind?: "image" | "model" | "script" | "package" | "sound" | "animation" | "plugin";
       price?: "free" | "all" | "paid";
       sort?: "price" | "new" | "top_rated" | "popular";
       minRating?: number;

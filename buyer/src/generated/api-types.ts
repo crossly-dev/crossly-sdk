@@ -1191,9 +1191,9 @@ export type CreateBuyerCatalogListingVideoRequestResponseData = {
   status: string;
   videoUrl?: string | null;
   platformListingId: string;
+  buyerUserId: string;
   note?: string | null;
   sellerUserId: string;
-  buyerUserId: string;
   answeredAt?: string | null;
   sellerNote?: string | null;
 };
@@ -1311,8 +1311,8 @@ export type CreateBuyerCompanyApprovalResponseData = {
   expiresAt?: string | null;
   status: string;
   note?: string | null;
-  sellerUserId: string;
   amountCents: number;
+  sellerUserId: string;
   poReference?: string | null;
   decidedAt?: string | null;
   decisionNote?: string | null;
@@ -2222,10 +2222,10 @@ export type CreateBuyerWholesaleFreightRequestResponseData = {
   createdAt: string;
   updatedAt: string;
   status: string;
+  buyerUserId: string;
   note?: string | null;
   sellerUserId: string;
   lines: CreateBuyerWholesaleFreightRequestResponseDataLines[];
-  buyerUserId: string;
   shipTo?: { [key: string]: unknown } | null;
   sellerNote?: string | null;
   quotedCents?: number | null;
@@ -4904,7 +4904,7 @@ export type GetBuyerVaultMarketShareResponseHoldings = {
 export type GetBuyerVaultMarketShareResponseHoldingsSeries = {
   id: string;
   code: string;
-  status: "trading" | "proposed" | "failed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
+  status: "trading" | "failed" | "proposed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
   statusText: string;
   venue: string;
   practice: boolean;
@@ -7277,7 +7277,7 @@ export type ListBuyerVaultMarketShareGiftsResponse = {
 export type ListBuyerVaultMarketShareSeriesItem = {
   id: string;
   code: string;
-  status: "trading" | "proposed" | "failed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
+  status: "trading" | "failed" | "proposed" | "qualifying" | "offering" | "closing" | "lockup" | "exit_pending" | "wound_up";
   statusText: string;
   venue: string;
   practice: boolean;
