@@ -5855,6 +5855,7 @@ export type CreateListingByIdResponse = {
 };
 
 export type CreateListingByIdResponseItems = {
+  dashboardUrl: string;
   effectiveTitle: string;
   effectivePrice?: string | null;
   effectiveDescription?: string | null;
@@ -24239,6 +24240,10 @@ export type GetDeveloperAppProfileResponseData = {
   audienceOverride?: "seller" | "both" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
   inferredAudience: "seller" | "both" | "buyer";
+  /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
+  developerName?: string | null;
+  /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
+  developerNameFallback?: string | null;
   preview: ListAppsItem;
 };
 
@@ -26680,6 +26685,7 @@ export type GetListingReadinessResponsePlatforms = {
 export type GetListingResponse = {
   aiMedia: boolean;
   aiMediaDetected: boolean;
+  dashboardUrl: string;
   platformListings: GetListingResponsePlatformListings[];
   id: string;
   brand?: string | null;
@@ -28254,6 +28260,7 @@ export type GetOrderResponseLineItems = {
   /** DOLLARS for the line: the sale price. */
   total: number;
   clientReferenceId?: string | null;
+  dashboardUrl: string;
 };
 
 export type GetOrderResponseTrackingHistory = {
@@ -47752,6 +47759,7 @@ export type ListAppsItem = {
   demoVideoUrl?: string | null;
   verified: boolean;
   featured: boolean;
+  /** "Built by" (api-kit lib/oauth-provider/developer-name.ts): the app's developer name, its store, its owner. */
   developerName?: string | null;
   scopes: string[];
   /** "What it can access": each scope in the consent screen's own words. */
@@ -49085,13 +49093,14 @@ export type ListConnectedAppsItem = {
   appName: string;
   appDescription?: string | null;
   homepageUrl?: string | null;
+  /** "Built by": the one resolver's answer (developer-name.ts): the app's developer name, its store, its owner. */
   developerName?: string | null;
   developerEmail: string;
   /** The share of take-home THIS install agreed to (frozen at consent), not the app's current terms. Null = free. */
   revShareBps?: number | null;
   /**
-   * Who publishes it (spec DV2 "by publisher"): the store that owns the app (drizzle/1320), else its developer's
-   * display name for an app still waiting for a store.
+   * Who publishes it (spec DV2 "by publisher"). The same resolved name as developerName (developer-name.ts): the
+   * app's developer or business name, else the store that owns it (drizzle/1320), else its owner's display name.
    */
   publisherName?: string | null;
   /** "About this app" (spec DV2): the directory profile when it is listed, else these facts in a dialog. */
@@ -50723,7 +50732,7 @@ export type ListDiscountCodesResponse = {
 
 export type ListDiscountGiftCardsItem = {
   id: string;
-  source: "manual" | "purchase" | "giveaway";
+  source: "manual" | "giveaway" | "purchase";
   status: "active" | "expired" | "void" | "pending_payment" | "redeemed" | "payment_failed";
   amountCents: number;
   currency: string;
@@ -52748,6 +52757,7 @@ export type ListListingsItem = {
   aiMedia: boolean;
   aiMediaDetected: boolean;
   pricing: ListListingsItemPricing;
+  dashboardUrl: string;
   id: string;
   brand?: string | null;
   name?: string | null;
@@ -55580,6 +55590,7 @@ export type ListReturnsResponse = {
 
 export type ListSalesItem = {
   clientReferenceId?: string | null;
+  listingDashboardUrl?: string | null;
   appShare?: GetOrderResponseAppShare;
   id: string;
   userId: string;
@@ -55608,6 +55619,7 @@ export type ListSalesItem = {
   refundedAmount?: string | null;
   detailsPending: boolean;
   variantSku?: string | null;
+  saleKind?: "giveaway" | null;
 };
 
 export type ListSalesItemDocuments = {
@@ -67850,6 +67862,10 @@ export type UpdateDeveloperAppListingResponseData = {
   audienceOverride?: "seller" | "both" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
   inferredAudience: "seller" | "both" | "buyer";
+  /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
+  developerName?: string | null;
+  /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
+  developerNameFallback?: string | null;
   preview: ListAppsItem;
   decision: UpdateDeveloperAppListingResponseDataDecision;
 };
@@ -67862,7 +67878,7 @@ export type UpdateDeveloperAppListingResponseDataDecision = {
   changed: UpdateDeveloperAppListingResponseDataDecisionChangedItem[];
 };
 
-export type UpdateDeveloperAppListingResponseDataDecisionChangedItem = "name" | "scopes" | "audience";
+export type UpdateDeveloperAppListingResponseDataDecisionChangedItem = "name" | "scopes" | "audience" | "developerName";
 
 export type UpdateDeveloperAppProfileResponse = {
   data: UpdateDeveloperAppProfileResponseData;
@@ -67877,6 +67893,10 @@ export type UpdateDeveloperAppProfileResponseData = {
   audienceOverride?: "seller" | "both" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
   inferredAudience: "seller" | "both" | "buyer";
+  /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
+  developerName?: string | null;
+  /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
+  developerNameFallback?: string | null;
   preview: ListAppsItem;
   decision?: UpdateDeveloperAppProfileResponseDataDecision;
 };
@@ -67889,7 +67909,7 @@ export type UpdateDeveloperAppProfileResponseDataDecision = {
   changed: UpdateDeveloperAppProfileResponseDataDecisionChangedItem[];
 } | null;
 
-export type UpdateDeveloperAppProfileResponseDataDecisionChangedItem = "name" | "scopes" | "audience";
+export type UpdateDeveloperAppProfileResponseDataDecisionChangedItem = "name" | "scopes" | "audience" | "developerName";
 
 export type UpdateDeveloperAppRequest = {
   name: string;
@@ -67923,7 +67943,7 @@ export type UpdateDeveloperAppResponseData = {
   reReview: UpdateDeveloperAppResponseDataReReviewItem[];
 };
 
-export type UpdateDeveloperAppResponseDataReReviewItem = "name" | "scopes" | "audience";
+export type UpdateDeveloperAppResponseDataReReviewItem = "name" | "scopes" | "audience" | "developerName";
 
 export type UpdateDeveloperAppStoreRequest = {
   storefrontId: string;
@@ -77833,7 +77853,7 @@ export interface ApiOperations {
     body: never;
     response: GetDeveloperAppProfileResponse;
   };
-  /** Edit your app's directory profile: name, slug, tagline, description, longDescription (markdown), category, audience (auto|seller|buyer|both), logoUrl, bannerUrl (4:1, 1600×400), screenshots (≤6), demoVideoUrl, homepageUrl, installUrl, support/privacy/terms links, docsLinks [{label,url}] and pricingNote. Absent keys are kept, null clears. Images not on Crossly's CDN are copied onto it. Renaming a listed app or changing its audience sends it back to review. */
+  /** Edit your app's directory profile: name, developerName ("Built by" on the consent screen, 1–80 chars, null = your store name; a name passing as Crossly is refused), slug, tagline, description, longDescription (markdown), category, audience (auto|seller|buyer|both), logoUrl, bannerUrl (4:1, 1600×400), screenshots (≤6), demoVideoUrl, homepageUrl, installUrl, support/privacy/terms links, docsLinks [{label,url}] and pricingNote. Absent keys are kept, null clears. Images not on Crossly's CDN are copied onto it. Renaming a listed app, or changing its developerName or audience, sends it back to review. */
   updateDeveloperAppProfile: {
     method: 'PATCH';
     path: "/v1/developer/apps/{appId}/profile";

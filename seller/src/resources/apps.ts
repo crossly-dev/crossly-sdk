@@ -1,5 +1,5 @@
-import type { HttpClient } from './_shared.js';
 import type { UpdateDeveloperAppStoreResponse } from '../generated/api-types.js';
+import type { HttpClient } from './_shared.js';
 
 /**
  * The public app directories (/seller-apps, /buyer-apps, /apps), developer
@@ -76,6 +76,7 @@ export interface ProductApp {
   profilePath: string;
   /** Crossly reviewed and verified this app. */
   verified: boolean;
+  /** "Built by": the developer or business name the app sets, else its store name, else its owner's display name. */
   developerName: string | null;
   /** OAuth scopes the app asks a seller to grant at install. */
   scopes: string[];
@@ -211,6 +212,12 @@ export interface DeveloperAppInput {
 /** Your app's editable profile. Absent keys are kept on update; `null` clears. */
 export interface AppProfileInput {
   name?: string;
+  /**
+   * Developer or business name (1–80), shown to sellers as "Built by" when they connect your app. `null` clears it
+   * (back to your store name). A name passing as Crossly is refused (400). Changing it on a listed app sends it back
+   * to review.
+   */
+  developerName?: string | null;
   slug?: string;
   tagline?: string | null;
   description?: string | null;
@@ -244,6 +251,10 @@ export interface AppProfile {
   audience: AppAudience;
   audienceOverride: AppAudience | null;
   inferredAudience: AppAudience;
+  /** Your developer or business name as set (null = not set). `preview.developerName` is what sellers see. */
+  developerName?: string | null;
+  /** What "Built by" shows while developerName is not set: your store name, else your display name. */
+  developerNameFallback?: string | null;
   preview: ProductApp;
   /** Set on a write that changed the listing status. */
   decision?: { status: AppListingStatus; needsReview: boolean; changed: string[] } | null;
