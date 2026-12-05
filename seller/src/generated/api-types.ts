@@ -3408,7 +3408,7 @@ export type CreateDeveloperAppRequest = {
   revShareBps?: number | null;
   revShareCapCents?: number | null;
   revShareMinOrderCents?: number | null;
-  payoutMethod?: "external" | "cbx";
+  payoutMethod?: "external" | "cbx" | null;
   storefrontId?: string;
 };
 
@@ -67912,7 +67912,7 @@ export type UpdateDeveloperAppRequest = {
   revShareBps?: number | null;
   revShareCapCents?: number | null;
   revShareMinOrderCents?: number | null;
-  payoutMethod?: "external" | "cbx";
+  payoutMethod?: "external" | "cbx" | null;
 };
 
 export type UpdateDeveloperAppResponse = {
