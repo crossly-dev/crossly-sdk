@@ -5866,33 +5866,50 @@ export type CreateListingByIdResponseItems = {
   effectiveColor: string[];
   effectiveTags: string[];
   platformListings: { [key: string]: unknown }[];
-  inventoryItemId?: string | null;
   id: string;
-  userId: string;
+  brand?: string | null;
   name?: string | null;
-  title?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  userId: string;
   description?: string | null;
-  descriptionHtml?: string | null;
-  price?: string | null;
+  status: string;
   /** ISO display currency for `price` (GBP for a UK-eBay store). NULL = USD. */
   currency?: string | null;
+  /**
+   * The store this listing belongs to (STORE-SCOPE-PLAN D7, migration 1342): stamped at write time from the
+   * request store, the connection's home store or the default store. NULL = not stamped yet, which belongs to
+   * the owner's DEFAULT store (services/storefronts/scope.ts inStore) until backfill-store-usage.ts stamps it.
+   * Hot table: nullable, no default; the index is built CONCURRENTLY in 1343.
+   */
+  storefrontId?: string | null;
+  /**
+   * Mirrors inventory_items.source. 'manual' for every seller-created
+   * listing; external-stub.ts sets 'external_sale' on the synthetic
+   * listing it fabricates for a sale detected on a platform id Crossly
+   * never listed — those rows have no real photos/description of their
+   * own (everything is lifted from the platform's sale payload) and are
+   * otherwise indistinguishable from a real listing in the UI.
+   */
+  source: string;
   images?: string[] | null;
+  sku?: string | null;
+  quantity: number;
+  quantityAvailable: number;
+  condition?: string | null;
+  size?: string | null;
+  /** Migration 0179 — see the matching fields on inventory_items above. */
+  material?: string | null;
+  style?: string | null;
+  pattern?: string | null;
+  department?: string | null;
+  gender?: string | null;
+  itemType?: string | null;
+  sizeSystem?: string | null;
+  color: string[];
   /** Optional single product video (R2/CDN URL). Shown on the Crossly buyer page. */
   videoUrl?: string | null;
-  /**
-   * URLs among images/videoUrl that a generative model made (0495). The shop's
-   * AI tag fires while any of them is still on the listing.
-   */
-  aiMediaUrls: string[];
-  /** Seller's own declaration that the listing uses AI images/video (0495). */
-  aiMediaDeclared: boolean;
-  /**
-   * Images Crossly's AI-image detector flagged (0507; ai_media_detections,
-   * kept in step by services/ai-images/detected.ts). Never client-written.
-   */
-  aiMediaDetectedUrls: string[];
-  status: string;
-  condition?: string | null;
+  tags: string[];
   /**
    * Third-party grading, when the item is slabbed. Migration 0277.
    *
@@ -5908,19 +5925,52 @@ export type CreateListingByIdResponseItems = {
    */
   gradeKey?: string | null;
   grading?: CreateBulkBatchItemResponseGrading;
-  brand?: string | null;
-  size?: string | null;
-  /** Migration 0179 — see the matching fields on inventory_items above. */
-  material?: string | null;
-  style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
-  gender?: string | null;
-  itemType?: string | null;
-  sizeSystem?: string | null;
-  color: string[];
-  tags: string[];
-  sku?: string | null;
+  /**
+   * When the listing first went live (migration 1696): stamped by the listings_age_quality_stamp trigger on the
+   * first write that leaves it 'active', never cleared (a relist keeps the age). NULL = never listed. Days listed
+   * (GET /listings sortBy=days_listed, listedDaysMin/Max, the stale badge) counts from here.
+   */
+  firstListedAt?: string | null;
+  /**
+   * Never let a repricing rule go below this. On the ITEM because it is a
+   * fact about the thing owned, not about any one rule — "this jacket never
+   * goes below $45" should apply to every rule, and before this it was
+   * expressible only as one rule per jacket. Listings inherit when null.
+   */
+  priceFloorCents?: number | null;
+  /**
+   * When true the floor is a TAKE-HOME target, converted to a per-platform
+   * gross at reprice time. A gross floor is four different promises across
+   * four platforms; this is the one number a seller actually cares about.
+   */
+  floorIsNet: boolean;
+  weightLb?: string | null;
+  weightOz?: string | null;
+  dimensionLIn?: string | null;
+  dimensionWIn?: string | null;
+  dimensionHIn?: string | null;
+  /**
+   * The teammate this listing (or draft) is assigned to (team_members.id, migration 1613); NULL = unassigned. Written only
+   * through the work-assignment service (api-orders services/work-assignment). Hot table: nullable, no default;
+   * the partial index is built CONCURRENTLY in 1613.
+   */
+  assigneeMemberId?: string | null;
+  inventoryItemId?: string | null;
+  title?: string | null;
+  descriptionHtml?: string | null;
+  price?: string | null;
+  /**
+   * URLs among images/videoUrl that a generative model made (0495). The shop's
+   * AI tag fires while any of them is still on the listing.
+   */
+  aiMediaUrls: string[];
+  /** Seller's own declaration that the listing uses AI images/video (0495). */
+  aiMediaDeclared: boolean;
+  /**
+   * Images Crossly's AI-image detector flagged (0507; ai_media_detections,
+   * kept in step by services/ai-images/detected.ts). Never client-written.
+   */
+  aiMediaDetectedUrls: string[];
   /**
    * Physical good (false, the default) or digital one. Migration 0314.
    *
@@ -5948,13 +5998,6 @@ export type CreateListingByIdResponseItems = {
    * can make the refusal a composite FK rather than a convention.
    */
   isDigital: boolean;
-  quantity: number;
-  quantityAvailable: number;
-  weightLb?: string | null;
-  weightOz?: string | null;
-  dimensionLIn?: string | null;
-  dimensionWIn?: string | null;
-  dimensionHIn?: string | null;
   /**
    * Scheduled go-live time. When set on a draft, the listing-scheduler
    * worker waits until this passes then dispatches the crosspost to
@@ -6028,19 +6071,6 @@ export type CreateListingByIdResponseItems = {
   hsCode?: string | null;
   /** Customs country of origin. Distinct from the seller's location. */
   countryOfOrigin?: string | null;
-  /**
-   * Never let a repricing rule go below this. On the ITEM because it is a
-   * fact about the thing owned, not about any one rule — "this jacket never
-   * goes below $45" should apply to every rule, and before this it was
-   * expressible only as one rule per jacket. Listings inherit when null.
-   */
-  priceFloorCents?: number | null;
-  /**
-   * When true the floor is a TAKE-HOME target, converted to a per-platform
-   * gross at reprice time. A gross floor is four different promises across
-   * four platforms; this is the one number a seller actually cares about.
-   */
-  floorIsNet: boolean;
   delistedAt?: string | null;
   soldAt?: string | null;
   /**
@@ -6054,15 +6084,6 @@ export type CreateListingByIdResponseItems = {
    * "n/a". See quota.ts for why this is decoupled from the import.
    */
   ebayAttributesEnrichedAt?: string | null;
-  /**
-   * Mirrors inventory_items.source. 'manual' for every seller-created
-   * listing; external-stub.ts sets 'external_sale' on the synthetic
-   * listing it fabricates for a sale detected on a platform id Crossly
-   * never listed — those rows have no real photos/description of their
-   * own (everything is lifted from the platform's sale payload) and are
-   * otherwise indistinguishable from a real listing in the UI.
-   */
-  source: string;
   /**
    * Set when import's bin-packing (see _import-one.ts) created THIS
    * listing to hold a same-platform straggler it couldn't fit onto an
@@ -6078,16 +6099,6 @@ export type CreateListingByIdResponseItems = {
    * original may be deleted. Null for every listing that was not made as a copy.
    */
   duplicatedFromId?: string | null;
-  /**
-   * UUID minted on a seller's machine for a draft written offline.
-   *
-   * The idempotency key for desktop sync. The failure it guards is a POST
-   * that succeeds server-side whose reply is lost — the client cannot tell
-   * that from a failure, retries, and one item becomes two live listings
-   * against one piece of stock. Unique per user (partial index, migration
-   * 0268); null for every listing that did not come from an offline draft.
-   */
-  clientDraftId?: string | null;
   /**
    * The third-party OAuth app that created this listing (via its access
    * token), if any — the anchor for developer revenue-share: the app that
@@ -6105,25 +6116,6 @@ export type CreateListingByIdResponseItems = {
    * Stays 'app_allowance' after an unlink (grandfathered, no longer counted).
    */
   quotaBucket?: string | null;
-  /**
-   * The store this listing belongs to (STORE-SCOPE-PLAN D7, migration 1342): stamped at write time from the
-   * request store, the connection's home store or the default store. NULL = not stamped yet, which belongs to
-   * the owner's DEFAULT store (services/storefronts/scope.ts inStore) until backfill-store-usage.ts stamps it.
-   * Hot table: nullable, no default; the index is built CONCURRENTLY in 1343.
-   */
-  storefrontId?: string | null;
-  /**
-   * The teammate this listing (or draft) is assigned to (team_members.id, migration 1613); NULL = unassigned. Written only
-   * through the work-assignment service (api-orders services/work-assignment). Hot table: nullable, no default;
-   * the partial index is built CONCURRENTLY in 1613.
-   */
-  assigneeMemberId?: string | null;
-  /**
-   * When the listing first went live (migration 1696): stamped by the listings_age_quality_stamp trigger on the
-   * first write that leaves it 'active', never cleared (a relist keeps the age). NULL = never listed. Days listed
-   * (GET /listings sortBy=days_listed, listedDaysMin/Max, the stale badge) counts from here.
-   */
-  firstListedAt?: string | null;
   /** When `price` last changed (1696, same trigger). NULL = never changed: readers fall back to firstListedAt. */
   lastPriceChangeAt?: string | null;
   /**
@@ -6131,8 +6123,7 @@ export type CreateListingByIdResponseItems = {
    * when a field the score reads changes; api-commerce-core services/listing-quality/stored-score.ts fills it.
    */
   qualityScore?: number | null;
-  createdAt: string;
-  updatedAt: string;
+  clientReferenceId?: string | null;
 };
 
 export type CreateListingChangeSetRevertResponse = {
@@ -6933,8 +6924,6 @@ export type CreateListingPublishTaskRetryResponseDataSkipped = {
 };
 
 export type CreateListingRequest = {
-  /** Platforms to crosspost to. Each entry gets a dispatched job. */
-  platforms: string[];
   /** Listing data — merged with any inventory-item defaults. */
   data: { [key: string]: unknown };
   /**
@@ -6984,6 +6973,11 @@ export type CreateListingRequest = {
   inventoryItemQuantity?: number;
   /** Units of the item consumed per sale of this listing. */
   compositionQuantity?: number;
+  /**
+   * Platforms to crosspost to. Each entry gets a dispatched job. Empty or absent = save a draft and dispatch
+   * nothing (the only create a `listings:draft` token may make).
+   */
+  platforms?: string[];
   /** Crossly only: the store to publish into (default store when omitted); 422 storefront_requirements_missing if it is not set up. */
   storefrontId?: string;
   /**
@@ -26750,12 +26744,12 @@ export type GetListingResponse = {
   ebayAttributesEnrichedAt?: string | null;
   duplicateOfListingId?: string | null;
   duplicatedFromId?: string | null;
-  clientDraftId?: string | null;
   attributedOauthAppId?: string | null;
   attributedGrantId?: string | null;
   quotaBucket?: string | null;
   lastPriceChangeAt?: string | null;
   qualityScore?: number | null;
+  clientReferenceId?: string | null;
 };
 
 export type GetListingResponsePlatformListings = {
@@ -28124,23 +28118,24 @@ export type GetOrderRefundOptionResponse = {
 };
 
 export type GetOrderResponse = {
+  clientReferenceId?: string | null;
   appShare?: GetOrderResponseAppShare;
   carrierTracking: "off" | "platform" | "crossly" | "none" | "crossly_label";
   trade?: GetOrderResponseTrade;
   buyerCompany?: GetOrderResponseBuyerCompany;
   buyerAddress?: GetOrderResponseBuyerAddress;
-  /** DOLLARS (numbers, as order.created sends them). null = not known (no sale row, or details pending). */
-  salePrice?: number | null;
-  platformFee?: number | null;
-  taxCollected?: number | null;
   shippingCharged?: number | null;
-  /** 'exact' (the marketplace's charged fee) | 'estimated'. */
-  feeSource?: string | null;
-  detailsPending: boolean;
   /** The listing's SKU (order.created `sku`). */
   sku?: string | null;
   /** Units on the order (order.created `quantity`). */
   quantity: number;
+  /** DOLLARS (numbers, as order.created sends them). null = not known (no sale row, or details pending). */
+  salePrice?: number | null;
+  platformFee?: number | null;
+  taxCollected?: number | null;
+  /** 'exact' (the marketplace's charged fee) | 'estimated'. */
+  feeSource?: string | null;
+  detailsPending: boolean;
   lineItems: GetOrderResponseLineItems[];
   id: string;
   createdAt: string;
@@ -28258,6 +28253,7 @@ export type GetOrderResponseLineItems = {
   unitPrice: number;
   /** DOLLARS for the line: the sale price. */
   total: number;
+  clientReferenceId?: string | null;
 };
 
 export type GetOrderResponseTrackingHistory = {
@@ -52815,12 +52811,12 @@ export type ListListingsItem = {
   ebayAttributesEnrichedAt?: string | null;
   duplicateOfListingId?: string | null;
   duplicatedFromId?: string | null;
-  clientDraftId?: string | null;
   attributedOauthAppId?: string | null;
   attributedGrantId?: string | null;
   quotaBucket?: string | null;
   lastPriceChangeAt?: string | null;
   qualityScore?: number | null;
+  clientReferenceId?: string | null;
 };
 
 export type ListListingsItemPricing = {
@@ -54186,18 +54182,12 @@ export type ListOrderUnitsResponse = {
 };
 
 export type ListOrdersItem = {
+  clientReferenceId?: string | null;
   appShare?: GetOrderResponseAppShare;
   trade?: GetOrderResponseTrade;
   buyerCompany?: GetOrderResponseBuyerCompany;
   buyerAddress?: GetOrderResponseBuyerAddress;
-  /** DOLLARS (numbers, as order.created sends them). null = not known (no sale row, or details pending). */
-  salePrice?: number | null;
-  platformFee?: number | null;
-  taxCollected?: number | null;
   shippingCharged?: number | null;
-  /** 'exact' (the marketplace's charged fee) | 'estimated'. */
-  feeSource?: string | null;
-  detailsPending: boolean;
   /** The listing's SKU (order.created `sku`). */
   sku?: string | null;
   /**
@@ -54206,6 +54196,13 @@ export type ListOrdersItem = {
    * Units on the order (order.created `quantity`).
    */
   quantity: number;
+  /** DOLLARS (numbers, as order.created sends them). null = not known (no sale row, or details pending). */
+  salePrice?: number | null;
+  platformFee?: number | null;
+  taxCollected?: number | null;
+  /** 'exact' (the marketplace's charged fee) | 'estimated'. */
+  feeSource?: string | null;
+  detailsPending: boolean;
   lineItems?: GetOrderResponseLineItems[] | null;
   id: string;
   userId: string;
@@ -55582,6 +55579,7 @@ export type ListReturnsResponse = {
 };
 
 export type ListSalesItem = {
+  clientReferenceId?: string | null;
   appShare?: GetOrderResponseAppShare;
   id: string;
   userId: string;
@@ -68519,6 +68517,7 @@ export type UpdateListingRequest = {
   shippingDetails?: unknown;
   dispatchTimeMax?: unknown;
   shippingPackageDetails?: unknown;
+  clientReferenceId?: string | null;
   data?: { [key: string]: unknown };
 };
 
@@ -68535,14 +68534,8 @@ export type UpdateListingRequestPolicies = {
 };
 
 export type UpdateListingResponse = {
-  warnings?: CreateListingResponseWarnings[] | null;
-  jobs: UpdateListingResponseJobs[];
-};
-
-export type UpdateListingResponseJobs = {
-  platform: string;
-  jobId: string;
-  marketplaceId?: string | null;
+  jobs: unknown[];
+  clientReferenceId?: string | null;
 };
 
 export type UpdateLiveDestinationRequest = {
@@ -81102,6 +81095,8 @@ export interface ApiOperations {
       limit?: number;
       platform?: string;
       status?: string;
+      /** Only the listing carrying this clientReferenceId of yours (exact match; reaches chain children). */
+      clientReferenceId?: string;
       /** Exact SKU match: look up the row a supplier product maps to. */
       sku?: string;
       /** Only rows created or changed at or after this time (ISO 8601), oldest change first. Poll with the updatedAt of the last row you saw. */
@@ -84144,6 +84139,8 @@ export interface ApiOperations {
       updatedSince?: string;
       /** Work assignment: 'me' (your own seat), 'none' (unassigned), 'any' (assigned to someone) or a team member id. */
       assignee?: string;
+      /** Only rows whose listing carries this clientReferenceId of yours (your own item id, set on POST or PATCH /v1/listings). */
+      clientReferenceId?: string;
     };
     body: never;
     response: ListOrdersResponse;
@@ -87153,6 +87150,8 @@ export interface ApiOperations {
     query: {
       page?: number;
       limit?: number;
+      /** Only rows whose listing carries this clientReferenceId of yours (your own item id, set on POST or PATCH /v1/listings). */
+      clientReferenceId?: string;
     };
     body: never;
     response: ListSalesResponse;
