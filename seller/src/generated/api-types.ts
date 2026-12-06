@@ -6545,6 +6545,17 @@ export type CreateListingImportByUrlResponseListing = {
    */
   declaredShippingCost?: number | null;
   returnPolicyText?: string | null;
+  ebayVariations?: CreateListingImportByUrlResponseListingEbayVariations;
+} | null;
+
+/**
+ * eBay only: the item's variations when it is a multi-variation ("Multi-SKU") listing. The import turns such an
+ * item into a Crossly variation group (api-listings services/listings/ebay-variation-split.ts).
+ */
+export type CreateListingImportByUrlResponseListingEbayVariations = {
+  /** VariationSpecificsSet: every axis with all its values, in eBay's order. */
+  axes: { [key: string]: unknown }[];
+  variations: { [key: string]: unknown }[];
 } | null;
 
 export type CreateListingIssueDismissRequest = {
@@ -6562,13 +6573,33 @@ export type CreateListingIssueDismissResponseData = {
   until?: string | null;
 };
 
+export type CreateListingIssueEbayVariationRequest = {
+  action: "split" | "pick";
+  /** pick: the eBay variation SKU (from GET .../ebay-variations). */
+  sku?: string;
+};
+
+export type CreateListingIssueEbayVariationResponse = {
+  data: CreateListingIssueEbayVariationResponseData;
+};
+
+export type CreateListingIssueEbayVariationResponseData = {
+  key: string;
+  action: "split" | "pick";
+  message: string;
+  /** split: the new group listing (the listing the seller had is its first option). */
+  groupListingId?: string | null;
+  /** pick: the variation SKU now stored on the row. */
+  sku?: string | null;
+};
+
 export type CreateListingIssueFixResponse = {
   data: CreateListingIssueFixResponseData;
 };
 
 export type CreateListingIssueFixResponseData = {
   key: string;
-  verb?: "delist" | "push_quantity" | "apply_price" | "add_sku" | "retry_publish" | "check_status" | "link_inventory" | null;
+  verb?: "delist" | "push_quantity" | "apply_price" | "add_sku" | "retry_publish" | "check_status" | "link_inventory" | "resolve_variations" | null;
   /** queued = sent to the marketplace (the issue clears once it lands); done = fixed now; cleared = nothing to fix. */
   status: "queued" | "done" | "cleared";
   message: string;
@@ -26592,6 +26623,33 @@ export type GetListingDefaultResponseDataAiTemplates = {
 export type GetListingFacetResponse = {
   brands: string[];
   categories: string[];
+};
+
+export type GetListingIssueEbayVariationResponse = {
+  data: GetListingIssueEbayVariationResponseData;
+};
+
+export type GetListingIssueEbayVariationResponseData = {
+  key: string;
+  itemId: string;
+  title?: string | null;
+  url?: string | null;
+  axes: CreateVariationGroupGenerateMatrixRequestAxes[];
+  variations: GetListingIssueEbayVariationResponseDataVariations[];
+  /** Why "Split into variations" cannot run (a variation without a SKU, …); null when it can. */
+  splitBlockedReason?: string | null;
+};
+
+export type GetListingIssueEbayVariationResponseDataVariations = {
+  sku?: string | null;
+  /** { Size: 'M', Color: 'Red' } */
+  specifics: { [key: string]: unknown };
+  /** "M / Red" */
+  label: string;
+  price?: number | null;
+  currency?: string | null;
+  available: number;
+  pictureUrl?: string | null;
 };
 
 export type GetListingManagementResponse = {
@@ -52542,7 +52600,7 @@ export type ListListingIdsResponse = {
 
 export type ListListingIssuesItem = {
   key: string;
-  type: "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden";
+  type: "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden" | "ebay_multi_variation";
   severity: "info" | "warning" | "danger";
   listingId: string;
   listingTitle?: string | null;
@@ -52568,7 +52626,7 @@ export type ListListingIssuesItem = {
 };
 
 export type ListListingIssuesItemFix = {
-  verb: "delist" | "push_quantity" | "apply_price" | "add_sku" | "retry_publish" | "check_status" | "link_inventory";
+  verb: "delist" | "push_quantity" | "apply_price" | "add_sku" | "retry_publish" | "check_status" | "link_inventory" | "resolve_variations";
   label: string;
 };
 
@@ -81484,7 +81542,7 @@ export interface ApiOperations {
     path: "/v1/listings/issues";
     pathParams: never;
     query: {
-      type?: "all" | "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden";
+      type?: "all" | "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden" | "ebay_multi_variation";
       /** Only this listing's issues. */
       listingId?: string;
       page?: number;
@@ -81504,6 +81562,30 @@ export interface ApiOperations {
     query: never;
     body: CreateListingIssueDismissRequest;
     response: CreateListingIssueDismissResponse;
+  };
+  /** An ebay_multi_variation issue's eBay variations, read live from eBay. */
+  getListingIssueEbayVariation: {
+    method: 'GET';
+    path: "/v1/listings/issues/{key}/ebay-variations";
+    pathParams: {
+      /** The issue key (from GET /api/v1/listings/issues). */
+      key: string;
+    };
+    query: never;
+    body: never;
+    response: GetListingIssueEbayVariationResponse;
+  };
+  /** Resolve an ebay_multi_variation issue: split into variations, or pick the one variation. */
+  createListingIssueEbayVariation: {
+    method: 'POST';
+    path: "/v1/listings/issues/{key}/ebay-variations";
+    pathParams: {
+      /** The issue key (from GET /api/v1/listings/issues). */
+      key: string;
+    };
+    query: never;
+    body: CreateListingIssueEbayVariationRequest;
+    response: CreateListingIssueEbayVariationResponse;
   };
   /** Run a listing issue's one-click fix. */
   createListingIssueFix: {
@@ -108312,6 +108394,8 @@ export interface ApiRoutes {
   "GET /v1/listings/ids": ApiOperations["listListingIds"];
   "GET /v1/listings/issues": ApiOperations["listListingIssues"];
   "POST /v1/listings/issues/{key}/dismiss": ApiOperations["createListingIssueDismiss"];
+  "GET /v1/listings/issues/{key}/ebay-variations": ApiOperations["getListingIssueEbayVariation"];
+  "POST /v1/listings/issues/{key}/ebay-variations": ApiOperations["createListingIssueEbayVariation"];
   "POST /v1/listings/issues/{key}/fix": ApiOperations["createListingIssueFix"];
   "POST /v1/listings/link": ApiOperations["createListingLink"];
   "POST /v1/listings/link/bulk": ApiOperations["createListingLinkBulk"];

@@ -887,6 +887,8 @@ export const OPERATIONS = {
   listListingIds: { method: 'GET', path: "/v1/listings/ids", pathParams: [], query: [], body: false, args: 'query' },
   listListingIssues: { method: 'GET', path: "/v1/listings/issues", pathParams: [], query: ["type","listingId","page","limit"], body: false, args: 'query' },
   createListingIssueDismiss: { method: 'POST', path: "/v1/listings/issues/{key}/dismiss", pathParams: ["key"], query: [], body: true, args: 'body' },
+  getListingIssueEbayVariation: { method: 'GET', path: "/v1/listings/issues/{key}/ebay-variations", pathParams: ["key"], query: [], body: false, args: 'query' },
+  createListingIssueEbayVariation: { method: 'POST', path: "/v1/listings/issues/{key}/ebay-variations", pathParams: ["key"], query: [], body: true, args: 'body' },
   createListingIssueFix: { method: 'POST', path: "/v1/listings/issues/{key}/fix", pathParams: ["key"], query: [], body: false, args: 'body' },
   createListingLink: { method: 'POST', path: "/v1/listings/link", pathParams: [], query: [], body: true, args: 'body' },
   createListingLinkBulk: { method: 'POST', path: "/v1/listings/link/bulk", pathParams: [], query: [], body: true, args: 'body' },

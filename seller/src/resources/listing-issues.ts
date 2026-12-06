@@ -11,6 +11,8 @@ import type { HttpClient, IdempotencyOpts, JsonObject } from './_shared.js';
  *   stale_sync          not health-checked on that marketplace for over 48 hours
  *   unlinked_live       imported and live, with no inventory item behind it
  *   platform_hidden     the marketplace hides it until the seller fixes it there (a policy problem); re-checked daily
+ *   ebay_multi_variation an eBay listing with variations held as one listing: eBay refuses its price/stock updates
+ *                       until it is split into variations or set to one variation (ebayVariations / resolveEbayVariations)
  */
 export type ListingIssueType =
   | 'sold_but_live'
@@ -21,11 +23,19 @@ export type ListingIssueType =
   | 'publish_failed'
   | 'stale_sync'
   | 'unlinked_live'
-  | 'platform_hidden';
+  | 'platform_hidden'
+  | 'ebay_multi_variation';
 
-/** Each type's one fix. `add_sku` needs the seller (the API answers 400 `manual_fix`). */
+/** Each type's one fix. `add_sku` and `resolve_variations` need the seller (the API answers 400 `manual_fix`). */
 export type ListingIssueFixVerb =
-  'delist' | 'push_quantity' | 'apply_price' | 'add_sku' | 'retry_publish' | 'check_status' | 'link_inventory';
+  | 'delist'
+  | 'push_quantity'
+  | 'apply_price'
+  | 'add_sku'
+  | 'retry_publish'
+  | 'check_status'
+  | 'link_inventory'
+  | 'resolve_variations';
 
 export interface ListingIssue {
   /** `<type>.<listingId>.<subject>`: what fix and dismiss take. */
@@ -72,6 +82,39 @@ export interface ListingIssueDismissResult {
   until: string | null;
 }
 
+/** One variation of an eBay multi-variation listing. */
+export interface EbayVariation {
+  sku: string | null;
+  /** { Size: 'M', Color: 'Red' } */
+  specifics: Record<string, string>;
+  label: string;
+  price: number | null;
+  currency: string | null;
+  available: number;
+  pictureUrl: string | null;
+}
+
+export interface EbayVariations {
+  key: string;
+  itemId: string;
+  title: string | null;
+  url: string | null;
+  axes: Array<{ name: string; values: string[] }>;
+  variations: EbayVariation[];
+  /** Why a split cannot run (e.g. a variation without a SKU); null when it can. */
+  splitBlockedReason: string | null;
+}
+
+export type EbayVariationsResolve = { action: 'split' } | { action: 'pick'; sku: string };
+
+export interface EbayVariationsResolveResult {
+  key: string;
+  action: 'split' | 'pick';
+  message: string;
+  groupListingId?: string | null;
+  sku?: string | null;
+}
+
 // ─── Listing issues ─────────────────────────────────────────────────────────
 //
 // The inventory-wide "needs attention" queue: every open issue with its one-click fix, plus dismiss for 7 / 30 days
@@ -110,6 +153,27 @@ export class ListingIssuesResource {
       method: 'POST',
       path: `/v1/listings/issues/${encodeURIComponent(key)}/dismiss`,
       body: { days },
+      idempotencyKey: opts.idempotencyKey,
+    });
+  }
+
+  /** An `ebay_multi_variation` issue's eBay variations, read live. Envelope: `{ data: EbayVariations }`. */
+  ebayVariations(key: string) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/listings/issues/${encodeURIComponent(key)}/ebay-variations`,
+    });
+  }
+
+  /**
+   * Resolve an `ebay_multi_variation` issue: `{ action: 'split' }` (one option per eBay variation) or
+   * `{ action: 'pick', sku }` (the listing is that variation). Envelope: `{ data: EbayVariationsResolveResult }`.
+   */
+  resolveEbayVariations(key: string, body: EbayVariationsResolve, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/listings/issues/${encodeURIComponent(key)}/ebay-variations`,
+      body,
       idempotencyKey: opts.idempotencyKey,
     });
   }
