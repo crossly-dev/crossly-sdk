@@ -1,4 +1,4 @@
-import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
+import type { HttpClient, IdempotencyOpts, JsonObject } from './_shared.js';
 
 /**
  * What needs attention on a listing:
@@ -10,6 +10,7 @@ import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
  *   publish_failed      the last publish to a marketplace failed
  *   stale_sync          not health-checked on that marketplace for over 48 hours
  *   unlinked_live       imported and live, with no inventory item behind it
+ *   platform_hidden     the marketplace hides it until the seller fixes it there (a policy problem); re-checked daily
  */
 export type ListingIssueType =
   | 'sold_but_live'
@@ -19,17 +20,12 @@ export type ListingIssueType =
   | 'missing_sku'
   | 'publish_failed'
   | 'stale_sync'
-  | 'unlinked_live';
+  | 'unlinked_live'
+  | 'platform_hidden';
 
 /** Each type's one fix. `add_sku` needs the seller (the API answers 400 `manual_fix`). */
 export type ListingIssueFixVerb =
-  | 'delist'
-  | 'push_quantity'
-  | 'apply_price'
-  | 'add_sku'
-  | 'retry_publish'
-  | 'check_status'
-  | 'link_inventory';
+  'delist' | 'push_quantity' | 'apply_price' | 'add_sku' | 'retry_publish' | 'check_status' | 'link_inventory';
 
 export interface ListingIssue {
   /** `<type>.<listingId>.<subject>`: what fix and dismiss take. */

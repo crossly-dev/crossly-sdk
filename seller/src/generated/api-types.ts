@@ -52542,7 +52542,7 @@ export type ListListingIdsResponse = {
 
 export type ListListingIssuesItem = {
   key: string;
-  type: "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live";
+  type: "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden";
   severity: "info" | "warning" | "danger";
   listingId: string;
   listingTitle?: string | null;
@@ -81484,7 +81484,7 @@ export interface ApiOperations {
     path: "/v1/listings/issues";
     pathParams: never;
     query: {
-      type?: "all" | "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live";
+      type?: "all" | "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden";
       /** Only this listing's issues. */
       listingId?: string;
       page?: number;
