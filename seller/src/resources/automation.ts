@@ -1,4 +1,4 @@
-import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
+import type { HttpClient, IdempotencyOpts, JsonObject } from './_shared.js';
 import type { AIImageConfigBody, AIImageConfigResult } from './ai-images.js';
 
 export class AutomationResource {
@@ -117,10 +117,18 @@ export class AutomationResource {
   }
   /** Apply a pending proposal: its recorded price goes to its platform listing. Older than three days expires instead. */
   approveReprice(id: string, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({ method: 'POST', path: `/v1/reprice-events/${encodeURIComponent(id)}/approve`, idempotencyKey: opts.idempotencyKey });
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/reprice-events/${encodeURIComponent(id)}/approve`,
+      idempotencyKey: opts.idempotencyKey,
+    });
   }
   skipReprice(id: string, opts: IdempotencyOpts = {}) {
-    return this.http.request<JsonObject>({ method: 'POST', path: `/v1/reprice-events/${encodeURIComponent(id)}/skip`, idempotencyKey: opts.idempotencyKey });
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: `/v1/reprice-events/${encodeURIComponent(id)}/skip`,
+      idempotencyKey: opts.idempotencyKey,
+    });
   }
 
   // Repricing assignments: reprice a listing set, a saved view or a category with one strategy, on a schedule.
@@ -184,7 +192,8 @@ export interface RepricingAssignmentInput {
 export interface RepricingAssignment {
   id: string;
   name: string;
-  scope: RepricingScopeInput | { kind: 'saved_view'; savedViewId: string; name?: string; filters?: Record<string, unknown> };
+  scope:
+    RepricingScopeInput | { kind: 'saved_view'; savedViewId: string; name?: string; filters?: Record<string, unknown> };
   scopeLabel: string;
   strategy: RepricingStrategy;
   strategyLabel: string;
@@ -197,7 +206,14 @@ export interface RepricingAssignment {
   workflowId: string;
   lastRunAt: string | null;
   nextCheckAt: string | null;
-  lastMove: { eventId: string; listingId: string | null; platform: string | null; oldPriceCents: number | null; newPriceCents: number | null; at: string } | null;
+  lastMove: {
+    eventId: string;
+    listingId: string | null;
+    platform: string | null;
+    oldPriceCents: number | null;
+    newPriceCents: number | null;
+    at: string;
+  } | null;
   waiting: number;
   createdAt: string;
   updatedAt: string;
@@ -215,7 +231,14 @@ export interface RepricingStrategyParam {
 }
 
 export interface RepricingStrategyCatalog {
-  items: Array<{ kind: RepricingStrategy; label: string; description: string; usesComps: boolean; direction: 'down' | 'up' | 'both'; params: RepricingStrategyParam[] }>;
+  items: Array<{
+    kind: RepricingStrategy;
+    label: string;
+    description: string;
+    usesComps: boolean;
+    direction: 'down' | 'up' | 'both';
+    params: RepricingStrategyParam[];
+  }>;
   common: RepricingStrategyParam[];
   checkEveryHours: number[];
   approvalModes: string[];
@@ -272,6 +295,23 @@ export class SourcingResource {
       method: 'GET',
       path: '/v1/sourcing/demand/mine',
       query: params,
+    });
+  }
+
+  /**
+   * Price a retail product link: the product behind it (Amazon, Walmart, Target, Best Buy, any Shopify store and
+   * ~190 more stores; other sites through their own product tags), its resale comps on every marketplace, and per
+   * marketplace the median resale price, that platform's selling fees, what you keep and the profit against the
+   * store price (`estimates`, best first; `bestProfitCents`). A link that cannot be read fails with
+   * `error.code` one of `invalid_link`, `not_a_product_page`, `unsupported_store`, `product_not_found`,
+   * `store_unavailable`.
+   */
+  link(body: { url: string }, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({
+      method: 'POST',
+      path: '/v1/sourcing/link',
+      body,
+      idempotencyKey: opts.idempotencyKey,
     });
   }
 
@@ -442,4 +482,3 @@ export class AIResource {
 }
 
 // ─── Tax + mileage ──────────────────────────────────────────────────────────
-

@@ -7636,6 +7636,7 @@ export type CreateMagicScanRequest = {
   hint?: string;
   matchMode?: "off" | "auto" | "review_all";
   imageUrl?: string;
+  retailUrl?: string;
 };
 
 export type CreateMagicScanResponse = {
@@ -7674,6 +7675,7 @@ export type CreateMagicScanResponse = {
    * 0 for a single-photo scan and for a re-scan of the same photos.
    */
   visionCallsUsed?: number | null;
+  retailProduct?: CreateMagicScanResponseRetailProduct;
 };
 
 export type CreateMagicScanResponseEbayHits = {
@@ -7804,6 +7806,43 @@ export type CreateMagicScanResponsePossibleDuplicates = {
    */
   variationGroupId?: string | null;
 };
+
+/**
+ * A scan started from a retail product link (POST /magic/scan { retailUrl }): the store's product, whose
+ * photos (rehosted) are `imageUrls`. Absent for a photo scan.
+ */
+export type CreateMagicScanResponseRetailProduct = {
+  /** RetailSource.id, or `'page'`. */
+  source: string;
+  /** The store's display name ("Target"; for a page read, the site's own name or its hostname). */
+  sourceName: string;
+  productId?: string | null;
+  url: string;
+  title: string;
+  brand?: string | null;
+  /** Product photos, primary first, as the store serves them (the api rehosts before any listing uses them). */
+  images: string[];
+  /** The store's current selling price. */
+  priceCents?: number | null;
+  /** List / regular price when the store shows one above the selling price. */
+  listPriceCents?: number | null;
+  currency?: string | null;
+  /** UPC / EAN / GTIN when the store states one. */
+  gtin?: string | null;
+  sku?: string | null;
+  mpn?: string | null;
+  model?: string | null;
+  color?: string | null;
+  size?: string | null;
+  /** The store's category path, root first. */
+  category?: string[] | null;
+  /** Plain text, no markup. */
+  description?: string | null;
+  /** In stock at the store right now, when the store says. */
+  inStock?: boolean | null;
+  /** How it was read: Scrapely's product endpoint, or the page's own schema.org / OpenGraph tags. */
+  via: "page" | "scrapely";
+} | null;
 
 export type CreateMagicScanResponseTopHits = {
   platform: string;
@@ -7956,6 +7995,11 @@ export type CreateMagicScanSynthesizeResponsePayload = {
    * Hydrates the master form's UPC/GTIN field.
    */
   upc?: string | null;
+  /**
+   * MSRP in dollars ("129.99"), for the form's retail price: the store's regular price when the scan came from a
+   * retail link (synthesize/retail-seed.ts). Never the listing price.
+   */
+  retailPrice?: string | null;
   /**
    * Seller-policy defaults. Reasonable picks based on category +
    * averages. Leave seller free to override.
@@ -10808,6 +10852,94 @@ export type CreateSkuPresetRequest = {
 export type CreateSourceSyncSyncResponse = {
   started: boolean;
   platform: string;
+};
+
+export type CreateSourcingLinkRequest = {
+  url: string;
+};
+
+export type CreateSourcingLinkResponse = {
+  product: CreateSourcingLinkResponseProduct;
+  lookup: CreateSourcingLinkResponseLookup;
+  /** Best first (highest net). */
+  estimates: CreateSourcingLinkResponseEstimates[];
+  /** The best estimate's profit, when the retail price is known. */
+  bestProfitCents?: number | null;
+};
+
+export type CreateSourcingLinkResponseEstimates = {
+  platform: string;
+  /** Median of the comps the estimate uses (sold when there are sold comps, else active asks). */
+  medianCents: number;
+  basis: "active" | "sold";
+  /** How many comps it is the median of. */
+  count: number;
+  /** That platform's selling fees on the median (shared fee schedules), cents. */
+  feeCents: number;
+  /** medianCents − feeCents. */
+  netCents: number;
+  /** netCents − the retail price; absent when the retail price is unknown. */
+  profitCents?: number | null;
+};
+
+/** Exactly the GET /sourcing/lookup reply for the query the product resolved to. */
+export type CreateSourcingLinkResponseLookup = {
+  query: string;
+  hits: CreateSourcingLinkResponseLookupHits[];
+  medianPriceCents: number;
+  medianBasis: "active" | "none" | "sold";
+  count: number;
+  soldCount: number;
+  activeCount: number;
+  platforms: string[];
+};
+
+export type CreateSourcingLinkResponseLookupHits = {
+  itemId: string;
+  title: string;
+  priceCents: number;
+  currency: string;
+  thumbnailUrl?: string | null;
+  itemUrl: string;
+  condition?: string | null;
+  platform: string;
+  state: "active" | "sold";
+  shippingCents?: number | null;
+  format?: string | null;
+  acceptsOffers?: boolean | null;
+};
+
+export type CreateSourcingLinkResponseProduct = {
+  /** RetailSource.id, or `'page'`. */
+  source: string;
+  /** The store's display name ("Target"; for a page read, the site's own name or its hostname). */
+  sourceName: string;
+  productId?: string | null;
+  url: string;
+  title: string;
+  brand?: string | null;
+  /** Product photos, primary first, as the store serves them (the api rehosts before any listing uses them). */
+  images: string[];
+  /** The store's current selling price. */
+  priceCents?: number | null;
+  /** List / regular price when the store shows one above the selling price. */
+  listPriceCents?: number | null;
+  currency?: string | null;
+  /** UPC / EAN / GTIN when the store states one. */
+  gtin?: string | null;
+  sku?: string | null;
+  mpn?: string | null;
+  model?: string | null;
+  color?: string | null;
+  size?: string | null;
+  /** The store's category path, root first. */
+  category?: string[] | null;
+  /** Plain text, no markup. */
+  description?: string | null;
+  /** In stock at the store right now, when the store says. */
+  inStock?: boolean | null;
+  /** How it was read: Scrapely's product endpoint, or the page's own schema.org / OpenGraph tags. */
+  via: "page" | "scrapely";
 };
 
 export type CreateSourcingReceiptRequest = {
@@ -54919,6 +55051,7 @@ export type ListProductFeedsItemLastStats = {
 } | null;
 
 export type ListProductFeedsItemLastStatsIssues = {
+  invalid_link?: number | null;
   missing_image?: number | null;
   missing_title?: number | null;
   missing_price?: number | null;
@@ -54928,7 +55061,6 @@ export type ListProductFeedsItemLastStatsIssues = {
   missing_category?: number | null;
   invalid_gtin?: number | null;
   missing_link?: number | null;
-  invalid_link?: number | null;
   title_too_long?: number | null;
   description_too_long?: number | null;
 };
@@ -83089,7 +83221,7 @@ export interface ApiOperations {
     body: never;
     response: ListMagicRecentResponse;
   };
-  /** Run a Magic List image scan. Optional matchMode (off | auto | review_all) sets this scan's automated matching; omitted = your remembered default. */
+  /** Run a Magic List scan from photos (imageUrls) or a retail product link (retailUrl: its photos and title stand in for yours; the reply carries retailProduct). Optional matchMode (off | auto | review_all) sets this scan's automated matching; omitted = your remembered default. */
   createMagicScan: {
     method: 'POST';
     path: "/v1/magic/scan";
@@ -87930,6 +88062,15 @@ export interface ApiOperations {
     };
     body: never;
     response: ListSourcingDemandMineResponse;
+  };
+  /** Price a retail product link: the product, its resale comps and the profit per marketplace. */
+  createSourcingLink: {
+    method: 'POST';
+    path: "/v1/sourcing/link";
+    pathParams: never;
+    query: never;
+    body: CreateSourcingLinkRequest;
+    response: CreateSourcingLinkResponse;
   };
   /** List parsed sourcing receipts in this user's ledger. */
   getSourcingReceipt: {
@@ -108991,6 +109132,7 @@ export interface ApiRoutes {
   "POST /v1/source-sync/{platform}/sync": ApiOperations["createSourceSyncSync"];
   "GET /v1/sourcing/demand": ApiOperations["listSourcingDemand"];
   "GET /v1/sourcing/demand/mine": ApiOperations["listSourcingDemandMine"];
+  "POST /v1/sourcing/link": ApiOperations["createSourcingLink"];
   "GET /v1/sourcing/receipts": ApiOperations["getSourcingReceipt"];
   "POST /v1/sourcing/receipts": ApiOperations["createSourcingReceipt"];
   "GET /v1/spatial/address/{street}/{number}": ApiOperations["getSpatialAddress"];

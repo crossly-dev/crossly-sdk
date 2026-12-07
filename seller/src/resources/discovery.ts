@@ -280,11 +280,16 @@ export class MagicResource {
    * `matchMode` is this scan's automated matching (`off` | `auto` | `review_all`): stamped on the run, so
    * `autoMatchRun(runId)` without a mode scores it under this one. Omitted = the remembered default
    * (`getAutoSettings`).
+   *
+   * `retailUrl` instead of photos scans a retail product link: the store's photos (rehosted) and title stand in
+   * for yours, the reply carries `retailProduct`, and synthesis drafts from the product even when no comps match
+   * (the store price becomes the draft's MSRP, never its price).
    */
   scan(
     body:
       | { imageUrls: string[]; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' }
-      | { imageUrl: string; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' },
+      | { imageUrl: string; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' }
+      | { retailUrl: string; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' },
     opts: IdempotencyOpts = {},
   ) {
     return this.http.request<JsonObject>({
@@ -482,7 +487,9 @@ export class PatResource {
    * List the caller's PATs (preview only — never the full token). Optional: `q` (name or prefix), `scope`,
    * `lastUsed` (7d|30d|90d|never|stale), `status` (active|expired|revoked|all), `page`, `pageSize`.
    */
-  list(params: { q?: string; scope?: string; lastUsed?: string; status?: string; page?: number; pageSize?: number } = {}) {
+  list(
+    params: { q?: string; scope?: string; lastUsed?: string; status?: string; page?: number; pageSize?: number } = {},
+  ) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/pat', query: { ...params } });
   }
   /** Mint a new PAT. The full token is returned ONCE — persist on the client. */

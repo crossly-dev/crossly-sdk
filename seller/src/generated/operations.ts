@@ -1482,6 +1482,7 @@ export const OPERATIONS = {
   createSourceSyncSync: { method: 'POST', path: "/v1/source-sync/{platform}/sync", pathParams: ["platform"], query: [], body: false, args: 'body' },
   listSourcingDemand: { method: 'GET', path: "/v1/sourcing/demand", pathParams: [], query: ["days","minLooks","limit"], body: false, args: 'query' },
   listSourcingDemandMine: { method: 'GET', path: "/v1/sourcing/demand/mine", pathParams: [], query: ["days","minLookers","limit"], body: false, args: 'query' },
+  createSourcingLink: { method: 'POST', path: "/v1/sourcing/link", pathParams: [], query: [], body: true, args: 'body' },
   getSourcingReceipt: { method: 'GET', path: "/v1/sourcing/receipts", pathParams: [], query: [], body: false, args: 'query' },
   createSourcingReceipt: { method: 'POST', path: "/v1/sourcing/receipts", pathParams: [], query: [], body: true, args: 'body' },
   getSpatialAddress: { method: 'GET', path: "/v1/spatial/address/{street}/{number}", pathParams: ["street","number"], query: [], body: false, args: 'query' },
