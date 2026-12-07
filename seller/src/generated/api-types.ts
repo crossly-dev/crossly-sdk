@@ -30605,6 +30605,8 @@ export type GetSetupStoreResponseData = {
   requiredTotal: number;
   /** Every required step is done or dismissed: the block is not drawn. */
   complete: boolean;
+  /** The seller hid the checklist for this store (it can be shown again). Absent from an older api = false. */
+  hidden?: boolean | null;
 };
 
 export type GetSetupStoreResponseDataSteps = {

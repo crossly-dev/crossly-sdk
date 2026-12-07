@@ -48,6 +48,8 @@ export interface StoreSetup {
   requiredTotal: number;
   /** Every required step is done or dismissed. */
   complete: boolean;
+  /** The seller hid the checklist for this store in the dashboard (it can be shown again there). */
+  hidden?: boolean;
 }
 
 export type StoreSetupResponse = DataEnvelope<StoreSetup>;
