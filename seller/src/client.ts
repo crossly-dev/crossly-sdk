@@ -15,16 +15,16 @@ import {
   buildRequestUrl,
   defaultBaseUrlFor,
   looksLikeAccessTokenJwt,
+  type QueryParams,
   resolveBaseUrl,
   sendJson,
-  type QueryParams,
 } from './transport/index.js';
 
 // The token-shape check, the base-URL choice and the query type are the
 // transport core both SDKs share (./transport); re-exported from here, where
 // callers have always found them.
-export { defaultBaseUrlFor, looksLikeAccessTokenJwt, SANDBOX_BASE_URL } from './transport/index.js';
 export type { QueryParams } from './transport/index.js';
+export { defaultBaseUrlFor, looksLikeAccessTokenJwt, SANDBOX_BASE_URL } from './transport/index.js';
 
 /**
  * Token kinds the API accepts. A personal token and an OAuth-issued one are
@@ -66,10 +66,9 @@ export interface ClientConfig {
    */
   pat: string;
   /**
-   * Override the API base. Default: chosen from the token — a `_test_` token
-   * talks to the sandbox (https://sandbox.crossly.net/api), a `_live_` one to
-   * production (https://crossly.net/api). Each environment refuses the
-   * other's tokens, so the default is the only base that can work.
+   * Override the API base. Default: https://crossly.net/api for every token — a `_test_` token
+   * acts on its sandbox seller there (the separate sandbox host was retired), a `_live_` one on
+   * your account. Override for local development.
    */
   baseUrl?: string;
   /** Inject a fetch impl. Useful for testing, Cloudflare Workers, or older Node. */

@@ -27735,44 +27735,105 @@ export type GetMarketProductResponseDataMetal = {
 export type GetMarketProductResponseDataProduct = {
   images: GetMarketProductResponseDataProductImages;
   id: string;
-  brand?: string | null;
-  name: string;
-  createdAt: string;
-  status: string;
-  imageUrl?: string | null;
-  retailCents?: number | null;
-  featured: boolean;
   categorySlug: string;
-  approvedByUserId?: string | null;
-  approvedAt?: string | null;
-  externalId?: string | null;
+  name: string;
+  brand?: string | null;
   model?: string | null;
   colorway?: string | null;
   styleCode?: string | null;
+  retailCents?: number | null;
   releaseDate?: string | null;
+  imageUrl?: string | null;
+  status: string;
   submittedByUserId?: string | null;
+  approvedByUserId?: string | null;
+  approvedAt?: string | null;
   rejectionReason?: string | null;
+  /**
+   * Variants the SUBMITTER proposed, e.g. the sizes a shoe comes in.
+   *
+   * This used to be smuggled through `rejectionReason` as a JSON blob, and
+   * the approve path then nulled that column and inserted variants from the
+   * admin's own request body — so the seller's proposal was collected and
+   * discarded. Its own column, so the round trip is real.
+   */
   proposedVariants: GetMarketProductResponseDataProductProposedVariants[];
+  /**
+   * What the identifier lookup found at submission time — the evidence a
+   * reviewer needs, including a CONTRADICTION, which is the useful case.
+   */
   verification: { [key: string]: unknown };
+  /** The screening verdict. Advisory: it never approves on its own. */
   aiVerdict?: { [key: string]: unknown } | null;
+  /** Which surface it came from — listing_form | bulk_market | quick_list | … */
   submissionSource?: string | null;
+  /**
+   * Set when the submission turned out to duplicate an existing product.
+   * Closing it as a DUPLICATE rather than a rejection is what lets the UI
+   * offer "propose this as an edit instead", which is the more useful
+   * outcome and keeps the contributor contributing.
+   */
   duplicateOfSkuId?: string | null;
   preferredProviderSlug?: string | null;
   allowPreBid: boolean;
   preBidOpensAt?: string | null;
+  featured: boolean;
+  /**
+   * Identity for catalog rows imported from an outside source, e.g.
+   * ('discogs', '<master id>'). NULL for hand-created / seller-submitted
+   * rows. `UNIQUE(external_source, external_id) WHERE external_source IS
+   * NOT NULL` is what makes a scheduled re-import idempotent — the
+   * pre-existing `UNIQUE(style_code)` cannot do that job, because it is
+   * global across categories and a label's catalogue number is only unique
+   * within that label. See migration 0231.
+   */
   externalSource?: string | null;
+  externalId?: string | null;
   externalSyncedAt?: string | null;
+  /**
+   * Grade tiers this SKU has open asks in. Migration 0283.
+   *
+   * A ROLLUP for the same reason the price columns are: browse must answer
+   * "graded only" from one table. Joining variants back in is the 42-second
+   * query 0239 removed, and `market-browse-shape.test.ts` guards against it.
+   */
   gradedGradeKeys: string[];
   lowestAskCents?: number | null;
   highestBidCents?: number | null;
   lastSaleCents?: number | null;
   tradesCount: number;
+  /**
+   * The browse ranking. Higher is more prominent; 0 means unranked.
+   *
+   * Exists because the default sort had nothing to sort on: `trades_count` is
+   * 0 on all 14,380,403 approved rows, and the trades, asks, bids, variants
+   * and watches tables are all empty, so the "trending" order was heap order.
+   * Written by services/crossly-market/popularity.ts, which seeds it from a
+   * curated list and then adds real activity on top as it arrives — one
+   * column, so no second ordering path has to be built later.
+   */
   popularity: number;
+  /**
+   * Colour families named in this row's name, e.g. `{black,white}`.
+   *
+   * DERIVED, not imported: the catalog has no colour, and `colorway` holds
+   * the model line rather than a colour. See
+   * packages/shared/src/constants/market-colors.ts for the measured coverage
+   * and why this is materialised instead of matched per request.
+   */
   colorFamily: string[];
+  /**
+   * 0441 — precious metal content (docs/PRECIOUS-METALS.md §2). All four
+   * NULL on a product that is not metal. `fineness_ppm` may be NULL with a
+   * `metal` set: the coin says "Silver" but not its purity, and no melt is
+   * shown for it rather than a guessed one.
+   */
   metal?: string | null;
   grossWeightMg?: number | null;
   finenessPpm?: number | null;
+  /** bullion_coin | bar | round | numismatic */
   metalForm?: string | null;
+  createdAt: string;
 };
 
 export type GetMarketProductResponseDataProductImages = {

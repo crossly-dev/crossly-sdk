@@ -10,7 +10,7 @@ import type { HttpClient, IdempotencyOpts, JsonObject } from './_shared.js';
  *   publish_failed      the last publish to a marketplace failed
  *   stale_sync          not health-checked on that marketplace for over 48 hours
  *   unlinked_live       imported and live, with no inventory item behind it
- *   platform_hidden     the marketplace hides it until the seller fixes it there (a policy problem); re-checked daily
+ *   platform_hidden     the marketplace hides it until the seller fixes it there (a policy problem); re-checked weekly
  *   ebay_multi_variation an eBay listing with variations held as one listing: eBay refuses its price/stock updates
  *                       until it is split into variations or set to one variation (ebayVariations / resolveEbayVariations)
  */

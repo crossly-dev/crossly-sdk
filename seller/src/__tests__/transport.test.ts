@@ -4,18 +4,19 @@
  * client.test.ts; this pins the pieces it is built from.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { CrosslyAPIError, CrosslyConfigError } from '../errors.js';
 import {
+  buildRequestUrl,
   CrosslyApiErrorBase,
   CrosslyConfigErrorBase,
-  PRODUCTION_BASE_URL,
-  SANDBOX_BASE_URL,
-  buildRequestUrl,
   defaultBaseUrlFor,
   errorPayloadOf,
   looksLikeAccessTokenJwt,
+  PRODUCTION_BASE_URL,
   resolveBaseUrl,
   retryAfterSecondsOf,
+  SANDBOX_BASE_URL,
   sendJson,
 } from '../transport/index.js';
 
@@ -33,9 +34,10 @@ describe('looksLikeAccessTokenJwt', () => {
 });
 
 describe('base URL', () => {
-  it('routes a _test_ token to the sandbox and anything else to production', () => {
-    expect(defaultBaseUrlFor('crossly_pat_test_abc')).toBe(SANDBOX_BASE_URL);
-    expect(defaultBaseUrlFor('crossly_oat_test_abc')).toBe(SANDBOX_BASE_URL);
+  it('routes every token to production (the sandbox runs there; SANDBOX_BASE_URL is the production base)', () => {
+    expect(SANDBOX_BASE_URL).toBe(PRODUCTION_BASE_URL);
+    expect(defaultBaseUrlFor('crossly_pat_test_abc')).toBe(PRODUCTION_BASE_URL);
+    expect(defaultBaseUrlFor('crossly_oat_test_abc')).toBe(PRODUCTION_BASE_URL);
     expect(defaultBaseUrlFor('crossly_pat_live_abc')).toBe(PRODUCTION_BASE_URL);
     expect(defaultBaseUrlFor('eyJa.b.c')).toBe(PRODUCTION_BASE_URL);
   });
@@ -84,7 +86,13 @@ describe('errorPayloadOf', () => {
 
 describe('buildRequestUrl', () => {
   it('drops empty values and repeats array keys', () => {
-    const url = buildRequestUrl('https://x.test/api', '/v1/items', { a: 1, b: '', c: null, d: undefined, t: ['x', 'y'] });
+    const url = buildRequestUrl('https://x.test/api', '/v1/items', {
+      a: 1,
+      b: '',
+      c: null,
+      d: undefined,
+      t: ['x', 'y'],
+    });
     expect(url.pathname).toBe('/api/v1/items');
     expect(url.searchParams.get('a')).toBe('1');
     expect(url.searchParams.has('b')).toBe(false);
@@ -95,8 +103,12 @@ describe('buildRequestUrl', () => {
 });
 
 describe('sendJson', () => {
-  const toError = (status: number, payload: { code: string; message: string; details?: unknown }, body: unknown, ra?: number) =>
-    new CrosslyAPIError(status, payload, body, ra);
+  const toError = (
+    status: number,
+    payload: { code: string; message: string; details?: unknown },
+    body: unknown,
+    ra?: number,
+  ) => new CrosslyAPIError(status, payload, body, ra);
 
   it('sends JSON with a Content-Type only when there is a body', async () => {
     const fetchImpl = vi.fn(async () => new Response('{"ok":true}', { status: 200 })) as unknown as typeof fetch;
@@ -114,7 +126,14 @@ describe('sendJson', () => {
     expect(init.body).toBe('{"x":1}');
     expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
 
-    await sendJson({ fetchImpl, url: new URL('https://x.test/a'), method: 'GET', headers: {}, timeoutMs: 1000, toError });
+    await sendJson({
+      fetchImpl,
+      url: new URL('https://x.test/a'),
+      method: 'GET',
+      headers: {},
+      timeoutMs: 1000,
+      toError,
+    });
     const getInit = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[1]![1] as RequestInit;
     expect(getInit.body).toBeUndefined();
     expect((getInit.headers as Record<string, string>)['Content-Type']).toBeUndefined();
@@ -157,7 +176,15 @@ describe('sendJson', () => {
     const ctrl = new AbortController();
     ctrl.abort(new Error('stop'));
     await expect(
-      sendJson({ fetchImpl, url: new URL('https://x.test/a'), method: 'GET', headers: {}, timeoutMs: 1000, signal: ctrl.signal, toError }),
+      sendJson({
+        fetchImpl,
+        url: new URL('https://x.test/a'),
+        method: 'GET',
+        headers: {},
+        timeoutMs: 1000,
+        signal: ctrl.signal,
+        toError,
+      }),
     ).rejects.toThrow('aborted');
   });
 });

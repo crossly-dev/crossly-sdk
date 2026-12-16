@@ -30,11 +30,19 @@ export function looksLikeAccessTokenJwt(token: string): boolean {
 // ── Base URL ─────────────────────────────────────────────────────────
 
 export const PRODUCTION_BASE_URL = 'https://crossly.net/api';
-export const SANDBOX_BASE_URL = 'https://sandbox.crossly.net/api';
+/**
+ * @deprecated The separate sandbox deployment (sandbox.crossly.net) was retired: the sandbox runs on production,
+ * where a `crossly_*_test_…` token acts on the sandbox seller it was minted for. Kept as an export so existing
+ * imports still compile; it is the production base.
+ */
+export const SANDBOX_BASE_URL = PRODUCTION_BASE_URL;
 
-/** The API base a token belongs to: sandbox for `crossly_*_test_…`, production otherwise. */
-export function defaultBaseUrlFor(token: string): string {
-  return /^crossly_[a-z]+_test_/.test(token) ? SANDBOX_BASE_URL : PRODUCTION_BASE_URL;
+/**
+ * The API base a token belongs to: production for every token. Live and test tokens share one Crossly; the API
+ * decides what a test token may act on (https://crossly.net/docs/api-app-sandbox).
+ */
+export function defaultBaseUrlFor(_token: string): string {
+  return PRODUCTION_BASE_URL;
 }
 
 /** The configured base when given, else `fallback`; never with a trailing slash. */
