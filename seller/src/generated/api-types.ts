@@ -3774,7 +3774,7 @@ export type CreateEmbedKeyRequest = {
   name: string;
   /** Origins permitted to use this key, e.g. ["https://shop.example.com"]. LEAVE EMPTY to allow any origin — necessary when embedding on a platform whose domain you do not control, and the reason this is not locked by default. */
   allowedOrigins?: string[];
-  /** Omit for this server's own: live on crossly.net, test on sandbox.crossly.net. The other one is refused. */
+  /** Omit for live. A test key serves a sandbox seller only (https://crossly.net/docs/api-app-sandbox); asking for one on a live account is 403 credential_environment_mismatch. */
   environment?: "live" | "test";
 };
 
@@ -6086,6 +6086,11 @@ export type CreateListingByIdResponseItems = {
    */
   ebayAttributesEnrichedAt?: string | null;
   /**
+   * When that back-fill actually READ the item specifics from eBay (Inventory API record or the Browse gap-fill),
+   * found or not. A listing with empty specifics and no read stays pending even once attempted (migration 1789).
+   */
+  ebaySpecificsReadAt?: string | null;
+  /**
    * Set when import's bin-packing (see _import-one.ts) created THIS
    * listing to hold a same-platform straggler it couldn't fit onto an
    * existing candidate listing for the same physical item — points at
@@ -7642,6 +7647,12 @@ export type CreateMagicScanRequest = {
 export type CreateMagicScanResponse = {
   runId: string;
   photoIdentifier?: CreateMagicScanResponsePhotoIdentifier;
+  /**
+   * How sure the scan is of what the item is (scan/consensus.ts scanConfidenceOf): 'identified' (an identifier
+   * resolved to one catalogue product), 'matched' (several confirmed look-alikes agree), 'similar' (look-alikes
+   * only: the UI says so and asks for a hint or a tag photo), 'none' (nothing found).
+   */
+  confidence: "none" | "matched" | "similar" | "identified";
   matchReference?: CreateMagicScanResponseMatchReference;
   ebayMatch?: CreateMagicScanResponseEbayMatch;
   /**
@@ -7730,6 +7741,14 @@ export type CreateMagicScanResponseMatchReference = {
   source: "ebay" | "none" | "catalog" | "hint";
   identifier?: CreateMagicScanResponseMatchReferenceIdentifier;
   catalog?: CreateMagicScanResponseMatchReferenceCatalog;
+  /** An 'ebay' reference only (scan/consensus.ts): the words the verified look-alikes share, or one listing's title. */
+  basis?: "consensus" | "top_hit" | null;
+  /** An 'ebay' reference only: 'strong' = several confirmed look-alikes agree; 'weak' = a resemblance, not an identity. */
+  confidence?: "strong" | "weak" | null;
+  /** How many verified look-alikes the title was drawn from. */
+  supporters?: number | null;
+  /** The verified look-alikes' median similarity to the photo: the visual bar every comp is held to. */
+  anchorSim?: number | null;
 } | null;
 
 export type CreateMagicScanResponseMatchReferenceCatalog = {
@@ -7870,6 +7889,12 @@ export type CreateMagicScanResponseTopHits = {
   condition?: string | null;
   /** Brand the platform reported, for the brand gate at verdict time. */
   brand?: string | null;
+  /**
+   * 'confirmed' = it states the photo's identifier, or it looks as much like the photo as the verified look-alikes
+   * AND its title agrees with the reference; 'similar' = shown as a look-alike only. Absent on older runs and when
+   * nothing could be measured.
+   */
+  match?: "confirmed" | "similar" | null;
   /**
    * 'active' = currently for sale; 'sold' = historical comp. UI
    * renders distinct badges so the seller can see both at a glance.
@@ -9450,7 +9475,10 @@ export type CreatePassportTagRequest = {
 export type CreatePatRequest = {
   name: string;
   scopes: string[];
-  /** Omitted → this server's own environment (live on production, test in the sandbox; lib/crossly-env.ts). */
+  /**
+   * Omitted → live. `test` on a live account is 403 credential_environment_mismatch: a test token is minted for a
+   * sandbox seller from the developer sandbox (lib/crossly-env.ts).
+   */
   environment?: "live" | "test";
   /** Optional expiry in ISO format. NULL = never expires (until revoked). */
   expiresAt?: string | null;
@@ -15557,9 +15585,9 @@ export type CreateWebhookResponse = {
   lastErrorAt?: string | null;
   events: string[];
   url: string;
+  oauthAppId?: string | null;
   secretRotatedAt?: string | null;
   lastDeliveryAt?: string | null;
-  oauthAppId?: string | null;
   destination: { [key: string]: unknown };
   eventDelivery: boolean;
   hasBotToken: boolean;
@@ -22893,6 +22921,34 @@ export type GetChannelAccountHistoryImportResponse = {
   backfillPending: boolean;
 };
 
+export type GetConnectionEbayBusinessPolicyResponse = {
+  data: GetConnectionEbayBusinessPolicyResponseData;
+};
+
+export type GetConnectionEbayBusinessPolicyResponseData = {
+  connectionId: string;
+  /** EBAY_US, EBAY_GB, ... */
+  marketplaceId: string;
+  status: "unknown" | "off" | "on" | "turning_on";
+  optInRequestedAt?: string | null;
+  optInSource?: "seller" | "auto" | null;
+  activeAt?: string | null;
+  checkedAt?: string | null;
+  /** The three policies were set up after it turned on (EBAY_US; elsewhere the seller's own Seller Hub policies). */
+  policiesReady: boolean;
+  /** Publishes waiting for it to turn on. */
+  heldListings: number;
+  lastError?: string | null;
+  copy: GetConnectionEbayBusinessPolicyResponseDataCopy;
+};
+
+export type GetConnectionEbayBusinessPolicyResponseDataCopy = {
+  title: string;
+  body: string;
+  /** The one-click button's label; null when there is nothing to press. */
+  actionLabel?: string | null;
+};
+
 export type GetConnectionEmailResponse = {
   data: GetConnectionEmailResponseData;
 };
@@ -26938,6 +26994,7 @@ export type GetListingResponse = {
   delistedAt?: string | null;
   soldAt?: string | null;
   ebayAttributesEnrichedAt?: string | null;
+  ebaySpecificsReadAt?: string | null;
   duplicateOfListingId?: string | null;
   duplicatedFromId?: string | null;
   attributedOauthAppId?: string | null;
@@ -48949,6 +49006,8 @@ export type ListCategoryAspectsItem = {
   /** Cross-marketplace normalized key (the aspect mesh's canonical key). */
   key: string;
   required: boolean;
+  /** The marketplaces that require it (display names), when `required`. Absent on older callers = eBay. */
+  requiredOn?: string[] | null;
   /** 'SINGLE' (one value) or 'MULTI'. */
   cardinality: "SINGLE" | "MULTI";
   /** True when eBay enumerates no values here: any text is accepted. */
@@ -53072,6 +53131,7 @@ export type ListListingsItem = {
   delistedAt?: string | null;
   soldAt?: string | null;
   ebayAttributesEnrichedAt?: string | null;
+  ebaySpecificsReadAt?: string | null;
   duplicateOfListingId?: string | null;
   duplicatedFromId?: string | null;
   attributedOauthAppId?: string | null;
@@ -62796,10 +62856,10 @@ export type ListWebhooksItem = {
   events: string[];
   url: string;
   appName?: string | null;
+  oauthAppId?: string | null;
   /** When the signing secret was last rotated (json; null = never). The secrets themselves never leave the api. */
   secretRotatedAt?: string | null;
   lastDeliveryAt?: string | null;
-  oauthAppId?: string | null;
   destination: { [key: string]: unknown };
   eventDelivery: boolean;
   hasBotToken: boolean;
@@ -70714,9 +70774,9 @@ export type UpdateWebhookResponseWebhook = {
   lastErrorAt?: string | null;
   events: string[];
   url: string;
+  oauthAppId?: string | null;
   secretRotatedAt?: string | null;
   lastDeliveryAt?: string | null;
-  oauthAppId?: string | null;
   destination: { [key: string]: unknown };
   eventDelivery: boolean;
   hasBotToken: boolean;
@@ -76033,6 +76093,30 @@ export interface ApiOperations {
     query: never;
     body: CreateConnectionStoreAttachRequest;
     response: CreateConnectionStoreDetachResponse;
+  };
+  /** Whether an eBay account uses Business Policies (off, turning_on, on), and the publishes waiting for them. */
+  getConnectionEbayBusinessPolicy: {
+    method: 'GET';
+    path: "/v1/connections/{accountId}/ebay-business-policies";
+    pathParams: {
+      /** The eBay OAuth connection id (GET /v1/connections). */
+      accountId: string;
+    };
+    query: never;
+    body: never;
+    response: GetConnectionEbayBusinessPolicyResponse;
+  };
+  /** Turn on eBay Business Policies for an eBay account: opts it in (eBay can take up to 24 h), then Crossly sets up shipping, return and payment policies and publishes the listings that were waiting. Already on: no change. */
+  createConnectionEbayBusinessPolicyTurnOn: {
+    method: 'POST';
+    path: "/v1/connections/{accountId}/ebay-business-policies/turn-on";
+    pathParams: {
+      /** The eBay OAuth connection id (GET /v1/connections). */
+      accountId: string;
+    };
+    query: never;
+    body: never;
+    response: GetConnectionEbayBusinessPolicyResponse;
   };
   /** One of a marketplace account's settings panels: every field's saved value, else its default. */
   getConnectionSetting: {
@@ -108056,6 +108140,8 @@ export interface ApiRoutes {
   "POST /v1/connections/stores/attach": ApiOperations["createConnectionStoreAttach"];
   "POST /v1/connections/stores/copy": ApiOperations["createConnectionStoreCopy"];
   "POST /v1/connections/stores/detach": ApiOperations["createConnectionStoreDetach"];
+  "GET /v1/connections/{accountId}/ebay-business-policies": ApiOperations["getConnectionEbayBusinessPolicy"];
+  "POST /v1/connections/{accountId}/ebay-business-policies/turn-on": ApiOperations["createConnectionEbayBusinessPolicyTurnOn"];
   "GET /v1/connections/{accountId}/settings/{panelId}": ApiOperations["getConnectionSetting"];
   "PATCH /v1/connections/{accountId}/settings/{panelId}": ApiOperations["updateConnectionSetting"];
   "POST /v1/connections/{accountId}/settings/{panelId}/actions/{actionId}": ApiOperations["createConnectionSettingAction"];

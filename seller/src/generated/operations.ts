@@ -345,6 +345,8 @@ export const OPERATIONS = {
   createConnectionStoreAttach: { method: 'POST', path: "/v1/connections/stores/attach", pathParams: [], query: [], body: true, args: 'body' },
   createConnectionStoreCopy: { method: 'POST', path: "/v1/connections/stores/copy", pathParams: [], query: [], body: true, args: 'body' },
   createConnectionStoreDetach: { method: 'POST', path: "/v1/connections/stores/detach", pathParams: [], query: [], body: true, args: 'body' },
+  getConnectionEbayBusinessPolicy: { method: 'GET', path: "/v1/connections/{accountId}/ebay-business-policies", pathParams: ["accountId"], query: [], body: false, args: 'query' },
+  createConnectionEbayBusinessPolicyTurnOn: { method: 'POST', path: "/v1/connections/{accountId}/ebay-business-policies/turn-on", pathParams: ["accountId"], query: [], body: false, args: 'body' },
   getConnectionSetting: { method: 'GET', path: "/v1/connections/{accountId}/settings/{panelId}", pathParams: ["accountId","panelId"], query: [], body: false, args: 'query' },
   updateConnectionSetting: { method: 'PATCH', path: "/v1/connections/{accountId}/settings/{panelId}", pathParams: ["accountId","panelId"], query: [], body: true, args: 'body' },
   createConnectionSettingAction: { method: 'POST', path: "/v1/connections/{accountId}/settings/{panelId}/actions/{actionId}", pathParams: ["accountId","panelId","actionId"], query: [], body: false, args: 'body' },

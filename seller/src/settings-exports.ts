@@ -4,7 +4,6 @@
  * store's custom channels and fields.
  */
 // Settings bundle (2026-11-27): the store integrations, the per-store SKU presets and the mailbox connections.
-export { AiIntegrationsResource } from './resources/ai-integrations.js';
 export type {
   AiChainStep,
   AiCustomConfig,
@@ -23,7 +22,7 @@ export type {
   IntegrationRow,
   IntegrationsOverview,
 } from './resources/ai-integrations.js';
-export { EmailConnectionsResource } from './resources/email-connections.js';
+export { AiIntegrationsResource } from './resources/ai-integrations.js';
 export type {
   EmailConnectionPatch,
   EmailInboxQuery,
@@ -31,18 +30,18 @@ export type {
   ImapCredentialsInput,
   ImapMailboxInput,
 } from './resources/email-connections.js';
-export { SkuPresetsResource } from './resources/sku-presets.js';
+export { EmailConnectionsResource } from './resources/email-connections.js';
 export type { SkuPreset, SkuPresetFields, SkuPresetInput, SkuPresetList, SkuPreview } from './resources/sku-presets.js';
+export { SkuPresetsResource } from './resources/sku-presets.js';
 // A marketplace account's settings panels (per-platform-panels-wave): /v1/connections/:accountId/settings/:panelId.
 export { ConnectionPanelsResource } from './resources/connection-panels.js';
-export { ConnectionHealthResource } from './resources/connection-health.js';
-export { DiscordResource } from './resources/discord.js';
-export type { DiscordAlertKey, DiscordAlertSettings, DiscordFeed, DiscordLink } from './resources/discord.js';
+// eBay Business Policies per eBay account: /v1/connections/:accountId/ebay-business-policies (+ /turn-on).
 export type {
   ConnectionForecast,
   ConnectionHealthAccount,
   ConnectionsHealthResponse,
 } from './resources/connection-health.js';
+export { ConnectionHealthResource } from './resources/connection-health.js';
 export type {
   ConnectionPanel,
   ConnectionPanelActionId,
@@ -50,7 +49,6 @@ export type {
   ConnectionPanelId,
   ConnectionPanelPatch,
 } from './resources/connection-panels.js';
-export { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
 export type {
   CustomChannel,
   CustomChannelInput,
@@ -63,3 +61,8 @@ export type {
   ListingCustomChannelResult,
   ListingCustomData,
 } from './resources/custom-data.js';
+export { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
+export type { DiscordAlertKey, DiscordAlertSettings, DiscordFeed, DiscordLink } from './resources/discord.js';
+export { DiscordResource } from './resources/discord.js';
+export type { EbayBusinessPolicies, EbayBusinessPoliciesStatus } from './resources/ebay-business-policies.js';
+export { EbayBusinessPoliciesResource } from './resources/ebay-business-policies.js';
