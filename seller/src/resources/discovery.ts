@@ -261,12 +261,27 @@ export class CompWatchlistsResource {
 
 // ─── Restock prompts (post-sale OOS → republish banners) ────────────────────
 
+/** What a photo of a Magic List scan shows. */
+export type MagicPhotoRole = 'front' | 'back' | 'tag' | 'label' | 'sole' | 'side' | 'top' | 'box' | 'detail' | 'flaw';
+/** One uploaded photo and its role; `url` must be one of the scan's `imageUrls`. */
+export interface MagicScanPhoto {
+  url: string;
+  role: MagicPhotoRole;
+}
+/** The item's condition, as the seller states it. */
+export type MagicItemCondition = 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+interface MagicScanCommon {
+  hint?: string;
+  matchMode?: 'off' | 'auto' | 'review_all';
+  condition?: MagicItemCondition;
+}
+
 export class MagicResource {
   constructor(private http: HttpClient) {}
 
   /**
    * Run a Magic List image scan. Accepts either a single `imageUrl`
-   * (legacy) or `imageUrls[]` (1-4 photos). The primary photo drives
+   * (legacy) or `imageUrls[]` (1-6 photos). The primary photo drives
    * the eBay image search + cross-platform text-fanout; additional
    * photos (a tag/label closeup, a material swatch) feed vision-LLM
    * aspect extraction to fill Size / Brand / Material fields that the
@@ -284,12 +299,20 @@ export class MagicResource {
    * `retailUrl` instead of photos scans a retail product link: the store's photos (rehosted) and title stand in
    * for yours, the reply carries `retailProduct`, and synthesis drafts from the product even when no comps match
    * (the store price becomes the draft's MSRP, never its price).
+   *
+   * Guided photos: `photos` says what each uploaded photo shows (`role`), so the tag, label and back shots are read
+   * for printed text first (a brand, a size, a style code) and that text steers the match like a typed hint.
+   * `condition` is the item's condition: comps in the same condition are marked (`conditionMatch`) and come first.
+   * The reply adds `kind` (what kind of thing it is), `photoSlots` (which photos to take next for that kind),
+   * `condition` (`{ value, source, ask }`: ask the seller when `ask` is true) and `readText` (the lines read off the
+   * photos, the brand / size / identifiers found and the words that went into the match); every `topHits` entry
+   * carries `conditionClass` (new | used | unknown), a display `conditionLabel` and `conditionMatch`.
    */
   scan(
     body:
-      | { imageUrls: string[]; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' }
-      | { imageUrl: string; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' }
-      | { retailUrl: string; hint?: string; matchMode?: 'off' | 'auto' | 'review_all' },
+      | (MagicScanCommon & { imageUrls: string[]; photos?: MagicScanPhoto[] })
+      | (MagicScanCommon & { imageUrl: string; photos?: MagicScanPhoto[] })
+      | (MagicScanCommon & { retailUrl: string }),
     opts: IdempotencyOpts = {},
   ) {
     return this.http.request<JsonObject>({
