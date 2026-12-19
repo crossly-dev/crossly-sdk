@@ -1,7 +1,7 @@
 import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
 
 /** What a one-click bulk automation does. */
-export type ListingAutomationVerb = 'offer_likers' | 'share' | 'relist' | 'price_drop';
+export type ListingAutomationVerb = 'offer_likers' | 'share' | 'relist' | 'price_drop' | 'bump' | 'share_party' | 'follow_back' | 'like_back';
 
 export interface OfferLikersAutomationParams {
   /** Percent off the base price (1-90); or `amountCents`. */
@@ -27,7 +27,11 @@ export type ListingAutomationInput =
   | { verb: 'offer_likers'; listingIds: string[]; params: OfferLikersAutomationParams; filters?: JsonObject }
   | { verb: 'share'; listingIds: string[]; params?: { platforms?: string[] }; filters?: JsonObject }
   | { verb: 'relist'; listingIds: string[]; params?: { platforms?: string[]; minAgeDays?: number }; filters?: JsonObject }
-  | { verb: 'price_drop'; listingIds: string[]; params: PriceDropAutomationParams; filters?: JsonObject };
+  | { verb: 'price_drop'; listingIds: string[]; params: PriceDropAutomationParams; filters?: JsonObject }
+  | { verb: 'bump'; listingIds: string[]; params?: { platforms?: string[] }; filters?: JsonObject }
+  | { verb: 'share_party'; listingIds: string[]; params?: { platforms?: string[]; partyId?: string }; filters?: JsonObject }
+  | { verb: 'follow_back'; listingIds: string[]; params?: { platforms?: string[]; max?: number }; filters?: JsonObject }
+  | { verb: 'like_back'; listingIds: string[]; params?: { platforms?: string[]; maxPerListing?: number; cooldownDays?: number }; filters?: JsonObject };
 
 // ─── One-click bulk automations ─────────────────────────────────────────────
 //

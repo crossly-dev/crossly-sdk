@@ -1,7 +1,7 @@
 import type { HttpClient, JsonObject, IdempotencyOpts } from './_shared.js';
 
 /** What a guardrail counts per marketplace and day. */
-export type GuardrailAction = 'shares' | 'follows' | 'relists' | 'offers' | 'price_changes';
+export type GuardrailAction = 'shares' | 'follows' | 'relists' | 'offers' | 'price_changes' | 'likes';
 
 export interface GuardrailQuietHours {
   /** 'HH:MM', 24-hour. */
