@@ -76,6 +76,21 @@ export interface OfferRuleActivityItem {
   at: string;
 }
 
+export interface OfferRuleRunResult {
+  conversationId: string;
+  listingId?: string;
+  platform: string;
+  offerCents: number;
+  /** `none`: no rule applies, the rule leaves it to the seller, or the marketplace cannot take it (see `reason`). */
+  action: 'accept' | 'counter' | 'decline' | 'none';
+  counterCents?: number;
+  /** The workflow whose automatic-answer step decided it. */
+  ruleId?: string;
+  reason: string;
+  /** Confirmed run only: true when the answer went to the marketplace. */
+  sent?: boolean;
+}
+
 // ─── Offer rules ────────────────────────────────────────────────────────────
 //
 // Per marketplace: the price bands an offer to likers / watchers is priced by, the listings never offered, the
@@ -134,6 +149,19 @@ export class OfferRulesResource {
       method: 'GET',
       path: '/v1/offer-rules/activity',
       query: { ruleSetId: opts.ruleSetId, limit: opts.limit },
+    });
+  }
+
+  /**
+   * Run the automatic offer answers on the open incoming offers now. Without `confirm` a preview (nothing is sent);
+   * with `confirm: true` the answers go to the marketplaces. The seller's offer floor always applies.
+   */
+  runNow(body: { confirm?: boolean; conversationIds?: string[] } = {}, opts: IdempotencyOpts = {}) {
+    return this.http.request<{ data: { preview: boolean; results: OfferRuleRunResult[] } }>({
+      method: 'POST',
+      path: '/v1/offer-rules/run-now',
+      body: body as unknown as JsonObject,
+      idempotencyKey: opts.idempotencyKey,
     });
   }
 }

@@ -50,6 +50,16 @@ export class AutomationGuardrailsResource {
     return this.http.request<JsonObject>({ method: 'PUT', path: '/v1/automation/guardrails', body, idempotencyKey: opts.idempotencyKey });
   }
 
+  /** Whether labels print automatically. Envelope: `{ data: { enabled, workflowId?, lastPrintedAt?, printedToday } }`. */
+  getAutoPrint() {
+    return this.http.request<JsonObject>({ method: 'GET', path: '/v1/automation/auto-print' });
+  }
+
+  /** Turn auto-print labels on or off (one "Auto-print labels" workflow; never buys a label; each parcel prints once, only with an agent online). */
+  setAutoPrint(enabled: boolean, opts: IdempotencyOpts = {}) {
+    return this.http.request<JsonObject>({ method: 'PUT', path: '/v1/automation/auto-print', body: { enabled }, idempotencyKey: opts.idempotencyKey });
+  }
+
   /** Pause every automation (optionally until an ISO time). */
   pause(body: { until?: string | null } = {}, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({ method: 'POST', path: '/v1/automation/pause', body, idempotencyKey: opts.idempotencyKey });

@@ -23,6 +23,7 @@ describe('OfferRulesResource', () => {
     await r.delete('rs 1');
     await r.copy('rs 1', { platforms: ['mercari'], overwrite: true });
     await r.activity({ ruleSetId: 'rs 1', limit: 20 });
+    await r.runNow({ confirm: true, conversationIds: ['c1'] }, { idempotencyKey: 'idem-2' });
 
     expect(calls[0]).toMatchObject({ method: 'GET', path: '/v1/offer-rules' });
     expect(calls[1]).toMatchObject({ method: 'GET', path: '/v1/offer-rules/rs%201' });
@@ -31,6 +32,7 @@ describe('OfferRulesResource', () => {
     expect(calls[4]).toMatchObject({ method: 'DELETE', path: '/v1/offer-rules/rs%201' });
     expect(calls[5]).toMatchObject({ method: 'POST', path: '/v1/offer-rules/rs%201/copy', body: { platforms: ['mercari'], overwrite: true } });
     expect(calls[6]).toMatchObject({ method: 'GET', path: '/v1/offer-rules/activity', query: { ruleSetId: 'rs 1', limit: 20 } });
+    expect(calls[7]).toMatchObject({ method: 'POST', path: '/v1/offer-rules/run-now', body: { confirm: true, conversationIds: ['c1'] }, idempotencyKey: 'idem-2' });
   });
 
   it('is on the client as offerRules', () => {

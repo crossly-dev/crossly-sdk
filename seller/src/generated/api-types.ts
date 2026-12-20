@@ -124,7 +124,7 @@ export type AutomationResponseData = {
 
 export type AutomationResponseDataLimits = {
   platform: string;
-  action: "offers" | "shares" | "follows" | "relists" | "price_changes";
+  action: "offers" | "shares" | "follows" | "relists" | "price_changes" | "likes";
   cap: number;
   recommended?: number | null;
   custom: boolean;
@@ -5301,7 +5301,7 @@ export type CreateListingBulkAutomationResponse = {
 
 export type CreateListingBulkAutomationResponseData = {
   runs: CreateListingBulkAutomationResponseDataRuns[];
-  verb: "share" | "relist" | "price_drop" | "offer_likers";
+  verb: "share" | "relist" | "bump" | "price_drop" | "offer_likers" | "share_party" | "follow_back" | "like_back";
   eligible: number;
   skipped: number;
   /** Each reason a whole listing was left out, with how many: the "M skipped: why" line. */
@@ -7640,8 +7640,15 @@ export type CreateMagicScanRequest = {
   imageUrls?: string[];
   hint?: string;
   matchMode?: "off" | "auto" | "review_all";
+  photos?: CreateMagicScanRequestOneOfPhotos[];
+  condition?: "new" | "good" | "like_new" | "fair" | "poor";
   imageUrl?: string;
   retailUrl?: string;
+};
+
+export type CreateMagicScanRequestOneOfPhotos = {
+  url: string;
+  role: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw";
 };
 
 export type CreateMagicScanResponse = {
@@ -7680,6 +7687,12 @@ export type CreateMagicScanResponse = {
    * "you may already have this" prompt.
    */
   possibleDuplicates: CreateMagicScanResponsePossibleDuplicates[];
+  /** What kind of thing it is (scan/item-kind.ts), from the reference title and the standing look-alike's category. */
+  kind: "other" | "media" | "home" | "bag" | "electronics" | "trading_card" | "clothing" | "shoes" | "collectible" | "book";
+  /** The photos worth taking for this kind, in shooting order, each marked when the seller already sent one. */
+  photoSlots: CreateMagicScanResponsePhotoSlots[];
+  condition: CreateMagicScanResponseCondition;
+  readText: CreateMagicScanResponseReadText;
   cached: boolean;
   /**
    * Monthly vision calls (vision-quota.ts) this scan spent: the seller's Activity Log shows them as credits used.
@@ -7689,7 +7702,18 @@ export type CreateMagicScanResponse = {
   retailProduct?: CreateMagicScanResponseRetailProduct;
 };
 
+/** The item's condition: the seller's answer, else explicit printed text, else `ask`. */
+export type CreateMagicScanResponseCondition = {
+  value?: "new" | "good" | "like_new" | "fair" | "poor" | null;
+  /** 'seller' = the request said; 'photo_text' = printed text in a photo said so outright; 'none' = nobody said. */
+  source: "seller" | "none" | "photo_text";
+  /** True when the client should ask the seller. */
+  ask: boolean;
+};
+
 export type CreateMagicScanResponseEbayHits = {
+  /** The marketplace the look-alike is listed on. Absent = the leading image-search platform (eBay). */
+  platform?: string | null;
   itemId: string;
   legacyItemId?: string | null;
   title: string;
@@ -7712,6 +7736,8 @@ export type CreateMagicScanResponseEbayHits = {
  * synthesize step's title/brand/price seed.
  */
 export type CreateMagicScanResponseEbayMatch = {
+  /** The marketplace the look-alike is listed on. Absent = the leading image-search platform (eBay). */
+  platform?: string | null;
   itemId: string;
   legacyItemId?: string | null;
   title: string;
@@ -7792,6 +7818,16 @@ export type CreateMagicScanResponsePhotoIdentifierIdentifier = {
   value: string;
 };
 
+export type CreateMagicScanResponsePhotoSlots = {
+  role: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw";
+  /** A stable key the client maps to a translated sentence: `<kind>.<role>` (`default.<role>` for the generic set). */
+  why: string;
+  /** The seller already uploaded a photo in this role. */
+  have: boolean;
+  /** The shot that most improves the match or the price for this kind. */
+  important: boolean;
+};
+
 export type CreateMagicScanResponsePossibleDuplicates = {
   /**
    * The seller's existing listing this scan probably duplicates (null if the
@@ -7824,6 +7860,28 @@ export type CreateMagicScanResponsePossibleDuplicates = {
    * second group beside the first or a silent no-op.
    */
   variationGroupId?: string | null;
+};
+
+/** What was read off the photos (api-kit lib/photo-text.ts) and which of it went into the match. */
+export type CreateMagicScanResponseReadText = {
+  lines: CreateMagicScanResponseReadTextLines[];
+  brand?: string | null;
+  size?: string | null;
+  identifiers: CreateMagicScanResponseReadTextIdentifiers[];
+  /** The words from the photos that went into the match (the brand first), in the look-alikes' spelling. */
+  used: string[];
+};
+
+export type CreateMagicScanResponseReadTextIdentifiers = {
+  namespace: string;
+  value: string;
+};
+
+export type CreateMagicScanResponseReadTextLines = {
+  text: string;
+  confidence: number;
+  /** The role of the photo the line was read from, when the seller gave one. */
+  role?: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw" | null;
 };
 
 /**
@@ -7870,8 +7928,8 @@ export type CreateMagicScanResponseTopHits = {
   imageUrl?: string | null;
   listingUrl?: string | null;
   /**
-   * Origin marker for the UI badge. Every eBay hit is an image-search hit ('ebay-image');
-   * 'ebay-text' is kept in the union only for rows cached before that was fixed.
+   * Where the hit came from. An image-search look-alike is '<platform>-image' ('ebay-image', 'mercari-image');
+   * a text-search comp carries its platform. 'ebay-text' is kept only for rows cached before eBay's were fixed.
    */
   origin: string;
   /**
@@ -7887,6 +7945,15 @@ export type CreateMagicScanResponseTopHits = {
   priceOutlier?: boolean | null;
   /** Condition text the platform reported, for the pricing buckets. */
   condition?: string | null;
+  /** That text classed (scan/condition.ts); 'unknown' when the platform stated none. Absent on older runs. */
+  conditionClass?: "unknown" | "new" | "used" | null;
+  /** That text as the seller should read it ("Pre-owned", "New with tags", "Used, good"); absent when none was stated. */
+  conditionLabel?: string | null;
+  /**
+   * True when the comp's class equals the item's. Absent when the item's condition is not known, and on a comp
+   * that stated none ('unknown' neither matches nor mismatches).
+   */
+  conditionMatch?: boolean | null;
   /** Brand the platform reported, for the brand gate at verdict time. */
   brand?: string | null;
   /**
@@ -8600,6 +8667,37 @@ export type CreateOfferRuleResponseDataConfigExclusions = {
 
 export type CreateOfferRuleResponseDataConfigExclusionsConditionsItem = "new" | "good" | "like_new" | "fair" | "poor" | "refurbished";
 
+export type CreateOfferRuleRunNowRequest = {
+  confirm?: boolean;
+  /** Only these threads' open offers; omitted = every open incoming offer (at most 50 are answered per call). */
+  conversationIds?: string[];
+};
+
+export type CreateOfferRuleRunNowResponse = {
+  data: CreateOfferRuleRunNowResponseData;
+};
+
+export type CreateOfferRuleRunNowResponseData = {
+  preview: boolean;
+  results: CreateOfferRuleRunNowResponseDataResults[];
+};
+
+export type CreateOfferRuleRunNowResponseDataResults = {
+  conversationId: string;
+  listingId?: string | null;
+  platform: string;
+  offerCents: number;
+  action: "accept" | "none" | "decline" | "counter";
+  /** The amount a counter goes out at. */
+  counterCents?: number | null;
+  /** The workflow whose "Answer offers automatically" step decided it. */
+  ruleId?: string | null;
+  /** Plain words: what the rule saw, or why nothing happens. */
+  reason: string;
+  /** Confirmed run only: true when the answer went to the marketplace. */
+  sent?: boolean | null;
+};
+
 export type CreateOrderBulkCancelRequest = {
   orderIds: string[];
   /** One platform cancel-reason code for the selection, passed through per order (the single cancel's rule). */
@@ -9099,6 +9197,38 @@ export type CreateOrderPlatformLabelQuoteResponse = {
   meta?: { [key: string]: unknown } | null;
   presentation?: { [key: string]: unknown } | null;
   trace_id?: string | null;
+};
+
+export type CreateOrderPrintQueuePrintRequest = {
+  orderIds?: string[];
+  reprint?: boolean;
+};
+
+export type CreateOrderPrintQueuePrintResponse = {
+  data: CreateOrderPrintQueuePrintResponseData;
+};
+
+export type CreateOrderPrintQueuePrintResponseData = {
+  results: CreateOrderPrintQueuePrintResponseDataResults[];
+  printed: number;
+  /** Set when the run stopped early: no agent online (the rest were not printed and are not queued). */
+  stopped?: "no_agent" | null;
+  agent?: CreateOrderPrintQueuePrintResponseDataAgent;
+};
+
+export type CreateOrderPrintQueuePrintResponseDataAgent = {
+  online: boolean;
+  agentId?: string | null;
+  printerName?: string | null;
+  media?: CreateOrderPrintQueuePrintResponseDataAgentMediaItem[] | null;
+} | null;
+
+export type CreateOrderPrintQueuePrintResponseDataAgentMediaItem = "4x6" | "letter" | "a4" | "2x2" | "1x1" | "2x3.5";
+
+export type CreateOrderPrintQueuePrintResponseDataResults = {
+  orderId: string;
+  status: "failed" | "printed" | "no_label" | "no_agent" | "already_printed" | "pull_failed";
+  reason?: string | null;
 };
 
 export type CreateOrderPullPlatformLabelResponse = {
@@ -10916,6 +11046,13 @@ export type CreateSourcingLinkResponseLookup = {
   hits: CreateSourcingLinkResponseLookupHits[];
   medianPriceCents: number;
   medianBasis: "active" | "none" | "sold";
+  /**
+   * The condition class the median was drawn from: set when the lookup was given a condition and at least three
+   * comps of that class exist; null = the median is over every comp.
+   */
+  medianCondition?: "new" | "used" | null;
+  /** How many priced comps share the item's condition class (0 when no condition was given). */
+  conditionMatchCount?: number | null;
   count: number;
   soldCount: number;
   activeCount: number;
@@ -10930,11 +11067,33 @@ export type CreateSourcingLinkResponseLookupHits = {
   thumbnailUrl?: string | null;
   itemUrl: string;
   condition?: string | null;
+  /** `condition` classed; 'unknown' when the platform stated none. */
+  conditionClass?: "unknown" | "new" | "used" | null;
+  /** `condition` as a seller reads it ("Pre-owned", "New with tags"); absent when none was stated. */
+  conditionLabel?: string | null;
+  /**
+   * True when the comp's class equals the item's. Only when the lookup was given a condition, and never on a
+   * comp of 'unknown' class.
+   */
+  conditionMatch?: boolean | null;
   platform: string;
   state: "active" | "sold";
   shippingCents?: number | null;
   format?: string | null;
   acceptsOffers?: boolean | null;
+  /** A sold comp's sale date, when the source gives one (ISO, or the source's own local date-time). */
+  soldAt?: string | null;
+  /** How a sold comp sold, when the source says. */
+  soldVia?: "auction" | "buy_it_now" | "best_offer" | null;
+  /** Bids an auction drew, when the source reports it. */
+  bids?: number | null;
+  /** What the source is, when it is not a plain marketplace row (an auction house, a price guide). */
+  source?: "marketplace" | "auction" | "price_guide" | null;
+  /**
+   * Set only on a price-guide AGGREGATE: how many sales `priceCents` averages (BrickLink, last 6 months). It is
+   * listed beside the median, never counted in it or in `count` / `soldCount`.
+   */
+  saleCount?: number | null;
 };
 
 export type CreateSourcingLinkResponseProduct = {
@@ -20016,7 +20175,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@6176": { [key: string]: unknown };
+  "__@asyncIterator@6185": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
@@ -21884,7 +22043,7 @@ export type GetAutomationActivityResponseDataCaps = {
 
 export type GetAutomationActivityResponseDataCapsItems = {
   platform: string;
-  action: "offers" | "shares" | "follows" | "relists" | "price_changes";
+  action: "offers" | "shares" | "follows" | "relists" | "price_changes" | "likes";
   used: number;
   cap?: number | null;
   recommended?: number | null;
@@ -21944,6 +22103,17 @@ export type GetAutomationActivityResponseDataSummaryPlatforms = {
   lastAt?: string | null;
   /** The workflows that acted here in the range (for the row's next run). */
   workflowIds: string[];
+};
+
+export type GetAutomationAutoPrintResponse = {
+  data: GetAutomationAutoPrintResponseData;
+};
+
+export type GetAutomationAutoPrintResponseData = {
+  enabled: boolean;
+  workflowId?: string | null;
+  lastPrintedAt?: string | null;
+  printedToday: number;
 };
 
 export type GetAutomationCatalogResponse = {
@@ -28363,6 +28533,27 @@ export type GetOrderPlatformLabelOptionResponseOneOfTiers = {
   oz: number;
   label: string;
   chargeUsd: number;
+};
+
+export type GetOrderPrintQueueResponse = {
+  data: GetOrderPrintQueueResponseData;
+};
+
+export type GetOrderPrintQueueResponseData = {
+  items: GetOrderPrintQueueResponseDataItems[];
+  agent?: CreateOrderPrintQueuePrintResponseDataAgent;
+};
+
+export type GetOrderPrintQueueResponseDataItems = {
+  orderId: string;
+  parcelId?: string | null;
+  platform: string;
+  buyerName?: string | null;
+  itemTitle?: string | null;
+  labelReady: boolean;
+  canPull: boolean;
+  weightOz?: number | null;
+  ageMinutes: number;
 };
 
 export type GetOrderProofOfDeliveryResponse = {
@@ -43091,8 +43282,8 @@ export type GetWorldCapabilityWearResponseDataPicks = {
   body?: string | null;
   head?: string | null;
   legs?: string | null;
-  feet?: string | null;
   back?: string | null;
+  feet?: string | null;
 };
 
 export type GetWorldCapabilityWearResponseDataWorn = {
@@ -70285,6 +70476,8 @@ export type UpdateStorefrontSettingResponseData = {
   tradeSiteDraftUpdatedAt?: string | null;
   tradeSiteEnabled: boolean;
   tradeSiteGating: "public" | "approved_only" | "prices_private";
+  hermeticaSubaccountId?: string | null;
+  hermeticaSubaccountAt?: string | null;
   policySummary: UpdateStorefrontSettingResponseDataPolicySummary;
   policySource: UpdateStorefrontSettingResponseDataPolicySource;
   usesOwnPolicy: boolean;
@@ -73770,6 +73963,24 @@ export interface ApiOperations {
     };
     body: never;
     response: GetAutomationActivityOutcomeResponse;
+  };
+  /** Whether labels print automatically: enabled, workflowId, lastPrintedAt, printedToday. */
+  getAutomationAutoPrint: {
+    method: 'GET';
+    path: "/v1/automation/auto-print";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetAutomationAutoPrintResponse;
+  };
+  /** Turn auto-print labels on or off. On creates the one "Auto-print labels" workflow (or re-enables it); it never buys a label; labels print once per parcel and only while your print agent is online. Pause and quiet hours apply. */
+  updateAutomationAutoPrint: {
+    method: 'PUT';
+    path: "/v1/automation/auto-print";
+    pathParams: never;
+    query: never;
+    body: EnabledRequest;
+    response: GetAutomationAutoPrintResponse;
   };
   /** Supported triggerType / actionType / conditionType values for automation rules. */
   getAutomationCatalog: {
@@ -83366,7 +83577,7 @@ export interface ApiOperations {
     body: never;
     response: ListMagicRecentResponse;
   };
-  /** Run a Magic List scan from photos (imageUrls) or a retail product link (retailUrl: its photos and title stand in for yours; the reply carries retailProduct). Optional matchMode (off | auto | review_all) sets this scan's automated matching; omitted = your remembered default. */
+  /** Run a Magic List scan from photos (imageUrls) or a retail product link (retailUrl: its photos and title stand in for yours; the reply carries retailProduct). Optional matchMode (off | auto | review_all) sets this scan's automated matching; omitted = your remembered default. Optional photos ([{ url, role }], role = front | back | tag | label | sole | side | top | box | detail | flaw) says what each photo shows so tags and labels are read for text first; optional condition (new | like_new | good | fair | poor) marks comps of the same condition and puts them first. The reply adds kind, photoSlots, condition and readText, and every topHits entry carries conditionClass, conditionLabel and conditionMatch. */
   createMagicScan: {
     method: 'POST';
     path: "/v1/magic/scan";
@@ -84429,6 +84640,15 @@ export interface ApiOperations {
     body: never;
     response: ListOfferRuleActivityResponse;
   };
+  /** Run the offer rules now on the open incoming offers: a preview, or with `confirm: true` the answers. */
+  createOfferRuleRunNow: {
+    method: 'POST';
+    path: "/v1/offer-rules/run-now";
+    pathParams: never;
+    query: never;
+    body: CreateOfferRuleRunNowRequest;
+    response: CreateOfferRuleRunNowResponse;
+  };
   /** One offer rule set. */
   getOfferRule: {
     method: 'GET';
@@ -84700,6 +84920,24 @@ export interface ApiOperations {
     query: never;
     body: CreateOrderPickupRequest;
     response: CreateOrderPickupResponse;
+  };
+  /** The labels waiting to print: items (orderId, parcelId, platform, buyerName, itemTitle, labelReady, canPull, weightOz, ageMinutes) and agent (online, agentId, printerName, media; null when none is paired). */
+  getOrderPrintQueue: {
+    method: 'GET';
+    path: "/v1/orders/print-queue";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetOrderPrintQueueResponse;
+  };
+  /** Print the queue on your print agent: results per order (printed | already_printed | no_label | pull_failed | no_agent | failed, reason). Each parcel prints once; with no agent online it stops and queues nothing. */
+  createOrderPrintQueuePrint: {
+    method: 'POST';
+    path: "/v1/orders/print-queue/print";
+    pathParams: never;
+    query: never;
+    body: CreateOrderPrintQueuePrintRequest;
+    response: CreateOrderPrintQueuePrintResponse;
   };
   /** SCAN forms, newest first. */
   listOrderScanForms: {
@@ -107921,6 +108159,8 @@ export interface ApiRoutes {
   "GET /v1/automation/activity": ApiOperations["getAutomationActivity"];
   "GET /v1/automation/activity/events": ApiOperations["listAutomationActivityEvents"];
   "GET /v1/automation/activity/outcomes": ApiOperations["getAutomationActivityOutcome"];
+  "GET /v1/automation/auto-print": ApiOperations["getAutomationAutoPrint"];
+  "PUT /v1/automation/auto-print": ApiOperations["updateAutomationAutoPrint"];
   "GET /v1/automation/catalog": ApiOperations["getAutomationCatalog"];
   "GET /v1/automation/guardrails": ApiOperations["getAutomationGuardrail"];
   "PUT /v1/automation/guardrails": ApiOperations["updateAutomationGuardrail"];
@@ -108929,6 +109169,7 @@ export interface ApiRoutes {
   "GET /v1/offer-rules": ApiOperations["listOfferRules"];
   "POST /v1/offer-rules": ApiOperations["createOfferRule"];
   "GET /v1/offer-rules/activity": ApiOperations["listOfferRuleActivity"];
+  "POST /v1/offer-rules/run-now": ApiOperations["createOfferRuleRunNow"];
   "GET /v1/offer-rules/{id}": ApiOperations["getOfferRule"];
   "PATCH /v1/offer-rules/{id}": ApiOperations["updateOfferRule"];
   "DELETE /v1/offer-rules/{id}": ApiOperations["deleteOfferRule"];
@@ -108955,6 +109196,8 @@ export interface ApiRoutes {
   "GET /v1/orders/pickup-ready": ApiOperations["listOrderPickupReady"];
   "GET /v1/orders/pickups": ApiOperations["listOrderPickups"];
   "POST /v1/orders/pickups": ApiOperations["createOrderPickup"];
+  "GET /v1/orders/print-queue": ApiOperations["getOrderPrintQueue"];
+  "POST /v1/orders/print-queue/print": ApiOperations["createOrderPrintQueuePrint"];
   "GET /v1/orders/scan-forms": ApiOperations["listOrderScanForms"];
   "POST /v1/orders/scan-forms": ApiOperations["createOrderScanForm"];
   "GET /v1/orders/scan-forms/{id}": ApiOperations["getOrderScanForm"];
