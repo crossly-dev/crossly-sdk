@@ -2,71 +2,218 @@
  * createClient / createCbxClient and the CrosslyClient shape (split out of index.ts, which re-exports them).
  */
 import { type ClientConfig, HttpClient } from './client.js';
-import { type StoreOpsClient, storeOpsResources } from './create-client-store-ops.js';
-import { type DataSyncClient, dataSyncResources } from './create-client-data-sync.js';
 import { type CarnivalClient, carnivalResources } from './create-client-carnival.js';
-import { ListingPhotosResource } from './resources/listing-photos.js';
-import { ListingsCsvResource } from './resources/listings-csv.js';
-import { ListingReadinessResource } from './resources/listing-readiness.js';
-import { MarketplaceFitResource } from './resources/marketplace-fit.js';
-import { SellerProfileResource } from './resources/seller-profile.js';
-import { SlackAppResource } from './resources/slack-app.js';
-import { SentryResource } from './resources/sentry.js';
-import { LinearResource } from './resources/linear.js';
-import { StoreSetupResource } from './resources/store-setup.js';
-import { WorkAssignmentResource } from './resources/work-assignment.js';
-import { ConnectionHealthResource } from './resources/connection-health.js';
-import { DiscordResource } from './resources/discord.js';
-import { ConnectionPanelsResource } from './resources/connection-panels.js';
-import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
+import { type DataSyncClient, dataSyncResources } from './create-client-data-sync.js';
+import { type StoreOpsClient, storeOpsResources } from './create-client-store-ops.js';
 import {
-  AccountResource, AccountsResource, ActionLogResource, AdsResource, AIResource, AnalyticsResource, BooksResource,
-  AppManagedResource, AppsResource, AutomationResource, BrandDropsResource, BrandingResource, BreaksResource,
-  BulkBatchesResource, BuyerResource, CatalogLookupResource, CatalogMatchesResource, CbxAdsResource,
-  CbxCreditResource, CbxResource, CbxRewardsResource, CbxStakingResource, CbxWalletPaymentsResource,
-  ChannelInventoryResource, CompWatchlistsResource, ConnectedAppsResource, ConnectionsResource, CosmResource,
+  AccountResource,
+  AccountsResource,
+  ActionLogResource,
+  AdsResource,
+  AgentChangesResource,
+  AIResource,
+  AnalyticsResource,
+  AppManagedResource,
+  AppsResource,
+  AutomaticDiscountsResource,
+  AutomationResource,
+  BooksResource,
+  BrandDropsResource,
+  BrandingResource,
+  BreaksResource,
+  BulkBatchesResource,
+  BuyerResource,
+  CatalogLookupResource,
+  CatalogMatchesResource,
+  CbxAdsResource,
+  CbxCreditResource,
+  CbxResource,
+  CbxRewardsResource,
+  CbxStakingResource,
+  CbxWalletPaymentsResource,
+  ChannelInventoryResource,
+  CompWatchlistsResource,
+  ConnectedAppsResource,
+  ConnectionsResource,
+  ConsignmentResource,
+  CosmResource,
+  CreatorCardsResource,
+  CreatorEntitlementsResource,
+  CreatorItemsResource,
+  CrosslyWalletResource,
+  CustomersResource,
+  DaoResource,
+  DetectedEventsResource,
+  DevicesResource,
+  DiscountCodesResource,
+  DropsResource,
+  EmailConnectionsResource,
+  EmailEventsResource,
+  EmbedsResource,
+  EventPoliciesResource,
+  EvidenceResource,
+  FieldRulesResource,
+  FundingControlsResource,
+  FundingPayResource,
+  FundingResource,
+  GamesResource,
+  GradingResource,
+  GroupBuysResource,
+  HomesResource,
+  HotspotsResource,
+  HouseGamesResource,
+  HubProgramsResource,
+  ImportsResource,
+  InboxResource,
+  InventoryHoldsResource,
+  InventoryResource,
+  ListingsResource,
+  ListingTagsResource,
+  LiveShowsResource,
+  LiveStudioResource,
+  LookbooksResource,
+  LoyaltyAirdropsResource,
+  LoyaltyProgramResource,
+  LoyaltyResource,
+  MagicResource,
+  MarketingResource,
   MarketplaceCatalogResource,
-  CreatorCardsResource, CreatorEntitlementsResource, CreatorItemsResource, CrosslyWalletResource, CustomersResource,
-  DaoResource, DetectedEventsResource, DevicesResource, ProfileShareResource, DropsResource, EmailConnectionsResource,
-  EmailEventsResource, EmbedsResource,
-  VideoStudioResource, EventPoliciesResource, EvidenceResource, FieldRulesResource,
-  FundingControlsResource, FundingPayResource,
-  FundingResource, GamesResource, GradingResource, GroupBuysResource, HomesResource,
-  HubProgramsResource, HotspotsResource, HouseGamesResource, ImportsResource, InboxResource, InventoryResource,
-  ListingsResource, LiveShowsResource, LiveStudioResource, LookbooksResource, LoyaltyResource, DiscountCodesResource,
-  StoreGiftCardsResource, MarketingResource, StoreCampaignsResource, StoreReviewsResource, ConsignmentResource, AgentChangesResource,
-  AutomaticDiscountsResource, PromoRulesResource, StoreCreditResource, LoyaltyAirdropsResource, LoyaltyProgramResource, MagicResource, MarketResource, MembershipResource,
-  MobileResource, NeighbourhoodsResource, NetworkResource, NftMarketResource, NotificationsResource, OffersResource,
-  OrdersResource, PassportsResource, PatResource, PayoutResource, PoliciesResource, PolicyPresetsResource, PolicyReturnsResource,
-  PriceRulesResource, StoreSettingsCopyResource, PricingResource, SkuPresetsResource, ProductFeedsResource, ProductionResource, ProductSetsResource,
-  ListingTagsResource, ProfileResource, ReferenceResource, RentalsResource, ReputationResource,
-  RestockPromptsResource, ReturnsResource, SalesResource, SandboxResource, SavedViewsResource, ScanResource,
-  SellerEventsResource, ShowroomResource, ShowroomsResource, SourceSyncResource, SourcingResource,
-  SpatialAuctionResource, SpatialEmotesResource, SpatialEmployeeResource, SpatialPartyResource, SpatialResource,
-  SpatialRoomsResource, SponsoredAdsResource, StallsResource, StorefrontResource, StorefrontSiteResource,
-  StorefrontShippingResource, StorefrontsResource, StoriesResource, TaxonomyResource, TaxResource,
-  TcgCompetitiveResource, TcgCreatorResource, TcgResource, TeamResource, TemplatesResource, TradeBlockResource,
-  UnitsResource, InventoryHoldsResource, VariationGroupsResource, VaultMarketsResource, VideoRequestsResource, Web3HubResource, WalletContextsResource,
+  MarketResource,
+  MembershipResource,
+  MobileResource,
+  NeighbourhoodsResource,
+  NetworkResource,
+  NftMarketResource,
+  NotificationsResource,
+  OffersResource,
+  OrdersResource,
+  PassportsResource,
+  PatResource,
+  PayoutResource,
+  PoliciesResource,
+  PolicyPresetsResource,
+  PolicyReturnsResource,
+  PriceHistoryResource,
+  PriceRulesResource,
+  PricingResource,
+  ProductFeedsResource,
+  ProductionResource,
+  ProductSetsResource,
+  ProfileResource,
+  ProfileShareResource,
+  PromoRulesResource,
+  ReferenceResource,
+  RentalsResource,
+  ReputationResource,
+  RestockPromptsResource,
+  ReturnsResource,
+  SalesResource,
+  SandboxResource,
+  SavedViewsResource,
+  ScanResource,
+  SellerEventsResource,
+  ShowroomResource,
+  ShowroomsResource,
+  SkuPresetsResource,
+  SourceSyncResource,
+  SourcingResource,
+  SpatialAuctionResource,
+  SpatialEmotesResource,
+  SpatialEmployeeResource,
+  SpatialPartyResource,
+  SpatialResource,
+  SpatialRoomsResource,
+  SponsoredAdsResource,
+  StallsResource,
+  StoreCampaignsResource,
+  StoreCreditResource,
+  StorefrontResource,
+  StorefrontShippingResource,
+  StorefrontSiteResource,
+  StorefrontsResource,
+  StoreGiftCardsResource,
+  StoreReviewsResource,
+  StoreSettingsCopyResource,
+  StoriesResource,
+  TaxonomyResource,
+  TaxResource,
+  TcgCompetitiveResource,
+  TcgCreatorResource,
+  TcgResource,
+  TeamResource,
+  TemplatesResource,
+  TradeBlockResource,
+  UnitsResource,
+  VariationGroupsResource,
+  VaultMarketsResource,
+  VideoRequestsResource,
+  VideoStudioResource,
+  WalletContextsResource,
+  Web3HubResource,
   Web3Resource,
-  WebhooksResource, WholesaleResource, WorkflowsResource, WorldAccountResource, WorldArcadeResource,
-  WorldAuroraResource, WorldCapabilitiesResource, WorldChestsResource, WorldContestsResource, WorldBoothsResource,
-  WorldConventionsResource, WorldCreatorResource, WorldFirefliesResource, WorldGamesResource, WorldGrailsResource,
-  WorldHallResource, WorldHomesResource, WorldHuntResource, WorldKitesResource, WorldLanternsResource,
-  WorldLiveResource, WorldManageResource, WorldPartiesResource, WorldPlacesResource, WorldProvenanceResource,
-  WorldResource, WorldSpacesResource, WorldMarketResource,
-  WorldStreetsResource, WorldTrialsResource, WorldWishesResource, WorldStaffResource, WorldWorkResource,
+  WebhooksResource,
+  WholesaleResource,
+  WorkflowsResource,
+  WorldAccountResource,
+  WorldArcadeResource,
   WorldAttendantResource,
+  WorldAuroraResource,
+  WorldBoothsResource,
+  WorldCapabilitiesResource,
+  WorldChestsResource,
+  WorldContestsResource,
+  WorldConventionsResource,
+  WorldCreatorResource,
+  WorldFirefliesResource,
+  WorldGamesResource,
+  WorldGrailsResource,
+  WorldHallResource,
+  WorldHomesResource,
+  WorldHuntResource,
+  WorldKitesResource,
+  WorldLanternsResource,
+  WorldLiveResource,
+  WorldManageResource,
+  WorldMarketResource,
+  WorldPartiesResource,
+  WorldPlacesResource,
+  WorldProvenanceResource,
+  WorldResource,
+  WorldSpacesResource,
+  WorldStaffResource,
+  WorldStreetsResource,
+  WorldTrialsResource,
+  WorldWishesResource,
+  WorldWorkResource,
 } from './resources.js';
 import { AiIntegrationsResource } from './resources/ai-integrations.js';
+import { ConnectionHealthResource } from './resources/connection-health.js';
+import { ConnectionPanelsResource } from './resources/connection-panels.js';
 import { ConversationsResource } from './resources/conversations.js';
-import { ListingAdsResource } from './resources/listing-ads.js';
-import { MarketplaceAdsResource } from './resources/marketplace-ads.js';
-import { CreatorStudioResource } from './resources/creator-exports.js';
 import { CreatorCreationsResource } from './resources/creator-creations.js';
-import { SearchResource } from './resources/search.js';
+import { CreatorStudioResource } from './resources/creator-exports.js';
 import { CrmResource } from './resources/crm.js';
-import { SupabaseResource } from './resources/supabase.js';
+import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
+import { DiscordResource } from './resources/discord.js';
+import { LinearResource } from './resources/linear.js';
+import { ListingAdsResource } from './resources/listing-ads.js';
+import { ListingPhotosResource } from './resources/listing-photos.js';
+import { ListingReadinessResource } from './resources/listing-readiness.js';
+import { ListingsCsvResource } from './resources/listings-csv.js';
+import { MarketplaceAdsResource } from './resources/marketplace-ads.js';
+import { MarketplaceFitResource } from './resources/marketplace-fit.js';
 import { PartnerResource } from './resources/partner.js';
+import { PriceDealsResource } from './resources/price-deals.js';
+import { PriceDepthResource } from './resources/price-depth.js';
+import { PriceListingsResource } from './resources/price-listings.js';
+import { PriceListsResource } from './resources/price-lists.js';
+import { SearchResource } from './resources/search.js';
+import { SellerProfileResource } from './resources/seller-profile.js';
+import { SentryResource } from './resources/sentry.js';
+import { SlackAppResource } from './resources/slack-app.js';
+import { StoreSetupResource } from './resources/store-setup.js';
+import { SupabaseResource } from './resources/supabase.js';
+import { WorkAssignmentResource } from './resources/work-assignment.js';
 
 export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncClient {
   inventory: InventoryResource;
@@ -230,6 +377,13 @@ export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncC
   /** Staff and jobs you post in the world (postings, applicants, seats, employer reputation). */ worldStaff: WorldStaffResource;
   /** The worker side: the public Job Board, applying, your seats and earnings. */ worldWork: WorldWorkResource;
   /** Your AI attendant (BYOK: it answers with your own AI key) and its usage log. */ worldAttendant: WorldAttendantResource;
+  /** Price history (retail, resale asking, resale sold; cents), your price watchlist, alert rules and "same item?" matches. */
+  priceHistory: PriceHistoryResource;
+  priceDeals: PriceDealsResource;
+  /** Price depth: typed price series, metrics, offers, sellers and canonical product facts (cents). */
+  priceDepth: PriceDepthResource;
+  priceListings: PriceListingsResource;
+  priceLists: PriceListsResource;
   /** Fireflies on the Commons lawn: everyone's catches today and yours (a firefly is caught by walking up to it in the world). */ worldFireflies: WorldFirefliesResource;
   /** Sky lanterns in the Commons: everyone's today and yours (a lantern is released at the stand in the world). */ worldLanterns: WorldLanternsResource;
   /** Kites on the Commons lawn: everyone's today and yours (a kite is flown on the lawn in the world). */ worldKites: WorldKitesResource;
@@ -482,7 +636,14 @@ export function createClient(config: ClientConfig): CrosslyClient {
     houseGames: new HouseGamesResource(http),
     worldHunt: new WorldHuntResource(http),
     worldWishes: new WorldWishesResource(http),
-    worldStaff: new WorldStaffResource(http), worldWork: new WorldWorkResource(http), worldAttendant: new WorldAttendantResource(http),
+    worldStaff: new WorldStaffResource(http),
+    worldWork: new WorldWorkResource(http),
+    worldAttendant: new WorldAttendantResource(http),
+    priceHistory: new PriceHistoryResource(http),
+    priceDeals: new PriceDealsResource(http),
+    priceDepth: new PriceDepthResource(http),
+    priceListings: new PriceListingsResource(http),
+    priceLists: new PriceListsResource(http),
     worldFireflies: new WorldFirefliesResource(http),
     worldLanterns: new WorldLanternsResource(http),
     worldKites: new WorldKitesResource(http),

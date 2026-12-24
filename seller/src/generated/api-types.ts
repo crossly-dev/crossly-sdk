@@ -32,14 +32,14 @@ export type AnalyticExperimentResponseData = {
   guardrails: AnalyticExperimentResponseDataPrimary[];
   daily: AnalyticExperimentResponseDataDaily[];
   recommendation: AnalyticExperimentResponseDataRecommendation;
-  id: string;
-  name: string;
   status: "draft" | "running" | "concluded" | "stopped";
+  id: string;
   kind: "split" | "sequential";
-  field: "description" | "category" | "shipping" | "title" | "price" | "photos" | "marketplace" | "other";
-  startedAt?: string | null;
+  name: string;
   verdict: "insufficient" | "b_better" | "a_better" | "no_difference" | "leading_b" | "leading_a";
+  field: "marketplace" | "description" | "category" | "shipping" | "title" | "price" | "photos" | "other";
   primaryMetric: "sale" | "favorite_rate" | "view_to_offer_rate" | "views_per_day" | "favorites_per_day" | "offers_per_day";
+  startedAt?: string | null;
   daysRunning: number;
   winnerLabel?: string | null;
 };
@@ -175,7 +175,7 @@ export type CodeName = {
 };
 
 export type ColourPattern = {
-  colour: "yellow" | "blue" | "green" | "pink" | "purple" | "charcoal" | "red" | "orange" | "teal" | "cream";
+  colour: "charcoal" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink" | "cream";
   pattern: "check" | "stripe" | "solid" | "scallop";
 } | null;
 
@@ -345,7 +345,7 @@ export type CreateAiCopyRequest = {
   kind: string;
   facts?: { [key: string]: unknown };
   current?: string | null;
-  tone?: "minimal" | "friendly" | "professional" | "playful" | null;
+  tone?: "friendly" | "professional" | "minimal" | "playful" | null;
   variants?: number;
   maxChars?: number;
 };
@@ -582,7 +582,7 @@ export type CreateAnalyticGoalResponseData = {
   id: string;
   /** The store the goal belongs to; null before the seller has a store (it becomes the default store's). */
   storefrontId?: string | null;
-  metric: "listings_created" | "profit" | "revenue" | "units_sold" | "sell_through";
+  metric: "profit" | "revenue" | "units_sold" | "listings_created" | "sell_through";
   period: "week" | "month" | "quarter" | "year";
   /** In the metric's unit: cents, a count, or a fraction 0-1 for sell_through. */
   targetValue: number;
@@ -658,7 +658,7 @@ export type CreateApprovalDecideResponseData = {
   proposed?: CreateApprovalDecideResponseDataOneOfProposed;
   state: "pending" | "decided";
   /** Null while pending. */
-  outcome?: "expired" | "rejected" | "approved" | null;
+  outcome?: "expired" | "approved" | "rejected" | null;
   /** The source's own status word (pending, approved, skipped, asked, dismissed, …). */
   sourceStatus: string;
   createdAt: string;
@@ -744,7 +744,7 @@ export type CreateAutomaticDiscountPreviewRequestDraft = {
   active?: boolean;
 };
 
-export type CreateAutomaticDiscountPreviewRequestDraftChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type CreateAutomaticDiscountPreviewRequestDraftChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type CreateAutomaticDiscountPreviewResponse = {
   data: CreateAutomaticDiscountPreviewResponseData;
@@ -779,7 +779,7 @@ export type CreateAutomaticDiscountRequest = {
   active?: boolean;
 };
 
-export type CreateAutomaticDiscountRequestChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type CreateAutomaticDiscountRequestChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type CreateAutomaticDiscountRequestExclusions = {
   saleItems?: boolean;
@@ -1148,7 +1148,7 @@ export type CreateBrandingDropPublishResponseDataConfigAccess = {
   regionsBlocked?: string[] | null;
 };
 
-export type CreateBrandingDropPublishResponseDataConfigAccessModesItem = "public" | "followers" | "loyalty_tier" | "wholesale_buyers" | "token_holders" | "invite" | "verified_buyers";
+export type CreateBrandingDropPublishResponseDataConfigAccessModesItem = "public" | "loyalty_tier" | "followers" | "wholesale_buyers" | "token_holders" | "invite" | "verified_buyers";
 
 export type CreateBrandingDropPublishResponseDataConfigFormat = {
   kind: "timed" | "auction" | "waitlist" | "limited_stock" | "limited_time" | "first_come" | "raffle" | "preorder" | "dutch" | "waves";
@@ -1327,20 +1327,20 @@ export type CreateBrandingEventCancelResponse = {
 };
 
 export type CreateBrandingEventCancelResponseData = {
-  id: string;
-  createdAt: string;
-  updatedAt: string;
+  config: { [key: string]: unknown };
   description?: string | null;
   status: string;
+  id: string;
+  kind: string;
+  createdAt: string;
+  updatedAt: string;
   slug: string;
   storefrontId?: string | null;
-  kind: string;
-  capacity?: number | null;
   title: string;
+  capacity?: number | null;
   endsAt?: string | null;
   cancelledAt?: string | null;
   seriesId?: string | null;
-  config: { [key: string]: unknown };
   sellerUserId: string;
   coverImageUrl?: string | null;
   viewCount: number;
@@ -1428,7 +1428,7 @@ export type CreateBreakSpotHitRequest = {
 
 export type CreateBulkBatchIdentifyRequest = {
   /** Omit = the batch's route. Given = also stored as the batch's route when itemIds is omitted. */
-  route?: "magic" | "market" | "auto";
+  route?: "magic" | "auto" | "market";
   /** Omit = every item not yet identified. */
   itemIds?: string[];
   magicMode?: "off" | "auto" | "review_all";
@@ -1450,7 +1450,7 @@ export type CreateBulkBatchItemBulkRequestPatch = {
   costBasisCents?: number | null;
   condition?: string | null;
   status?: "skipped" | "resolved";
-  identifyRoute?: "magic" | "market" | "auto" | null;
+  identifyRoute?: "magic" | "auto" | "market" | null;
 };
 
 export type CreateBulkBatchItemRequest = {
@@ -1459,25 +1459,25 @@ export type CreateBulkBatchItemRequest = {
   backImageUrl?: string;
   /** A guided /scan capture this item came from. */
   scanCaptureId?: string;
-  identifyRoute?: "magic" | "market" | "auto";
+  identifyRoute?: "magic" | "auto" | "market";
   title?: string;
   /** Omit to append at the end. */
   position?: number;
 };
 
 export type CreateBulkBatchItemResponse = {
+  condition?: string | null;
+  error?: string | null;
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
-  variantId?: string | null;
+  title?: string | null;
   quantity: number;
-  condition?: string | null;
   grading?: CreateBulkBatchItemResponseGrading;
   costBasisCents?: number | null;
-  title?: string | null;
   listingId?: string | null;
+  variantId?: string | null;
   batchId: string;
-  error?: string | null;
   position: number;
   identifyRoute?: string | null;
   sourceImageUrl: string;
@@ -2354,7 +2354,7 @@ export type CreateConnectionSettingActionResponseData = {
 };
 
 export type CreateConnectionStoreAttachRequest = {
-  kind: "api" | "cookie";
+  kind: "cookie" | "api";
   connectionId: string;
   /** Another of the owner's stores instead of the request's (owner only). */
   storefrontId?: string;
@@ -2369,7 +2369,7 @@ export type CreateConnectionStoreAttachResponseData = {
 };
 
 export type CreateConnectionStoreCopyRequest = {
-  kind: "api" | "cookie";
+  kind: "cookie" | "api";
   connectionId: string;
   storefrontIds: string[];
 };
@@ -2668,10 +2668,10 @@ export type CreateCreatorCardGamePublishResponse = {
 };
 
 export type CreateCreatorCardGamePublishResponseData = {
+  check: ListCreatorCardGamesItemCheck;
   id: string;
   name: string;
   updatedAt: string;
-  check: ListCreatorCardGamesItemCheck;
   publishedAt?: string | null;
   submitted: CreateCreatorCardGamePublishResponseDataSubmitted;
   gameId: string;
@@ -2700,10 +2700,10 @@ export type CreateCreatorCardSetPublishResponse = {
 };
 
 export type CreateCreatorCardSetPublishResponseData = {
+  check: CreatorCardSetResponseDataCheck;
   id: string;
   name: string;
   updatedAt: string;
-  check: CreatorCardSetResponseDataCheck;
   publishedAt?: string | null;
   submitted: CreateCreatorCardGamePublishResponseDataSubmitted;
   gameId: string;
@@ -3420,11 +3420,11 @@ export type CreateDeveloperAppResponseData = {
   clientSecret?: string | null;
   clientId: string;
   storeName: string;
+  description?: string | null;
   id: string;
   name: string;
   createdAt: string;
   revokedAt?: string | null;
-  description?: string | null;
   verifiedAt?: string | null;
   scopes: string[];
   slug?: string | null;
@@ -3525,7 +3525,7 @@ export type CreateDiscountCodeRequestRulesBxgy = {
   maxApplications?: number | null;
 } | null;
 
-export type CreateDiscountCodeRequestRulesChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type CreateDiscountCodeRequestRulesChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type CreateDiscountCodeRequestRulesDisplay = {
   badge?: boolean;
@@ -3670,7 +3670,7 @@ export type CreateEmailEventPushResponseData = {
   /** The ledger row (null when the sender is no marketplace: nothing kept). */
   ledgerId?: string | null;
   /** What the pipeline did: actioned / notified / logged / needs_review / unmatched / ignored / … */
-  status: "failed" | "rejected" | "ignored" | "dismissed" | "logged" | "ambiguous" | "notified" | "duplicate" | "unmatched" | "needs_review" | "actioned";
+  status: "failed" | "rejected" | "ignored" | "dismissed" | "logged" | "ambiguous" | "duplicate" | "notified" | "unmatched" | "needs_review" | "actioned";
   /** Crossly had this email already (pressed twice, or a mailbox / forward got it first). */
   duplicate: boolean;
   messageId: string;
@@ -3798,7 +3798,7 @@ export type CreateEventPolicyDecisionConfirmResponseData = {
 };
 
 export type CreateEventRequest = {
-  kind: "sale" | "other" | "drop" | "live_show" | "party" | "launch" | "pack_break" | "scavenger_hunt" | "convention" | "meetup" | "pop_up" | "workshop";
+  kind: "sale" | "other" | "party" | "drop" | "live_show" | "launch" | "pack_break" | "scavenger_hunt" | "convention" | "meetup" | "pop_up" | "workshop";
   title: string;
   startsAt: string;
   publish?: boolean;
@@ -3928,7 +3928,7 @@ export type CreateFieldRuleRequestConditions = {
 };
 
 export type CreateFieldRuleRequestConditionsItems = {
-  field: "brand" | "description" | "category" | "sku" | "condition" | "size" | "material" | "color" | "title" | "price" | "tag";
+  field: "condition" | "description" | "brand" | "category" | "title" | "price" | "size" | "tag" | "sku" | "material" | "color";
   op: "in" | "matches" | "eq" | "gt" | "gte" | "lt" | "lte" | "between" | "contains" | "not_contains" | "starts_with" | "ends_with" | "not_in" | "is_empty" | "equals" | "not_equals" | "is_not_empty";
   /** Text, a number (price, in DOLLARS), or a list for in / not_in. */
   value?: unknown;
@@ -4433,7 +4433,7 @@ export type CreateGroupBuyRequest = {
   goalMiss?: "cancel" | "proceed" | "extend_once";
   /** Days added once by `extend_once`. */
   extendDays?: number;
-  visibility?: "link" | "public" | "followers" | "loyalty_tier";
+  visibility?: "link" | "public" | "loyalty_tier" | "followers";
   visibilityTierId?: string | null;
   placement?: CreateGroupBuyRequestPlacement;
   shareCopy?: string | null;
@@ -4565,13 +4565,13 @@ export type CreateInboxCannedResponseResponse = {
 };
 
 export type CreateInboxCannedResponseResponseCannedResponse = {
+  body: string;
   id: string;
   name: string;
   createdAt: string;
   userId: string;
-  sortOrder: number;
   title?: string | null;
-  body: string;
+  sortOrder: number;
   surface: string;
 };
 
@@ -4663,6 +4663,7 @@ export type CreateInboxSendOfferResponse = {
 };
 
 export type CreateInboxSendOfferResponseMessage = {
+  body?: string | null;
   id: string;
   videoUrl?: string | null;
   offerAmount?: string | null;
@@ -4670,7 +4671,6 @@ export type CreateInboxSendOfferResponseMessage = {
   conversationId: string;
   platformMessageId?: string | null;
   sender: string;
-  body?: string | null;
   authorUserId?: string | null;
   attachments?: string[] | null;
   sentAt: string;
@@ -4946,7 +4946,7 @@ export type CreateInventoryCsvImportResponseProblems = {
 
 export type CreateInventoryCsvImportResponseRows = {
   line: number;
-  action: "over" | "update" | "create";
+  action: "update" | "over" | "create";
   /** Set after a commit: the item written. On a dry run, only for an update of an item already on file. */
   itemId?: string | null;
   /** Set after a commit, on a create: the draft listing that holds the row's price. */
@@ -4974,7 +4974,7 @@ export type CreateInventoryLabelPrintRequest = {
   pdfOnly?: boolean;
 };
 
-export type CreateInventoryLabelPrintRequestFieldsItem = "location" | "sku" | "size" | "title" | "price";
+export type CreateInventoryLabelPrintRequestFieldsItem = "location" | "title" | "price" | "size" | "sku";
 
 export type CreateInventoryLabelPrintResponse = {
   data: CreateInventoryLabelPrintResponseData;
@@ -5279,7 +5279,7 @@ export type CreateListingBulkAttachShowResponse = {
 };
 
 export type CreateListingBulkAttachShowResponseData = {
-  source: "whatnot" | "crossly";
+  source: "crossly" | "whatnot";
   showId?: string | null;
   mode: "lineup" | "reserved_for_live" | "flash_sale";
   attached: number;
@@ -5528,7 +5528,7 @@ export type CreateListingBulkDelistPreviewResponse = {
 export type CreateListingBulkDelistPreviewResponseMarketplaces = {
   platform: string;
   activeCount: number;
-  accountStatus: "active" | "unknown" | "needs_reauth";
+  accountStatus: "unknown" | "active" | "needs_reauth";
 };
 
 export type CreateListingBulkDuplicateRequest = {
@@ -5673,7 +5673,7 @@ export type CreateListingBulkUpdatePreviewRequestUpdatesColors = {
 };
 
 export type CreateListingBulkUpdatePreviewRequestUpdatesCondition = {
-  set: "new" | "good" | "like_new" | "fair" | "poor" | "refurbished" | null;
+  set: "new" | "fair" | "good" | "refurbished" | "like_new" | "poor" | null;
 };
 
 /** A standard footer: `append` it (once) to every description, or `remove` it. */
@@ -5700,9 +5700,9 @@ export type CreateListingBulkUpdatePreviewRequestUpdatesPackage = {
 /** One marketplace's own price. */
 export type CreateListingBulkUpdatePreviewRequestUpdatesPlatformPrice = {
   platform: string;
-  op: "amount" | "set" | "percent" | "from_rule";
+  op: "set" | "amount" | "percent" | "from_rule";
   value?: number;
-  rounding?: "none" | "up" | "down";
+  rounding?: "up" | "down" | "none";
 };
 
 /** Apply a saved Return / Shipping / Payment policy preset (`set`, its id), or `clear` one kind's pick. */
@@ -5714,7 +5714,7 @@ export type CreateListingBulkUpdatePreviewRequestUpdatesPolicyPresetId = {
 export type CreateListingBulkUpdatePreviewRequestUpdatesPrice = {
   action: "set" | "drop_percent" | "drop_amount" | "raise_percent" | "raise_amount";
   value: number;
-  rounding?: "none" | "up" | "down";
+  rounding?: "up" | "down" | "none";
 };
 
 /**
@@ -5740,7 +5740,7 @@ export type CreateListingBulkUpdatePreviewRequestUpdatesTags = {
 };
 
 export type CreateListingBulkUpdatePreviewRequestUpdatesTitle = {
-  action: "set" | "remove" | "insert_start" | "insert_end" | "find_replace";
+  action: "remove" | "set" | "insert_start" | "insert_end" | "find_replace";
   value?: string;
   find?: string;
   replace?: string;
@@ -5867,14 +5867,17 @@ export type CreateListingByIdResponseItems = {
   effectiveColor: string[];
   effectiveTags: string[];
   platformListings: { [key: string]: unknown }[];
+  condition?: string | null;
+  tags: string[];
+  description?: string | null;
+  status: string;
+  pattern?: string | null;
   id: string;
   brand?: string | null;
   name?: string | null;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  description?: string | null;
-  status: string;
   /** ISO display currency for `price` (GBP for a UK-eBay store). NULL = USD. */
   currency?: string | null;
   /**
@@ -5894,23 +5897,22 @@ export type CreateListingByIdResponseItems = {
    */
   source: string;
   images?: string[] | null;
+  title?: string | null;
+  price?: string | null;
+  size?: string | null;
+  department?: string | null;
   sku?: string | null;
   quantity: number;
   quantityAvailable: number;
-  condition?: string | null;
-  size?: string | null;
   /** Migration 0179 — see the matching fields on inventory_items above. */
   material?: string | null;
   style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
   gender?: string | null;
   itemType?: string | null;
   sizeSystem?: string | null;
   color: string[];
   /** Optional single product video (R2/CDN URL). Shown on the Crossly buyer page. */
   videoUrl?: string | null;
-  tags: string[];
   /**
    * Third-party grading, when the item is slabbed. Migration 0277.
    *
@@ -5957,9 +5959,7 @@ export type CreateListingByIdResponseItems = {
    */
   assigneeMemberId?: string | null;
   inventoryItemId?: string | null;
-  title?: string | null;
   descriptionHtml?: string | null;
-  price?: string | null;
   /**
    * URLs among images/videoUrl that a generative model made (0495). The shop's
    * AI tag fires while any of them is still on the listing.
@@ -6149,7 +6149,7 @@ export type CreateListingChangeSetRevertResponseData = {
 
 export type CreateListingChangeSetRevertResponseDataSkipped = {
   listingId: string;
-  field: "brand" | "description" | "category" | "images" | "sku" | "quantity" | "condition" | "size" | "color" | "tags" | "title" | "price";
+  field: "condition" | "tags" | "description" | "brand" | "category" | "images" | "title" | "price" | "size" | "sku" | "quantity" | "color";
 };
 
 export type CreateListingCheckDuplicateRequest = {
@@ -6188,7 +6188,7 @@ export type CreateListingCheckDuplicateResponseMatches = {
   inventoryItemId?: string | null;
   title: string;
   imageUrl?: string | null;
-  matchType: "title" | "image";
+  matchType: "image" | "title";
   /** 0–1 confidence. Image matches report 1; title matches the similarity. */
   score: number;
 };
@@ -6391,7 +6391,7 @@ export type CreateListingEventRequestOneOfChanges = {
 
 export type CreateListingEventResponse = {
   eventId: string;
-  status: "applied" | "rejected" | "stale" | "duplicate";
+  status: "stale" | "rejected" | "applied" | "duplicate";
   listingId?: string | null;
   /** Set when an item.sold created (or found) a sale. */
   saleId?: string | null;
@@ -6896,7 +6896,7 @@ export type CreateListingProposalApplyResponseDataProposal = {
   updatedAt: string;
 };
 
-export type CreateListingProposalApplyResponseDataProposalFieldsItem = "description" | "tags" | "title" | "specifics";
+export type CreateListingProposalApplyResponseDataProposalFieldsItem = "tags" | "description" | "title" | "specifics";
 
 export type CreateListingProposalRegenerateRequest = {
   instructions: string;
@@ -6916,11 +6916,11 @@ export type CreateListingProposalRequestGenerate = {
   instructions?: string;
 };
 
-export type CreateListingProposalRequestGenerateFieldsItem = "description" | "tags" | "title" | "specifics";
+export type CreateListingProposalRequestGenerateFieldsItem = "tags" | "description" | "title" | "specifics";
 
 export type CreateListingProposalRequestItems = {
   listingId: string;
-  field: "brand" | "description" | "condition" | "size" | "tags" | "title" | "price" | "colors";
+  field: "condition" | "tags" | "description" | "brand" | "title" | "price" | "size" | "colors";
   after: unknown;
 };
 
@@ -6981,7 +6981,7 @@ export type CreateListingRequest = {
   itemSpecifics?: { [key: string]: unknown };
   /** Refuse (422) instead of warn when a required aspect is missing. */
   strictItemSpecifics?: boolean;
-  condition?: "new" | "good" | "like_new" | "fair" | "poor" | "refurbished";
+  condition?: "new" | "fair" | "good" | "refurbished" | "like_new" | "poor";
   brand?: string;
   /**
    * Per-marketplace overrides, e.g. { ebay: { conditionId: '3000' }, poshmark: { brand: 'Nike' } }; `photos`
@@ -7265,7 +7265,7 @@ export type CreateListingWordRuleResponseData = {
   builtIn: boolean;
 };
 
-export type CreateListingWordRuleResponseDataFieldsItem = "brand" | "description" | "tags" | "title";
+export type CreateListingWordRuleResponseDataFieldsItem = "tags" | "description" | "brand" | "title";
 
 export type CreateLiveDestinationRequest = {
   platform: "custom" | "facebook" | "instagram" | "tiktok" | "youtube";
@@ -7641,14 +7641,14 @@ export type CreateMagicScanRequest = {
   hint?: string;
   matchMode?: "off" | "auto" | "review_all";
   photos?: CreateMagicScanRequestOneOfPhotos[];
-  condition?: "new" | "good" | "like_new" | "fair" | "poor";
+  condition?: "new" | "fair" | "good" | "like_new" | "poor";
   imageUrl?: string;
   retailUrl?: string;
 };
 
 export type CreateMagicScanRequestOneOfPhotos = {
   url: string;
-  role: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw";
+  role: "label" | "top" | "tag" | "detail" | "box" | "front" | "side" | "back" | "sole" | "flaw";
 };
 
 export type CreateMagicScanResponse = {
@@ -7688,11 +7688,20 @@ export type CreateMagicScanResponse = {
    */
   possibleDuplicates: CreateMagicScanResponsePossibleDuplicates[];
   /** What kind of thing it is (scan/item-kind.ts), from the reference title and the standing look-alike's category. */
-  kind: "other" | "media" | "home" | "bag" | "electronics" | "trading_card" | "clothing" | "shoes" | "collectible" | "book";
+  kind: "other" | "media" | "home" | "collectible" | "bag" | "electronics" | "trading_card" | "clothing" | "shoes" | "book";
   /** The photos worth taking for this kind, in shooting order, each marked when the seller already sent one. */
   photoSlots: CreateMagicScanResponsePhotoSlots[];
   condition: CreateMagicScanResponseCondition;
   readText: CreateMagicScanResponseReadText;
+  /**
+   * What the item should be priced at, one entry per pricing path, each marked with its source (price-buckets.ts):
+   *   `live_comps`     — the median of this scan's live comp fanout (always present when the fanout priced anything)
+   *   `pooled_history` — the pooled price-history (bank) resale median for the catalogue product the scan's identifier
+   *                      resolved to, surfaced BESIDE the live median, never instead of it (scan/run.ts resolveBankPrice)
+   * Additive: absent on runs cached before this field existed and empty when nothing could be priced. The live path is
+   * never dropped, so a consumer that wants one number can keep reading the `live_comps` entry exactly as before.
+   */
+  priceSuggestions?: CreateMagicScanResponsePriceSuggestions[] | null;
   cached: boolean;
   /**
    * Monthly vision calls (vision-quota.ts) this scan spent: the seller's Activity Log shows them as credits used.
@@ -7704,7 +7713,7 @@ export type CreateMagicScanResponse = {
 
 /** The item's condition: the seller's answer, else explicit printed text, else `ask`. */
 export type CreateMagicScanResponseCondition = {
-  value?: "new" | "good" | "like_new" | "fair" | "poor" | null;
+  value?: "new" | "fair" | "good" | "like_new" | "poor" | null;
   /** 'seller' = the request said; 'photo_text' = printed text in a photo said so outright; 'none' = nobody said. */
   source: "seller" | "none" | "photo_text";
   /** True when the client should ask the seller. */
@@ -7814,12 +7823,12 @@ export type CreateMagicScanResponsePhotoIdentifier = {
 } | null;
 
 export type CreateMagicScanResponsePhotoIdentifierIdentifier = {
-  namespace: "discogs" | "tcgplayer" | "gtin" | "style_code" | "lego_set" | "asin";
+  namespace: "gtin" | "style_code" | "lego_set" | "tcgplayer" | "discogs" | "asin";
   value: string;
 };
 
 export type CreateMagicScanResponsePhotoSlots = {
-  role: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw";
+  role: "label" | "top" | "tag" | "detail" | "box" | "front" | "side" | "back" | "sole" | "flaw";
   /** A stable key the client maps to a translated sentence: `<kind>.<role>` (`default.<role>` for the generic set). */
   why: string;
   /** The seller already uploaded a photo in this role. */
@@ -7841,7 +7850,7 @@ export type CreateMagicScanResponsePossibleDuplicates = {
   inventoryItemId?: string | null;
   title: string;
   imageUrl?: string | null;
-  matchType: "title" | "image";
+  matchType: "image" | "title";
   /** 0–1 confidence. Image matches report 1; title matches the similarity. */
   score: number;
   /**
@@ -7860,6 +7869,16 @@ export type CreateMagicScanResponsePossibleDuplicates = {
    * second group beside the first or a silent no-op.
    */
   variationGroupId?: string | null;
+};
+
+export type CreateMagicScanResponsePriceSuggestions = {
+  source: "live_comps" | "pooled_history";
+  medianCents: number;
+  /** The spread behind the median, when the source reports one (the bank's active-only fallback has none). */
+  lowCents?: number | null;
+  highCents?: number | null;
+  /** How many comps / sales the median is drawn from. */
+  sampleSize: number;
 };
 
 /** What was read off the photos (api-kit lib/photo-text.ts) and which of it went into the match. */
@@ -7881,7 +7900,7 @@ export type CreateMagicScanResponseReadTextLines = {
   text: string;
   confidence: number;
   /** The role of the photo the line was read from, when the seller gave one. */
-  role?: "label" | "detail" | "top" | "tag" | "box" | "front" | "side" | "back" | "sole" | "flaw" | null;
+  role?: "label" | "top" | "tag" | "detail" | "box" | "front" | "side" | "back" | "sole" | "flaw" | null;
 };
 
 /**
@@ -7946,7 +7965,7 @@ export type CreateMagicScanResponseTopHits = {
   /** Condition text the platform reported, for the pricing buckets. */
   condition?: string | null;
   /** That text classed (scan/condition.ts); 'unknown' when the platform stated none. Absent on older runs. */
-  conditionClass?: "unknown" | "new" | "used" | null;
+  conditionClass?: "new" | "used" | "unknown" | null;
   /** That text as the seller should read it ("Pre-owned", "New with tags", "Used, good"); absent when none was stated. */
   conditionLabel?: string | null;
   /**
@@ -7997,7 +8016,7 @@ export type CreateMagicScanSynthesizeResponsePayload = {
    * heuristic synth maps eBay/Mercari/Poshmark condition strings into
    * this canonical form so the UI's <Select> finds a match.
    */
-  condition?: "new" | "good" | "like_new" | "fair" | "poor" | "refurbished" | null;
+  condition?: "new" | "fair" | "good" | "refurbished" | "like_new" | "poor" | null;
   grading?: CreateBulkBatchItemResponseGrading;
   color?: string | null;
   material?: string | null;
@@ -8352,9 +8371,9 @@ export type CreateMeTemplateRenderResponse = {
   missingTokens: CreateMeTemplateRenderResponseMissingTokensItem[];
 };
 
-export type CreateMeTemplateRenderResponseMissingTokensItem = "date" | "brand" | "category" | "month" | "sku" | "condition" | "size" | "material" | "style" | "color" | "price" | "year" | "model" | "item_name";
+export type CreateMeTemplateRenderResponseMissingTokensItem = "condition" | "date" | "brand" | "category" | "month" | "price" | "size" | "year" | "sku" | "material" | "style" | "color" | "model" | "item_name";
 
-export type CreateMeTemplateRenderResponseTokensUsedItem = "date" | "brand" | "category" | "month" | "sku" | "condition" | "size" | "material" | "style" | "color" | "price" | "year" | "model" | "item_name";
+export type CreateMeTemplateRenderResponseTokensUsedItem = "condition" | "date" | "brand" | "category" | "month" | "price" | "size" | "year" | "sku" | "material" | "style" | "color" | "model" | "item_name";
 
 export type CreateMeTemplateRequest = {
   scope?: "description" | "listing";
@@ -8365,7 +8384,7 @@ export type CreateMeTemplateRequest = {
   title?: string | null;
   titleVariants?: string[] | null;
   brand?: string | null;
-  condition?: "new" | "good" | "like_new" | "fair" | "poor" | null;
+  condition?: "new" | "fair" | "good" | "like_new" | "poor" | null;
   color?: string | null;
   material?: string | null;
   size?: string | null;
@@ -8513,10 +8532,10 @@ export type CreateNftMarketListingResponse = {
 };
 
 export type CreateNftMarketListingResponseListing = {
+  status: string;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   soldAt?: string | null;
   buyerUserId?: string | null;
   priceCents: number;
@@ -8529,7 +8548,7 @@ export type CreateNftMarketListingResponseListing = {
 };
 
 export type CreateNotificationIntegrationRequest = {
-  provider: "discord" | "slack" | "webhook";
+  provider: "webhook" | "discord" | "slack";
   name: string;
   enabled?: boolean;
   config?: { [key: string]: unknown };
@@ -8537,7 +8556,7 @@ export type CreateNotificationIntegrationRequest = {
 
 export type CreateNotificationIntegrationResponse = {
   id: string;
-  kind: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
+  kind: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
 };
 
 export type CreateNotificationIntegrationTestResponse = {
@@ -8616,7 +8635,7 @@ export type CreateOfferRuleRequestConfigExclusions = {
   titleContains?: string[];
 };
 
-export type CreateOfferRuleRequestConfigExclusionsConditionsItem = "new" | "good" | "like_new" | "fair" | "poor" | "refurbished";
+export type CreateOfferRuleRequestConfigExclusionsConditionsItem = "new" | "fair" | "good" | "refurbished" | "like_new" | "poor";
 
 export type CreateOfferRuleRequestConfigFollowUps = {
   afterHours: number;
@@ -8665,7 +8684,7 @@ export type CreateOfferRuleResponseDataConfigExclusions = {
   titleContains: string[];
 };
 
-export type CreateOfferRuleResponseDataConfigExclusionsConditionsItem = "new" | "good" | "like_new" | "fair" | "poor" | "refurbished";
+export type CreateOfferRuleResponseDataConfigExclusionsConditionsItem = "new" | "fair" | "good" | "refurbished" | "like_new" | "poor";
 
 export type CreateOfferRuleRunNowRequest = {
   confirm?: boolean;
@@ -8860,8 +8879,6 @@ export type CreateOrderCancelResponse = {
   /** The marketplace outcome, or already_cancelled when the order was cancelled before this call. */
   platformCancel: "sent" | "failed" | "queued" | "relayed" | "unsupported" | "no_platform_order_id" | "recorded_only" | "already_cancelled";
   refund?: CreateOrderCancelResponseRefund;
-  platform: string;
-  orderId: string;
   /**
    * The platform's error, VERBATIM. Deliberately not summarised — the
    * marketplace names what it objected to, and summarising throws that away.
@@ -8870,6 +8887,8 @@ export type CreateOrderCancelResponse = {
    * between the probe and the cancel), and this is how it gets diagnosed.
    */
   error?: string | null;
+  platform: string;
+  orderId: string;
   /** Cookie track only. */
   jobId?: string | null;
   /** True unless the cancel was relayed to the managing app (then false until it completes). */
@@ -8945,7 +8964,7 @@ export type CreateOrderEventResponse = {
 
 export type CreateOrderEventResponseData = {
   eventId: string;
-  status: "applied" | "rejected" | "stale" | "duplicate";
+  status: "stale" | "rejected" | "applied" | "duplicate";
   orderId?: string | null;
   /** The open command this event completed, when there was one. */
   completedCommandId?: string | null;
@@ -9148,10 +9167,10 @@ export type CreateOrderPickupResponse = {
 };
 
 export type CreateOrderPickupResponseData = {
+  status: string;
   id: string;
   createdAt: string;
   userId: string;
-  status: string;
   carrier: string;
   confirmation?: string | null;
   instructions?: string | null;
@@ -9728,7 +9747,7 @@ export type CreatePlatformAccountRefreshStatusResponseResults = {
 };
 
 export type CreatePolicyPresetRequest = {
-  kind: "shipping" | "pricing" | "return" | "payment";
+  kind: "shipping" | "return" | "payment" | "pricing";
   name: string;
   /** Absent or {} = a copy of the current default of this kind (else a starter policy). */
   policy?: { [key: string]: unknown };
@@ -9741,13 +9760,13 @@ export type CreatePolicyPresetResponse = {
   incomplete: boolean;
   listingCount: number;
   id: string;
+  kind: string;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
   isDefault: boolean;
   storefrontId?: string | null;
-  kind: string;
   revision: number;
   hasDomesticRules: boolean;
 };
@@ -9763,6 +9782,53 @@ export type CreatePolicyReturnReceivedResponse = {
 export type CreatePolicyReturnReceivedResponseData = {
   refundCents: number;
   storeCreditCents?: number | null;
+};
+
+export type CreatePriceListImportRequest = {
+  text?: string;
+  lines?: string[];
+  listId?: string;
+  targetPriceCents?: number;
+};
+
+export type CreatePriceListImportResponse = {
+  results: CreatePriceListImportResponseResults[];
+  summary: CreatePriceListImportResponseSummary;
+  /** Watches put in the chosen list (0 without a list). */
+  listed: number;
+};
+
+export type CreatePriceListImportResponseResults = {
+  /** 0-based position among the non-empty entries. */
+  index: number;
+  line: string;
+  status: "error" | "limit" | "not_found" | "exists" | "added" | "invalid";
+  watchId?: string | null;
+  key?: string | null;
+  /** Present for `invalid`. */
+  reason?: "not_https" | "unsupported_link" | "not_recognized" | "bad_barcode" | "duplicate" | null;
+};
+
+export type CreatePriceListImportResponseSummary = {
+  added: number;
+  exists: number;
+  failed: number;
+};
+
+export type CreatePriceListRequest = {
+  name: string;
+};
+
+export type CreatePriceListWatchRequest = {
+  watchIds: string[];
+};
+
+export type CreatePriceListWatchResponse = {
+  added: number;
+};
+
+export type CreatePriceMatchRequest = {
+  decision: "confirm" | "reject";
 };
 
 export type CreatePriceRulePreviewItem = {
@@ -9806,6 +9872,21 @@ export type CreatePriceRulePreviewResponse = {
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
+};
+
+export type CreatePriceWatchRequest = {
+  key?: string;
+  productId?: string;
+  targetPriceCents?: number | null;
+  note?: string | null;
+};
+
+export type CreatePriceWatchResponse = {
+  id: string;
+  productId: string;
+  targetPriceCents?: number | null;
+  note?: string | null;
+  created: boolean;
 };
 
 export type CreatePrintMailCredentialRequest = {
@@ -9997,9 +10078,9 @@ export type CreateProductFeedRequestFilters = {
   listedWithinDays?: number;
 };
 
-export type CreateProductFeedRequestFiltersConditionsItem = "new" | "refurbished" | "used";
+export type CreateProductFeedRequestFiltersConditionsItem = "new" | "used" | "refurbished";
 
-export type CreateProductFeedRequestFiltersStatusesItem = "in_stock" | "out_of_stock" | "on_sale";
+export type CreateProductFeedRequestFiltersStatusesItem = "out_of_stock" | "in_stock" | "on_sale";
 
 export type CreateProductFeedRequestSettings = {
   fallbackBrand?: string | null;
@@ -10085,7 +10166,7 @@ export type CreateProductSetRequestFilters = {
   maxPrice?: number;
   listedOn?: string[];
   notListedOn?: string[];
-  stock?: "in_stock" | "out_of_stock";
+  stock?: "out_of_stock" | "in_stock";
   minQuantity?: number;
   maxQuantity?: number;
   minAgeDays?: number;
@@ -10108,7 +10189,7 @@ export type CreateProductionCandidateAcceptRequestSpec = {
   category: "other" | "tee" | "hoodie" | "outerwear" | "headwear" | "pants" | "pins" | "jewelry" | "bag" | "socks" | "belt" | "eyewear" | "sneakers" | "slides" | "figure_resin" | "figure_vinyl" | "trading_cards";
   materialTier: "standard" | "premium" | "luxury";
   complexity: "simple" | "moderate" | "complex";
-  packaging: "box" | "poly" | "premium_box";
+  packaging: "poly" | "box" | "premium_box";
   customHardware?: boolean;
 } | null;
 
@@ -10117,10 +10198,10 @@ export type CreateProductionCandidateAcceptResponse = {
 };
 
 export type CreateProductionCandidateAcceptResponseCandidate = {
+  status: string;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   retailPriceCents?: number | null;
   acceptedAt?: string | null;
   completedAt?: string | null;
@@ -10185,7 +10266,7 @@ export type CreateProductionDesignSpecRequest = {
   category: "other" | "tee" | "hoodie" | "outerwear" | "headwear" | "pants" | "pins" | "jewelry" | "bag" | "socks" | "belt" | "eyewear" | "sneakers" | "slides" | "figure_resin" | "figure_vinyl" | "trading_cards";
   materialTier: "standard" | "premium" | "luxury";
   complexity: "simple" | "moderate" | "complex";
-  packaging: "box" | "poly" | "premium_box";
+  packaging: "poly" | "box" | "premium_box";
   customHardware?: boolean;
 };
 
@@ -10243,7 +10324,7 @@ export type CreateProductionDesignSpecResponsePrefsSpec = {
   category: "other" | "tee" | "hoodie" | "outerwear" | "headwear" | "pants" | "pins" | "jewelry" | "bag" | "socks" | "belt" | "eyewear" | "sneakers" | "slides" | "figure_resin" | "figure_vinyl" | "trading_cards";
   materialTier: "standard" | "premium" | "luxury";
   complexity: "simple" | "moderate" | "complex";
-  packaging: "box" | "poly" | "premium_box";
+  packaging: "poly" | "box" | "premium_box";
   /** Custom hardware / molds (zippers, buckles, outsoles…) — bumps tooling. */
   customHardware?: boolean | null;
 } | null;
@@ -10900,7 +10981,7 @@ export type CreateSavedViewRequest = {
   viewMode?: string | null;
   layout?: CreateSavedViewRequestLayout;
   isDefault?: boolean;
-  visibility?: "private" | "store";
+  visibility?: "store" | "private";
   pinned?: boolean;
 };
 
@@ -10911,7 +10992,7 @@ export type CreateSavedViewRequestLayout = {
   mobileMeta?: CreateSavedViewRequestLayoutMobileMetaItem[];
 } | null;
 
-export type CreateSavedViewRequestLayoutMobileMetaItem = "updated_at" | "sku" | "quantity" | "tags" | "labels" | "days_listed" | "quality" | "engagement";
+export type CreateSavedViewRequestLayoutMobileMetaItem = "tags" | "updated_at" | "labels" | "sku" | "quantity" | "days_listed" | "quality" | "engagement";
 
 export type CreateShopLimitRequestRequest = {
   listings?: number | null;
@@ -11023,6 +11104,131 @@ export type CreateSourcingLinkResponse = {
   estimates: CreateSourcingLinkResponseEstimates[];
   /** The best estimate's profit, when the retail price is known. */
   bestProfitCents?: number | null;
+  /**
+   * Where `estimates` / `bestProfitCents` came from: `'price-bank'` = pooled cross-store price history (preferred,
+   * from the identifier-resolved product's `economicsCore`), `'live'` = this request's own marketplace comp lookup
+   * (`resaleEstimates`, the fallback when the bank has no resale data for the product). Absent on older clients /
+   * replies; treat a missing value as `'live'`.
+   */
+  source?: "live" | "price-bank" | null;
+  /** The price-history product the retail link's identifiers resolved to, when they linked one. */
+  productId?: string | null;
+  economics?: CreateSourcingLinkResponseEconomics;
+};
+
+/**
+ * The full pooled economics for `productId` (per-platform net / profit / ROI / margin, sell-through, verdict,
+ * max buy) when `source` is `'price-bank'`. Additive: absent on a bank miss, so `estimates` stays the contract.
+ */
+export type CreateSourcingLinkResponseEconomics = {
+  condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown" | "any";
+  active: CreateSourcingLinkResponseEconomicsActive;
+  target: CreateSourcingLinkResponseEconomicsTarget;
+  verdict?: "great" | "fair" | "high" | null;
+  /** Sorted by netCents desc, then count desc; only platforms with count >= 1. */
+  platforms: CreateSourcingLinkResponseEconomicsPlatforms[];
+  cost: CreateSourcingLinkResponseEconomicsCost;
+  /** ok >= THIN_SOLD_SAMPLE (10) sales, thin >= 3, else insufficient. */
+  confidence: "ok" | "thin" | "insufficient";
+  sold: CreateSourcingLinkResponseEconomicsSold;
+  best?: CreateSourcingLinkResponseEconomicsBest;
+  assumptions: CreateSourcingLinkResponseEconomicsAssumptions;
+  sellThrough: CreateSourcingLinkResponseEconomicsSellThrough;
+  maxBuyCents?: number | null;
+  premiumVsRetail?: number | null;
+  askToSoldGap?: number | null;
+} | null;
+
+export type CreateSourcingLinkResponseEconomicsActive = {
+  count: number;
+  medianCents?: number | null;
+};
+
+export type CreateSourcingLinkResponseEconomicsAssumptions = {
+  shippingCents: number;
+  shippingIncluded: boolean;
+  feeSource: string;
+};
+
+/** platforms[0] among basis 'sold' with count >= MIN_SOLD_SAMPLE, else null. */
+export type CreateSourcingLinkResponseEconomicsBest = {
+  /** A resale platform id with a fee schedule. */
+  platform: string;
+  basis: "active" | "sold";
+  /** Distinct sales (sold) or asks (active) the median is over. */
+  count: number;
+  medianCents: number;
+  /** sellingFeeCents(platform, medianCents) */
+  feeCents: number;
+  /** From the request, else 0. */
+  shippingCents: number;
+  /** median - fee - shipping */
+  netCents: number;
+  /** net - cost; null without cost. */
+  profitCents?: number | null;
+  /** profit / cost */
+  roiPct?: number | null;
+  /** profit / median */
+  marginPct?: number | null;
+  /** grossToNet(platform, cost, shipping); null without cost. */
+  breakEvenSaleCents?: number | null;
+  soldCount30: number;
+  lastSoldAt?: string | null;
+} | null;
+
+export type CreateSourcingLinkResponseEconomicsCost = {
+  cents?: number | null;
+  source: "request" | "none" | "retail_current";
+};
+
+export type CreateSourcingLinkResponseEconomicsPlatforms = {
+  /** A resale platform id with a fee schedule. */
+  platform: string;
+  basis: "active" | "sold";
+  /** Distinct sales (sold) or asks (active) the median is over. */
+  count: number;
+  medianCents: number;
+  /** sellingFeeCents(platform, medianCents) */
+  feeCents: number;
+  /** From the request, else 0. */
+  shippingCents: number;
+  /** median - fee - shipping */
+  netCents: number;
+  /** net - cost; null without cost. */
+  profitCents?: number | null;
+  /** profit / cost */
+  roiPct?: number | null;
+  /** profit / median */
+  marginPct?: number | null;
+  /** grossToNet(platform, cost, shipping); null without cost. */
+  breakEvenSaleCents?: number | null;
+  soldCount30: number;
+  lastSoldAt?: string | null;
+};
+
+export type CreateSourcingLinkResponseEconomicsSellThrough = {
+  pct?: number | null;
+  definition: string;
+  windowDays: number;
+  sampleSold: number;
+  sampleActive: number;
+};
+
+export type CreateSourcingLinkResponseEconomicsSold = {
+  count: number;
+  medianCents?: number | null;
+  p25Cents?: number | null;
+  p75Cents?: number | null;
+  lowCents?: number | null;
+  highCents?: number | null;
+  perWeek?: number | null;
+  count30: number;
+};
+
+/** Echo of the request (defaults: 500 cents / null). */
+export type CreateSourcingLinkResponseEconomicsTarget = {
+  profitCents?: number | null;
+  roiPct?: number | null;
 };
 
 export type CreateSourcingLinkResponseEstimates = {
@@ -11068,7 +11274,7 @@ export type CreateSourcingLinkResponseLookupHits = {
   itemUrl: string;
   condition?: string | null;
   /** `condition` classed; 'unknown' when the platform stated none. */
-  conditionClass?: "unknown" | "new" | "used" | null;
+  conditionClass?: "new" | "used" | "unknown" | null;
   /** `condition` as a seller reads it ("Pre-owned", "New with tags"); absent when none was stated. */
   conditionLabel?: string | null;
   /**
@@ -11185,9 +11391,9 @@ export type CreateSpatialPropertyDeedLeaseResponse = {
 };
 
 export type CreateSpatialPropertyDeedLeaseResponseData = {
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
   ownerUserId: string;
   endedAt?: string | null;
   rail?: string | null;
@@ -11207,9 +11413,9 @@ export type CreateSpatialPropertyDeedListResponse = {
 };
 
 export type CreateSpatialPropertyDeedListResponseData = {
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
   storefrontId?: string | null;
   buyerUserId?: string | null;
   priceCents: number;
@@ -11309,8 +11515,8 @@ export type CreateSpatialSceneNodeResponse = {
 };
 
 export type CreateSpatialSceneNodeResponseData = {
-  transform: CreateSpatialSceneNodeResponseDataTransform;
   id: string;
+  transform: CreateSpatialSceneNodeResponseDataTransform;
   createdAt: string;
   updatedAt: string;
   label?: string | null;
@@ -11341,9 +11547,9 @@ export type CreateSpatialScenePlaceResponseData = {
   updatedAt: string;
   inventoryItemId: string;
   pinned: boolean;
-  nodeId: string;
   sceneId: string;
   inventoryUnitId?: string | null;
+  nodeId: string;
   slotIndex: number;
 };
 
@@ -11411,11 +11617,11 @@ export type CreateSpatialStreetApplyResponse = {
 };
 
 export type CreateSpatialStreetApplyResponseData = {
+  status: string;
   id: string;
+  kind: string;
   createdAt: string;
   userId: string;
-  status: string;
-  kind: string;
   decidedAt?: string | null;
   sceneId: string;
   streetId: string;
@@ -11597,7 +11803,7 @@ export type CreateStallBookResponseBookingQuote = {
   totalCents: number;
   premiumMultiplier: number;
   demandPricing: boolean;
-  mode: "share" | "both" | "rent";
+  mode: "both" | "share" | "rent";
   /** Owner's share of stall sales, bps; 0 in rent mode. */
   shareBps: number;
 };
@@ -11700,7 +11906,7 @@ export type CreateStoreSettingImportResponse = {
 };
 
 export type CreateStoreSettingImportResponseFamilies = {
-  family: "currency" | "shipping" | "automation" | "vacation" | "restock" | "listing-defaults" | "packing-slip" | "shipping-protection" | "channel-inventory" | "price-rules" | "field-rules" | "policies" | "detected-events" | "ai-config" | "product-feeds" | "smart-actions" | "external-sales" | "inventory-labels";
+  family: "currency" | "shipping" | "automation" | "restock" | "vacation" | "listing-defaults" | "packing-slip" | "shipping-protection" | "channel-inventory" | "price-rules" | "field-rules" | "policies" | "detected-events" | "ai-config" | "product-feeds" | "smart-actions" | "external-sales" | "inventory-labels";
   /** Kept once per account: every store already uses it, nothing to copy. */
   shared: boolean;
   add: number;
@@ -11888,13 +12094,13 @@ export type CreateStorefrontPolicyFromTermResponseData = {
 
 export type CreateStorefrontPolicyFromTermResponseDataPreset = {
   id: string;
+  kind: string;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
   isDefault: boolean;
   storefrontId?: string | null;
-  kind: string;
   revision: number;
   hasDomesticRules: boolean;
 };
@@ -11915,7 +12121,7 @@ export type CreateStorefrontProfileSuggestShelveResponseDataShelves = {
 };
 
 export type CreateStorefrontProfileSuggestShelveResponseDataShelvesSource = {
-  mode: "all" | "category" | "tags" | "manual" | "smart";
+  mode: "tags" | "all" | "category" | "manual" | "smart";
   /** mode 'manual': platform_listing ids in order (max 200). */
   listingIds?: string[] | null;
   /** mode 'tags': the listing tags (listings.tags) to match, case-insensitive. */
@@ -11924,7 +12130,7 @@ export type CreateStorefrontProfileSuggestShelveResponseDataShelvesSource = {
   /** mode 'category': listings.category {main, sub?, sub2?}. */
   category?: { [key: string]: unknown } | null;
   /** mode 'smart': the rule. 'under_price' uses priceMaxCents. */
-  smart?: "newest" | "ending_soon" | "back_in_stock" | "on_sale" | "price_drops" | "best_sellers" | "most_viewed" | "most_saved" | "under_price" | null;
+  smart?: "back_in_stock" | "newest" | "ending_soon" | "on_sale" | "price_drops" | "best_sellers" | "most_viewed" | "most_saved" | "under_price" | null;
   /** Narrowing filters, any mode but manual. */
   priceMinCents?: number | null;
   priceMaxCents?: number | null;
@@ -11939,7 +12145,7 @@ export type CreateStorefrontProfileSuggestShelveResponseDataShelvesSource = {
    * source that names catalogs is narrowed the same way.
    */
   catalogIds?: string[] | null;
-  sort: "manual" | "title" | "newest" | "popular" | "price_asc" | "price_desc";
+  sort: "title" | "manual" | "newest" | "popular" | "price_asc" | "price_desc";
   /** 1..48 (manual: up to the picks). */
   limit: number;
 };
@@ -11970,7 +12176,7 @@ export type CreateStorefrontReviewImportResponseData = {
 };
 
 export type CreateStorefrontReviewSuggestReplyRequest = {
-  tone?: "minimal" | "friendly" | "professional" | "playful";
+  tone?: "friendly" | "professional" | "minimal" | "playful";
 };
 
 export type CreateStorefrontReviewSuggestReplyResponse = {
@@ -11982,7 +12188,7 @@ export type CreateStorefrontReviewSuggestReplyResponseData = {
 };
 
 export type CreateStorefrontSectionRequest = {
-  kind?: "listings" | "collections" | "about" | "faq" | "social" | "policies" | "hero" | "announcement" | "creations";
+  kind?: "listings" | "collections" | "policies" | "about" | "faq" | "social" | "hero" | "announcement" | "creations";
   title?: string;
   listingIds?: string[];
   config?: { [key: string]: unknown };
@@ -12058,7 +12264,7 @@ export type CreateStorefrontSitePreviewResponseDataTradeGate = {
   /** Prices may be drawn (each catalog's own price visibility still applies). */
   showPrices: boolean;
   /** Why the apply page shows, for its copy. */
-  reason: "pending" | "ok" | "apply" | "sign_in";
+  reason: "ok" | "pending" | "apply" | "sign_in";
 };
 
 export type CreateStorefrontSitePreviewResponseDataTradeTerms = {
@@ -12334,11 +12540,11 @@ export type CreateTcgTournamentResponse = {
 };
 
 export type CreateTcgTournamentResponseData = {
+  status: string;
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   startsAt?: string | null;
   game: string;
   round: number;
@@ -12553,13 +12759,13 @@ export type CreateTradeBlockEvolutionRecipeResponse = {
 };
 
 export type CreateTradeBlockEvolutionRecipeResponseRecipe = {
-  id: string;
-  name: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
   version: number;
   note?: string | null;
+  id: string;
+  active: boolean;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
   reviewedAt?: string | null;
   merchantId: string;
   creatorSubjectId: string;
@@ -12617,13 +12823,13 @@ export type CreateTradeBlockSetRecipeResponse = {
 };
 
 export type CreateTradeBlockSetRecipeResponseRecipe = {
-  id: string;
-  name: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
   version: number;
   note?: string | null;
+  id: string;
+  active: boolean;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
   reviewedAt?: string | null;
   members: CreateTradeBlockEvolutionRecipeRequestInputA[];
   merchantId: string;
@@ -12825,7 +13031,7 @@ export type CreateVaultMarketAgentDraftCancelResponseDraft = {
   bestAskCents?: number | null;
   /** Fills at once at up to the limit (a buy at or over the lowest ask, a sell at or under the best bid). */
   marketable: boolean;
-  status: "expired" | "cancelled" | "drafted" | "rejected" | "placing" | "placed";
+  status: "expired" | "cancelled" | "rejected" | "drafted" | "placing" | "placed";
   orderId?: string | null;
   rejectReason?: string | null;
   expiresAt: string;
@@ -12850,8 +13056,8 @@ export type CreateVaultMarketAlertPrefTestResponse = {
 export type CreateVaultMarketAlertPrefTestResponsePlan = {
   email: "off" | "unavailable" | "send" | "quiet";
   push: "off" | "unavailable" | "send" | "quiet";
-  telegram: "off" | "unavailable" | "send" | "quiet";
   webhook: "off" | "unavailable" | "send" | "quiet";
+  telegram: "off" | "unavailable" | "send" | "quiet";
   terminal: "off" | "unavailable" | "send" | "quiet";
 };
 
@@ -12924,8 +13130,8 @@ export type CreateVaultMarketBlockRequestOrder = {
   quantity: number;
   side: "buy" | "sell";
   bookKey: string;
-  expiresAt?: string;
   type?: "limit" | "market" | "stop" | "stop_limit";
+  expiresAt?: string;
   tif?: "gtc" | "gtd" | "ioc" | "fok";
   clientOrderId?: string;
   limitCents?: number;
@@ -13089,7 +13295,7 @@ export type CreateVaultMarketEntityHaltResponseViewSubaccounts = {
 };
 
 export type CreateVaultMarketEntityKybResponse = {
-  kybStatus: "pending" | "rejected" | "approved" | "restricted";
+  kybStatus: "pending" | "approved" | "rejected" | "restricted";
   onboardingUrl?: string | null;
 };
 
@@ -13870,7 +14076,7 @@ export type CreateVaultMarketPartnerApplyResponse = {
 export type CreateVaultMarketPartnerApplyResponsePartner = {
   id: string;
   userId: string;
-  status: "applied" | "rejected" | "approved" | "suspended";
+  status: "approved" | "rejected" | "applied" | "suspended";
   shopName: string;
   address?: { [key: string]: unknown } | null;
   website?: string | null;
@@ -14649,7 +14855,7 @@ export type CreateVaultMarketShareSeryUnwatchRequest = {
 };
 
 export type CreateVaultMarketShareSeryUpdateRequest = {
-  kind: "condition" | "event" | "story" | "provenance" | "appraisal" | "exhibition";
+  kind: "condition" | "story" | "event" | "provenance" | "appraisal" | "exhibition";
   title: string;
   body: string;
   mediaUrl?: unknown;
@@ -15312,19 +15518,19 @@ export type CreateWeb3OrderResponse = {
 };
 
 export type CreateWeb3OrderResponseOrder = {
+  marketplace: string;
+  status: "expired" | "open" | "cancelled" | "filled" | "invalid";
   id: string;
+  kind: "listing" | "bundle" | "offer" | "private_listing" | "collection_offer" | "trait_offer";
   createdAt: string;
   updatedAt: string;
   userId?: string | null;
-  status: "expired" | "cancelled" | "open" | "filled" | "invalid";
   currency: string;
   storefrontId?: string | null;
-  kind: "listing" | "bundle" | "offer" | "private_listing" | "collection_offer" | "trait_offer";
   quantity: number;
   inventoryItemId?: string | null;
   bundle?: CreateWeb3OrderResponseOrderBundle[] | null;
   lastCheckedAt?: string | null;
-  marketplace: string;
   tokenId?: string | null;
   externalUrl?: string | null;
   chain: string;
@@ -15716,7 +15922,7 @@ export type CreateWebhookDeliveryRedeliverResponse = {
 };
 
 export type CreateWebhookRequest = {
-  kind?: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
+  kind?: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   url?: string;
   botToken?: string;
   chatId?: string;
@@ -15732,18 +15938,18 @@ export type CreateWebhookRequest = {
 
 export type CreateWebhookResponse = {
   secret?: string | null;
+  url: string;
+  description?: string | null;
   id: string;
+  kind: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   name?: string | null;
   createdAt: string;
-  description?: string | null;
   storefrontId?: string | null;
-  kind: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   enabled: boolean;
   consecutiveFailures: number;
   lastError?: string | null;
   lastErrorAt?: string | null;
   events: string[];
-  url: string;
   oauthAppId?: string | null;
   secretRotatedAt?: string | null;
   lastDeliveryAt?: string | null;
@@ -15865,12 +16071,12 @@ export type CreateWholesaleCatalogResponse = {
 };
 
 export type CreateWholesaleCatalogResponseData = {
+  description?: string | null;
   id: string;
-  name: string;
   active: boolean;
+  name: string;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
   slug: string;
   storefrontId?: string | null;
   listedAt?: string | null;
@@ -15932,19 +16138,19 @@ export type CreateWholesaleDropResponse = {
 };
 
 export type CreateWholesaleDropResponseData = {
+  config: { [key: string]: unknown };
+  description?: string | null;
+  status: string;
+  format: string;
   id: string;
   name: string;
   partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
-  status: string;
   releasedAt?: string | null;
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  format: string;
-  config: { [key: string]: unknown };
   sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
@@ -16031,8 +16237,8 @@ export type CreateWholesaleGroupResponse = {
 
 export type CreateWholesaleGroupResponseData = {
   id: string;
-  name: string;
   active: boolean;
+  name: string;
   createdAt: string;
   storefrontId?: string | null;
   sellerUserId: string;
@@ -16056,14 +16262,14 @@ export type CreateWholesaleInvoiceCreditNoteResponseData = {
 
 export type CreateWholesaleInvoiceCreditNoteResponseDataCreditNote = {
   number?: string | null;
+  note?: string | null;
   id: string;
-  createdAt: string;
   kind: string;
+  createdAt: string;
   invoiceId: string;
   buyerUserId: string;
   reason?: string | null;
   createdByUserId?: string | null;
-  note?: string | null;
   amountCents: number;
   sellerUserId: string;
 };
@@ -16218,7 +16424,7 @@ export type CreateWorkflowChainRequest = {
 };
 
 export type CreateWorkflowChainRequestSteps = {
-  stepType: "action" | "condition" | "wait";
+  stepType: "condition" | "action" | "wait";
   actionId?: string;
   actionConfig?: { [key: string]: unknown };
   waitMs?: number;
@@ -16871,11 +17077,11 @@ export type CreateWorldConventionResponse = {
 };
 
 export type CreateWorldConventionResponseData = {
+  description?: string | null;
+  status: "draft" | "live" | "open" | "cancelled" | "ended";
   id: string;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
-  status: "draft" | "live" | "cancelled" | "open" | "ended";
   storefrontId?: string | null;
   title: string;
   endsAt: string;
@@ -17066,7 +17272,7 @@ export type CreateWorldEarningPayoutAccountOnboardResponseData = {
 };
 
 export type CreateWorldExperienceAccessRequest = {
-  visibility: "private" | "unlisted" | "public" | "friends";
+  visibility: "unlisted" | "private" | "public" | "friends";
 };
 
 export type CreateWorldExperienceActivityRevertResponse = {
@@ -17227,7 +17433,7 @@ export type CreateWorldExperienceBadgeResponseData = {
   description: string;
   /** The approved icon (same-origin path), else null. */
   iconUrl?: string | null;
-  iconState: "pending" | "none" | "rejected" | "approved";
+  iconState: "pending" | "none" | "approved" | "rejected";
   /** Why an icon was rejected (creator views only). */
   iconNote?: string | null;
   /** Creator views: a short-lived signed path to the icon while it waits for review. */
@@ -17260,7 +17466,7 @@ export type CreateWorldExperienceCollaboratorResponseData = {
   handle?: string | null;
   displayName?: string | null;
   avatarUrl?: string | null;
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
   status: "active" | "invited";
   invitedAt?: string | null;
   acceptedAt?: string | null;
@@ -17384,7 +17590,7 @@ export type CreateWorldExperienceHttpDomainResponseData = {
   id: string;
   domain: string;
   wildcard: boolean;
-  state: "pending" | "rejected" | "approved";
+  state: "pending" | "approved" | "rejected";
   source: "api" | "studio" | "world_json";
   reason: string;
   declaredAt: string;
@@ -17444,7 +17650,7 @@ export type CreateWorldExperienceLocalizationImportResponseDataIssues = {
   line: number;
   column?: string | null;
   message: string;
-  severity: "warning" | "error";
+  severity: "error" | "warning";
 };
 
 export type CreateWorldExperienceLocalizationImportResponseDataLocalesItem = "id" | "hi" | "pl" | "it" | "en" | "es" | "fr" | "de" | "pt" | "nl" | "ja" | "ko" | "es-MX" | "pt-BR" | "sv" | "tr" | "ru" | "uk" | "ar" | "ms" | "th" | "vi" | "fil" | "zh-CN" | "zh-TW";
@@ -17625,7 +17831,7 @@ export type CreateWorldExperiencePlaceCheckResponseDataBudgets = {
 
 export type CreateWorldExperiencePlaceCheckResponseDataProblems = {
   id: string;
-  severity: "warning" | "error";
+  severity: "error" | "warning";
   source: "settings" | "budget" | "place" | "script" | "commerce" | "ui";
   message: string;
   fix?: string | null;
@@ -17819,7 +18025,7 @@ export type CreateWorldExperiencePlaceStudioPublishRequest = {
   notes?: string;
   details?: CreateWorldExperiencePlaceStudioPublishRequestDetails;
   ratingAnswers?: { [key: string]: unknown };
-  access?: "private" | "unlisted" | "public" | "friends";
+  access?: "unlisted" | "private" | "public" | "friends";
 };
 
 export type CreateWorldExperiencePlaceStudioPublishRequestDetails = {
@@ -17861,7 +18067,7 @@ export type CreateWorldExperiencePlaceStudioScriptCommitResponseData = {
 
 export type CreateWorldExperiencePlaceStudioScriptCommitResponseDataLint = {
   rule: string;
-  severity: "warning" | "error";
+  severity: "error" | "warning";
   message: string;
   /** What to do instead, in words. */
   fix?: string | null;
@@ -18255,7 +18461,7 @@ export type CreateWorldGamePackageVersionSubmitResponse = {
 
 export type CreateWorldGamePackageVersionSubmitResponseData = {
   semver: string;
-  state: "draft" | "pending" | "cancelled" | "rejected" | "approved" | "withdrawn";
+  state: "draft" | "pending" | "cancelled" | "approved" | "rejected" | "withdrawn";
   designVersion: number;
 };
 
@@ -18351,7 +18557,7 @@ export type CreateWorldHomeGuestbookResponse = {
 
 export type CreateWorldHomeGuestbookResponseData = {
   id: string;
-  author: NameObject;
+  author: CreatePriceListRequest;
   body: string;
   createdAt: string;
   mine: boolean;
@@ -18846,7 +19052,7 @@ export type CreateWorldPropertyPlotShowroomResponse = {
 };
 
 export type CreateWorldPropertyTrespassedRequest = {
-  scope: "owner" | "place";
+  scope: "place" | "owner";
   userId?: string | null;
   handle?: string | null;
   showroomId?: string | null;
@@ -18932,8 +19138,8 @@ export type CreateWorldSpaceEventResponse = {
 
 export type CreateWorldSpaceEventResponseData = {
   id: string;
-  createdAt: string;
   kind: string;
+  createdAt: string;
   title: string;
   endsAt: string;
   cancelledAt?: string | null;
@@ -18969,7 +19175,7 @@ export type CreateWorldSpaceRequest = {
   slug: string;
   name: string;
   venue: "stage" | "gallery" | "card_club" | "sneaker_meet" | "vintage_market" | "clubhouse";
-  membership?: "open" | "request" | "invite";
+  membership?: "request" | "open" | "invite";
   about?: string;
 };
 
@@ -18990,11 +19196,11 @@ export type CreateWorldSpaceResponse = {
 };
 
 export type CreateWorldSpaceResponseData = {
+  status: string;
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   slug: string;
   about?: string | null;
   venue: string;
@@ -19146,10 +19352,10 @@ export type CreatorCardSetResponse = {
 };
 
 export type CreatorCardSetResponseData = {
+  check: CreatorCardSetResponseDataCheck;
   id: string;
   name: string;
   updatedAt: string;
-  check: CreatorCardSetResponseDataCheck;
   publishedAt?: string | null;
   gameId: string;
   setCode: string;
@@ -19167,8 +19373,8 @@ export type CreatorCardSetResponseDataCheck = {
 };
 
 export type CreatorCardSetResponseDataDraft = {
-  name: string;
   description: string;
+  name: string;
   rating: "everyone" | "teen";
   cosm: CreatorCardSetResponseDataDraftCosm;
   print: CreatorCardSetResponseDataDraftPrint;
@@ -19496,7 +19702,7 @@ export type DeleteListingWordRuleResponseDataRule = {
   builtIn: boolean;
 } | null;
 
-export type DeleteListingWordRuleResponseDataRuleFieldsItem = "brand" | "description" | "tags" | "title";
+export type DeleteListingWordRuleResponseDataRuleFieldsItem = "tags" | "description" | "brand" | "title";
 
 export type DeleteLiveClipResponse = {
   data: OkResponse;
@@ -19797,7 +20003,7 @@ export type DeveloperAppCertificationResponse = {
 export type DeveloperAppCertificationResponseData = {
   id: string;
   appId: string;
-  status: "draft" | "submitted" | "rejected" | "approved" | "revoked";
+  status: "draft" | "approved" | "rejected" | "submitted" | "revoked";
   clientName: string;
   platform: "other" | "web" | "windows" | "ios" | "android" | "macos" | "linux" | "godot" | "xr" | "console" | "bot";
   clientVersion: string;
@@ -19838,7 +20044,7 @@ export type DeveloperAppVerificationResponse = {
 
 export type DeveloperAppVerificationResponseData = {
   appId: string;
-  status: "draft" | "submitted" | "rejected" | "approved" | "revoked";
+  status: "draft" | "approved" | "rejected" | "submitted" | "revoked";
   domain?: string | null;
   txtRecord: DeveloperAppVerificationResponseDataTxtRecord;
   domainVerifiedAt?: string | null;
@@ -19870,15 +20076,15 @@ export type DiscountCodeResponse = {
 };
 
 export type DiscountCodeResponseData = {
+  status: string;
   id: string;
-  name?: string | null;
+  kind?: string | null;
   active: boolean;
+  name?: string | null;
   createdAt: string;
   updatedAt: string;
   expiresAt?: string | null;
-  status: string;
   storefrontId?: string | null;
-  kind?: string | null;
   code: string;
   batchId?: string | null;
   sellerUserId?: string | null;
@@ -20175,7 +20381,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@6185": { [key: string]: unknown };
+  "__@asyncIterator@1345": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
@@ -20292,9 +20498,9 @@ export type GetAiKeyResolutionResponseFeatures = {
   scope: string;
   label: string;
   group: "listing" | "photo" | "magic" | "support" | "workflows" | "images" | "creator" | "marketing";
-  capability: "text" | "vision" | "image";
+  capability: "image" | "text" | "vision";
   enabled: boolean;
-  source: "off" | "crossly" | "none" | "store" | "personal";
+  source: "store" | "off" | "none" | "crossly" | "personal";
   /** The key that would run it (store or personal); null for Crossly, off, none. */
   keyId?: string | null;
   provider?: string | null;
@@ -20686,7 +20892,7 @@ export type GetAnalyticCompareResponseDataCurves = {
 };
 
 export type GetAnalyticCompareResponseDataDifferences = {
-  field: "description" | "category" | "shipping" | "condition" | "title" | "price" | "photos" | "channels";
+  field: "condition" | "description" | "category" | "shipping" | "title" | "price" | "photos" | "channels";
   values: unknown[];
 };
 
@@ -20762,7 +20968,7 @@ export type GetAnalyticDashboardResponseRevenue = {
   current: number;
   previous: number;
   pctChange?: number | null;
-  delta: GetAnalyticOfferResponseDataKpisOffersDelta;
+  delta: GetAnalyticOfferResponseDataKpisOfferAcceptRateDelta;
 };
 
 export type GetAnalyticDashboardResponseRevenueByDay = {
@@ -20795,7 +21001,7 @@ export type GetAnalyticDashboardResponseSellThroughCohort = {
   n: number;
   immature: number;
   prev?: GetAnalyticDashboardResponseSellThroughCohortPrev;
-  delta: GetAnalyticOfferResponseDataKpisOffersDelta;
+  delta: GetAnalyticOfferResponseDataKpisOfferAcceptRateDelta;
 };
 
 export type GetAnalyticDashboardResponseSellThroughCohortPrev = {
@@ -20836,14 +21042,14 @@ export type GetAnalyticExperimentByIdResponseData = {
   guardrails: GetAnalyticExperimentByIdResponseDataPrimary[];
   daily: AnalyticExperimentResponseDataDaily[];
   recommendation: AnalyticExperimentResponseDataRecommendation;
-  id: string;
-  name: string;
   status: "draft" | "running" | "concluded" | "stopped";
+  id: string;
   kind: "split" | "sequential";
-  field: "description" | "category" | "shipping" | "title" | "price" | "photos" | "marketplace" | "other";
-  startedAt?: string | null;
+  name: string;
   verdict: "insufficient" | "b_better" | "a_better" | "no_difference" | "leading_b" | "leading_a";
+  field: "marketplace" | "description" | "category" | "shipping" | "title" | "price" | "photos" | "other";
   primaryMetric: "sale" | "favorite_rate" | "view_to_offer_rate" | "views_per_day" | "favorites_per_day" | "offers_per_day";
+  startedAt?: string | null;
   daysRunning: number;
   winnerLabel?: string | null;
 };
@@ -20920,7 +21126,7 @@ export type GetAnalyticExperimentResponseDataRows = {
   id: string;
   name: string;
   kind: "split" | "sequential";
-  field: "description" | "category" | "shipping" | "title" | "price" | "photos" | "marketplace" | "other";
+  field: "marketplace" | "description" | "category" | "shipping" | "title" | "price" | "photos" | "other";
   primaryMetric: "sale" | "favorite_rate" | "view_to_offer_rate" | "views_per_day" | "favorites_per_day" | "offers_per_day";
   status: "draft" | "running" | "concluded" | "stopped";
   startedAt?: string | null;
@@ -21201,12 +21407,12 @@ export type GetAnalyticMarketplaceByPlatformResponseDataRowMetrics = {
   sellThroughRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   medianDaysToSell: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   takeRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
+  favoriteRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   shippingSubsidy: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   cancelRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   returnRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   offerAcceptRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   avgOfferPctOfAsk: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
-  favoriteRate: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
   viewsPerListingDay: GetAnalyticMarketplaceByPlatformResponseDataRowMetricsNetSales;
 };
 
@@ -21265,10 +21471,10 @@ export type GetAnalyticMarketplaceResponseDataHeadToHead = {
 
 export type GetAnalyticMarketplaceResponseDataInsights = {
   id: string;
-  severity: "info" | "warn" | "opportunity";
+  severity: "warn" | "info" | "opportunity";
   title: string;
   body: string;
-  metricId?: "orders" | "netSales" | "netProfit" | "unitsSold" | "asp" | "marginRate" | "sellThroughRate" | "medianDaysToSell" | "activeListings" | "takeRate" | "grossSales" | "refunds" | "fees" | "shippingCost" | "shippingCharged" | "shippingSubsidy" | "cogs" | "roi" | "listedCount" | "p75DaysToSell" | "cancelRate" | "returnRate" | "offers" | "offerAcceptRate" | "avgOfferPctOfAsk" | "offersSent" | "offerConvertRate" | "offerGrossSales" | "offerNetProfit" | "offerDiscountGiven" | "views" | "favorites" | "favoriteRate" | "viewToOfferRate" | "viewsPerListingDay" | "crosspostCoverage" | "staleShare" | "costCoverage" | null;
+  metricId?: "orders" | "netSales" | "netProfit" | "unitsSold" | "asp" | "marginRate" | "sellThroughRate" | "medianDaysToSell" | "activeListings" | "takeRate" | "favoriteRate" | "viewToOfferRate" | "shippingSubsidy" | "cancelRate" | "returnRate" | "offerAcceptRate" | "avgOfferPctOfAsk" | "viewsPerListingDay" | "grossSales" | "refunds" | "fees" | "shippingCost" | "shippingCharged" | "cogs" | "roi" | "listedCount" | "p75DaysToSell" | "offers" | "offersSent" | "offerConvertRate" | "offerGrossSales" | "offerNetProfit" | "offerDiscountGiven" | "views" | "favorites" | "crosspostCoverage" | "staleShare" | "costCoverage" | null;
   action?: GetAnalyticMarketplaceResponseDataInsightsAction;
   subject?: GetAnalyticMarketplaceResponseDataInsightsSubject;
 };
@@ -21328,12 +21534,12 @@ export type GetAnalyticMarketplaceResponseDataRowsMetrics = {
   sellThroughRate: { [key: string]: unknown };
   medianDaysToSell: { [key: string]: unknown };
   takeRate: { [key: string]: unknown };
+  favoriteRate: { [key: string]: unknown };
   shippingSubsidy: { [key: string]: unknown };
   cancelRate: { [key: string]: unknown };
   returnRate: { [key: string]: unknown };
   offerAcceptRate: { [key: string]: unknown };
   avgOfferPctOfAsk: { [key: string]: unknown };
-  favoriteRate: { [key: string]: unknown };
   viewsPerListingDay: { [key: string]: unknown };
 };
 
@@ -21379,7 +21585,7 @@ export type GetAnalyticOfferResponseDataByPlatform = {
 export type GetAnalyticOfferResponseDataBySource = {
   /** `source`, or `workflow:<id>` / `rule:<id>` for one workflow or rule. */
   key: string;
-  source: "expired" | "rule" | "manual" | "open" | "marketplace" | "workflow" | "detected_event";
+  source: "marketplace" | "expired" | "rule" | "manual" | "workflow" | "detected_event" | "open";
   workflowId?: string | null;
   /** The workflow's name when it still exists; else null (the UI says "A deleted workflow"). */
   label?: string | null;
@@ -21423,24 +21629,24 @@ export type GetAnalyticOfferResponseDataDiscountBands = {
 };
 
 export type GetAnalyticOfferResponseDataKpis = {
-  offers: GetAnalyticOfferResponseDataKpisOffers;
-  offerAcceptRate: GetAnalyticOfferResponseDataKpisOffers;
-  avgOfferPctOfAsk: GetAnalyticOfferResponseDataKpisOffers;
-  offersSent: GetAnalyticOfferResponseDataKpisOffers;
-  offerConvertRate: GetAnalyticOfferResponseDataKpisOffers;
-  offerGrossSales: GetAnalyticOfferResponseDataKpisOffers;
-  offerNetProfit: GetAnalyticOfferResponseDataKpisOffers;
-  offerDiscountGiven: GetAnalyticOfferResponseDataKpisOffers;
+  offerAcceptRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  avgOfferPctOfAsk: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offers: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offersSent: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offerConvertRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offerGrossSales: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offerNetProfit: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  offerDiscountGiven: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
 };
 
-export type GetAnalyticOfferResponseDataKpisOffers = {
+export type GetAnalyticOfferResponseDataKpisOfferAcceptRate = {
   value?: number | null;
   n?: number | null;
-  delta: GetAnalyticOfferResponseDataKpisOffersDelta;
+  delta: GetAnalyticOfferResponseDataKpisOfferAcceptRateDelta;
 };
 
-export type GetAnalyticOfferResponseDataKpisOffersDelta = {
-  state: "flat" | "none" | "up" | "down" | "new" | "insufficient";
+export type GetAnalyticOfferResponseDataKpisOfferAcceptRateDelta = {
+  state: "new" | "insufficient" | "flat" | "up" | "down" | "none";
   pct?: number | null;
   pp?: number | null;
   prev?: number | null;
@@ -21521,15 +21727,15 @@ export type GetAnalyticOverviewResponseDataByStore = {
 };
 
 export type GetAnalyticOverviewResponseDataKpis = {
-  netSales: GetAnalyticOfferResponseDataKpisOffers;
-  netProfit: GetAnalyticOfferResponseDataKpisOffers;
-  unitsSold: GetAnalyticOfferResponseDataKpisOffers;
-  asp: GetAnalyticOfferResponseDataKpisOffers;
-  marginRate: GetAnalyticOfferResponseDataKpisOffers;
-  sellThroughRate: GetAnalyticOfferResponseDataKpisOffers;
-  medianDaysToSell: GetAnalyticOfferResponseDataKpisOffers;
-  activeListings: GetAnalyticOfferResponseDataKpisOffers;
-  takeRate: GetAnalyticOfferResponseDataKpisOffers;
+  netSales: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  netProfit: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  unitsSold: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  asp: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  marginRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  sellThroughRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  medianDaysToSell: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  activeListings: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  takeRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
 };
 
 export type GetAnalyticOverviewResponseDataSeries = {
@@ -21616,7 +21822,7 @@ export type GetAnalyticProgramResponse = {
 };
 
 export type GetAnalyticProgramResponseData = {
-  program: "vault" | "rentals" | "live" | "worlds" | "marketing" | "wholesale" | "ads" | "funding" | "discounts" | "branding" | "drops" | "events" | "market" | "team" | "referrals" | "developer-apps";
+  program: "vault" | "rentals" | "live" | "worlds" | "marketing" | "ads" | "wholesale" | "events" | "funding" | "branding" | "team" | "discounts" | "drops" | "market" | "referrals" | "developer-apps";
   label: string;
   range: CreateListingTagRenameRequest;
   kpis: GetAnalyticProgramResponseDataKpis[];
@@ -21696,7 +21902,7 @@ export type GetAnalyticSegmentByKeyResponse = {
 
 export type GetAnalyticSegmentByKeyResponseData = {
   period: GetAnalyticInventoryResponseDataPeriod;
-  dim: "brand" | "label" | "category" | "source" | "condition" | "size" | "department" | "subcategory" | "priceBand" | "ageBand" | "tag" | "buyer_region";
+  dim: "condition" | "brand" | "label" | "category" | "source" | "size" | "subcategory" | "department" | "priceBand" | "ageBand" | "tag" | "buyer_region";
   key: string;
   label: string;
   row: GetAnalyticSegmentByKeyResponseDataRow;
@@ -21752,7 +21958,7 @@ export type GetAnalyticSegmentResponse = {
 
 export type GetAnalyticSegmentResponseData = {
   period: GetAnalyticInventoryResponseDataPeriod;
-  dim: "brand" | "label" | "category" | "source" | "condition" | "size" | "department" | "subcategory" | "priceBand" | "ageBand" | "tag" | "buyer_region";
+  dim: "condition" | "brand" | "label" | "category" | "source" | "size" | "subcategory" | "department" | "priceBand" | "ageBand" | "tag" | "buyer_region";
   rows: GetAnalyticSegmentResponseDataRows[];
   other?: GetAnalyticSegmentResponseDataOther;
   health: GetAnalyticInventoryResponseDataHealth;
@@ -21913,7 +22119,7 @@ export type GetAppListingAllowanceResponseData = {
   /** 'separate' = own pool; 'shared' = counts toward the seller's plan. Staff-set, read-only here. */
   limitMode: "separate" | "shared";
   /** Separate mode: 'total' live managed listings, or 'monthly' admitted this month. */
-  limitPeriod: "monthly" | "total";
+  limitPeriod: "total" | "monthly";
   perSellerListingLimit: number;
   platforms: string[];
   note?: string | null;
@@ -22238,7 +22444,7 @@ export type GetBook1099kResponseDataRows = {
   booksRefundsCents: number;
   transactions: number;
   expected: boolean;
-  expectedBasis?: "federal" | "state" | null;
+  expectedBasis?: "state" | "federal" | null;
   reportedGrossCents?: number | null;
   transactionsReported?: number | null;
   differenceCents?: number | null;
@@ -22499,13 +22705,13 @@ export type GetBookResponseDataHealth = {
 };
 
 export type GetBookResponseDataKpis = {
-  netSales: GetAnalyticOfferResponseDataKpisOffers;
-  netProfit: GetAnalyticOfferResponseDataKpisOffers;
-  marginRate: GetAnalyticOfferResponseDataKpisOffers;
-  grossSales: GetAnalyticOfferResponseDataKpisOffers;
-  refunds: GetAnalyticOfferResponseDataKpisOffers;
-  grossProfit: GetAnalyticOfferResponseDataKpisOffers;
-  setAside: GetAnalyticOfferResponseDataKpisOffers;
+  netSales: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  netProfit: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  marginRate: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  grossSales: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  refunds: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  grossProfit: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
+  setAside: GetAnalyticOfferResponseDataKpisOfferAcceptRate;
 };
 
 /**
@@ -22734,10 +22940,10 @@ export type GetBrandingBrandTermResponseDataCurrent = {
 };
 
 export type GetBrandingBrandTermResponseDataHistory = {
+  version: number;
   id: string;
   partnerId: string;
   createdAt: string;
-  version: number;
   terms: { [key: string]: unknown };
   changedBy?: string | null;
 };
@@ -22795,7 +23001,7 @@ export type GetBrandingSettingResponseData = {
   botQueue: boolean;
   botCaptcha: boolean;
   cartHoldMinutes: number;
-  leftovers: "relist" | "close" | "waitlist_next";
+  leftovers: "close" | "relist" | "waitlist_next";
 };
 
 export type GetBreakResponse = {
@@ -23076,7 +23282,7 @@ export type GetChannelAccountDefaultResponse = {
 
 export type GetChannelAccountHistoryImportResponse = {
   accountId: string;
-  track: "api" | "cookie";
+  track: "cookie" | "api";
   platform: string;
   accountSlot: number;
   label?: string | null;
@@ -23165,9 +23371,9 @@ export type GetConnectionHealthResponseAccounts = {
   liveness: GetConnectionHealthResponseAccountsLiveness;
   browser?: GetConnectionHealthResponseAccountsBrowser;
   platform: string;
-  state: "unknown" | "unmonitored" | "disconnected" | "healthy" | "stale" | "partial_blank" | "blank_credential" | "signed_out" | "anchor_drift" | "no_cookies";
-  severity: "unknown" | "info" | "ok" | "error" | "warn";
-  audience: "crossly" | "seller" | "nobody";
+  state: "unknown" | "stale" | "unmonitored" | "disconnected" | "healthy" | "partial_blank" | "blank_credential" | "signed_out" | "anchor_drift" | "no_cookies";
+  severity: "unknown" | "ok" | "error" | "warn" | "info";
+  audience: "seller" | "crossly" | "nobody";
   anchors?: GetConnectionHealthResponseAccountsAnchors;
   /**
    * Secondary observations that do not change the verdict but change the
@@ -23279,7 +23485,7 @@ export type GetConnectionStoreResponseData = {
 
 export type GetConnectionStoreResponseDataAttachments = {
   storefrontId: string;
-  kind: "api" | "cookie";
+  kind: "cookie" | "api";
   connectionId: string;
   platform: string;
   isDefault: boolean;
@@ -23564,8 +23770,8 @@ export type GetCreatorCollectionResponseDataCreations = {
   kind: "item" | "decor" | "interactive" | "card" | "game";
   id: string;
   name: string;
-  status: "draft" | "live" | "paused" | "in_review" | "changes_requested" | "rejected" | "retired";
-  collection?: NameObject3;
+  status: "draft" | "live" | "paused" | "rejected" | "in_review" | "changes_requested" | "retired";
+  collection?: NameObject2;
   rail?: "cash" | "cosm" | null;
   priceCents?: number | null;
   priceBaseUnits?: string | null;
@@ -23657,7 +23863,7 @@ export type GetCreatorCollectionResponseDataLaunch = {
   royaltyBps: number;
   platformBps: number;
   phase: "upcoming" | "public" | "ended" | "holder" | "sold_out";
-  creator: NameObject2;
+  creator: NameObject;
   /** Card checkout (Crossmint) is set up and the collection is verified there. */
   card: boolean;
   /** The creator set an early-phase allowlist (check a wallet with /launch/:id/allowlist/:address). */
@@ -23703,7 +23909,7 @@ export type GetCreatorCollectionResponseDataLaunchStatsTimeline = {
   key: "draft" | "public" | "closed" | "holder" | "deployed";
   label: string;
   at?: string | null;
-  state: "skipped" | "current" | "upcoming" | "done";
+  state: "skipped" | "upcoming" | "current" | "done";
 };
 
 export type GetCreatorCollectionResponseDataProblems = {
@@ -23714,7 +23920,7 @@ export type GetCreatorCollectionResponseDataProblems = {
 export type GetCreatorCollectionResponseDataSteps = {
   key: string;
   label: string;
-  state: "skipped" | "current" | "failed" | "upcoming" | "done";
+  state: "skipped" | "upcoming" | "current" | "failed" | "done";
   at?: string | null;
   detail?: string | null;
   /** 0..1, the current step only. */
@@ -23888,7 +24094,7 @@ export type GetCreatorImportResponseDataResultIssues = {
   path?: string | null;
   code: "format" | "enum" | "plan" | "budget" | "required" | "duplicate" | "too_large" | "missing_file" | "moderation";
   message: string;
-  severity: "warning" | "error";
+  severity: "error" | "warning";
 };
 
 export type GetCreatorImportResponseDataResultPreview = {
@@ -24459,7 +24665,7 @@ export type GetDeveloperAppCertificationResponse = {
 export type GetDeveloperAppCertificationResponseData = {
   id: string;
   appId: string;
-  status: "draft" | "submitted" | "rejected" | "approved" | "revoked";
+  status: "draft" | "approved" | "rejected" | "submitted" | "revoked";
   clientName: string;
   platform: "other" | "web" | "windows" | "ios" | "android" | "macos" | "linux" | "godot" | "xr" | "console" | "bot";
   clientVersion: string;
@@ -24567,9 +24773,9 @@ export type GetDeveloperAppHealthResponseDataLast24h = {
 };
 
 export type GetDeveloperAppHealthResponseDataLast24hByClass = {
-  "2xx": number;
-  "3xx": number;
   "5xx": number;
+  "3xx": number;
+  "2xx": number;
   "4xx": number;
 };
 
@@ -24625,10 +24831,10 @@ export type GetDeveloperAppProfileResponseData = {
   listingStatus: string;
   /** Material fields that differ from what Crossly approved — re-listing them needs review. */
   pendingReviewChanges: string[];
-  audience: "seller" | "both" | "buyer";
-  audienceOverride?: "seller" | "both" | "buyer" | null;
+  audience: "both" | "seller" | "buyer";
+  audienceOverride?: "both" | "seller" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
-  inferredAudience: "seller" | "both" | "buyer";
+  inferredAudience: "both" | "seller" | "buyer";
   /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
   developerName?: string | null;
   /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
@@ -24674,7 +24880,7 @@ export type GetDeveloperAppReviewResponseDataHistory = {
 
 export type GetDeveloperAppReviewResponseDataVerification = {
   appId: string;
-  status: "draft" | "submitted" | "rejected" | "approved" | "revoked";
+  status: "draft" | "approved" | "rejected" | "submitted" | "revoked";
   domain?: string | null;
   txtRecord: DeveloperAppVerificationResponseDataTxtRecord;
   domainVerifiedAt?: string | null;
@@ -24792,7 +24998,7 @@ export type GetDeviceScaleResponse = {
   weightOz?: number;
   stable?: boolean;
   raw?: GetDeviceScaleResponseOneOfRaw;
-  reason?: "failed" | "timeout" | "no_agent" | "offline" | "not_capable";
+  reason?: "timeout" | "failed" | "no_agent" | "offline" | "not_capable";
   message?: string;
 };
 
@@ -24885,7 +25091,7 @@ export type GetDiscordResponseDataAlerts = {
   dailyHour: number;
 };
 
-export type GetDiscordResponseDataAlertsMutedItem = "sale" | "message" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
+export type GetDiscordResponseDataAlertsMutedItem = "message" | "sale" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
 
 export type GetDiscordResponseDataFeeds = {
   id: string;
@@ -24953,7 +25159,7 @@ export type GetDiscountHolderResponseData = {
   usage: GetDiscountHolderResponseDataUsage;
 };
 
-export type GetDiscountHolderResponseDataChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type GetDiscountHolderResponseDataChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type GetDiscountHolderResponseDataUsage = {
   uses: number;
@@ -25009,14 +25215,14 @@ export type GetDiscountOfferRuleResponseDataRulesFollowUps = {
 };
 
 export type GetDiscountOfferRuleResponseDataRulesPlatforms = {
-  platform: "ebay" | "poshmark" | "mercari" | "depop" | "grailed" | "vestiaire" | "crossly";
+  platform: "ebay" | "crossly" | "poshmark" | "mercari" | "depop" | "grailed" | "vestiaire";
   enabled: boolean;
   /** The seller's own floor on the percent for this marketplace; never under the marketplace's minimum. */
   minPercent?: number | null;
 };
 
 export type GetDiscountOfferRuleResponseDataWorkflows = {
-  platform: "ebay" | "poshmark" | "mercari" | "depop" | "grailed" | "vestiaire" | "crossly";
+  platform: "ebay" | "crossly" | "poshmark" | "mercari" | "depop" | "grailed" | "vestiaire";
   workflowId?: string | null;
   active: boolean;
 };
@@ -25117,7 +25323,7 @@ export type GetEmailEventResponseData = {
   fromDomain?: string | null;
   platform?: string | null;
   event?: string | null;
-  type?: "label" | "sale" | "message" | "delist" | "offer" | "shipped" | "notice" | "payout" | "cancel" | null;
+  type?: "message" | "label" | "sale" | "delist" | "offer" | "shipped" | "notice" | "payout" | "cancel" | null;
   status: string;
   matched: boolean;
   outcome: GetEmailEventResponseDataOutcome;
@@ -25146,7 +25352,7 @@ export type GetEmailEventResponseDataMailbox = {
   pausedAt?: string | null;
   /** null = every marketplace Crossly reads email from. */
   watchedPlatforms?: string[] | null;
-  health: "paused" | "ok" | "trouble" | "needs_reconnect";
+  health: "ok" | "paused" | "trouble" | "needs_reconnect";
   /** A sentence of ours (never the server's text), null when healthy. */
   healthMessage?: string | null;
   needsReconnect: boolean;
@@ -25198,20 +25404,20 @@ export type GetEventPolicyResponseData = {
 };
 
 export type GetEventPolicyResponseDataMatrix = {
-  event: "sale" | "message" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
-  ownership: "crossly" | "imported" | "other_tool" | "app_managed" | "untracked";
+  event: "message" | "sale" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
+  ownership: "imported" | "crossly" | "other_tool" | "app_managed" | "untracked";
   allowed: GetEventPolicyResponseDataMatrixAllowedItem[];
   effective: GetEventPolicyResponseDataMatrixEffective;
 };
 
-export type GetEventPolicyResponseDataMatrixAllowedItem = "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+export type GetEventPolicyResponseDataMatrixAllowedItem = "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
 
 export type GetEventPolicyResponseDataMatrixEffective = {
   /** After capability fallback (import_and_record → record when !canImportSingle). */
-  action: "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+  action: "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
   /** What the rule / default said. */
-  requested: "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
-  scope: "default" | "app" | "platform" | "global";
+  requested: "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+  scope: "default" | "platform" | "app" | "global";
   ruleId?: string | null;
   fallbackReason?: string | null;
 };
@@ -25219,18 +25425,18 @@ export type GetEventPolicyResponseDataMatrixEffective = {
 export type GetEventPolicyResponseDataPlatforms = {
   id: string;
   name: string;
-  kind: "api" | "cookie" | "crossly";
+  kind: "cookie" | "api" | "crossly";
   canImportSingle: boolean;
 };
 
 export type GetEventPolicyResponseDataRules = {
   id: string;
-  scope: "app" | "platform" | "global";
+  scope: "platform" | "app" | "global";
   /** Platform id (scope `platform`) or OAuth app id (scope `app`); null for `global`. */
   scopeValue?: string | null;
-  event: "sale" | "message" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
-  ownership: "crossly" | "imported" | "other_tool" | "app_managed" | "untracked";
-  action: "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+  event: "message" | "sale" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
+  ownership: "imported" | "crossly" | "other_tool" | "app_managed" | "untracked";
+  action: "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
   updatedAt: string;
 };
 
@@ -25821,7 +26027,7 @@ export type GetHomeResponseGiftShelfItems = {
 
 export type GetHomeResponseGuestbook = {
   id: string;
-  author: NameObject;
+  author: CreatePriceListRequest;
   body: string;
   createdAt: string;
   /** You wrote it (so you are not offered "report" on your own words). */
@@ -26027,7 +26233,7 @@ export type GetHubSetupResponse = {
 };
 
 export type GetHubSetupResponseData = {
-  section: "vault" | "rentals" | "storefront" | "live" | "wholesale" | "ads" | "funding" | "world" | "discounts" | "branding" | "drops" | "events" | "market" | "payouts";
+  section: "vault" | "rentals" | "storefront" | "live" | "ads" | "wholesale" | "events" | "funding" | "branding" | "world" | "discounts" | "drops" | "market" | "payouts";
   steps: GetHubSetupResponseDataSteps[];
   /** Every step is done: the Overview shows only its page cards. */
   complete: boolean;
@@ -26143,12 +26349,12 @@ export type GetInboxResponse = {
   itemPrice?: number | null;
   itemCurrency?: string | null;
   canSendOffer: boolean;
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   userId: string;
-  platform: string;
   accountSlot: number;
-  status: string;
   source?: string | null;
   labels: string[];
   inventoryItemId?: string | null;
@@ -26368,8 +26574,8 @@ export type GetIntegrationSlackResponseInstallations = {
 };
 
 export type GetIntegrationSlackResponseInstallationsNotify = {
-  sale: boolean;
   message: boolean;
+  sale: boolean;
   offer: boolean;
   disconnected: boolean;
   publish_failed: boolean;
@@ -26523,7 +26729,7 @@ export type GetInventoryLabelPrintSettingResponseDataDefaults = {
   fields: GetInventoryLabelPrintSettingResponseDataDefaultsFieldsItem[];
 };
 
-export type GetInventoryLabelPrintSettingResponseDataDefaultsFieldsItem = "location" | "sku" | "size" | "title" | "price";
+export type GetInventoryLabelPrintSettingResponseDataDefaultsFieldsItem = "location" | "title" | "price" | "size" | "sku";
 
 export type GetInventoryLabelPrintSettingResponseDataTemplates = {
   id: "sku_qr_2x1" | "sku_barcode_2x1" | "bin_4x6" | "avery_5160";
@@ -26569,16 +26775,16 @@ export type GetInventoryResponse = {
 };
 
 export type GetInventoryResponsePlatformListings = {
-  id: string;
-  userId: string;
-  platform: string;
-  accountSlot: number;
+  origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   status: string;
+  id: string;
+  platform: string;
+  userId: string;
+  accountSlot: number;
   marketplaceId?: string | null;
   currency?: string | null;
   storefrontId?: string | null;
   platformConnectionId?: string | null;
-  origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   views: number;
   favorites: number;
   quantity: number;
@@ -26707,7 +26913,7 @@ export type GetInventorySellThroughResponseDataComparison = {
   pp?: number | null;
   comparable: boolean;
   reason?: string | null;
-  delta: GetAnalyticOfferResponseDataKpisOffersDelta;
+  delta: GetAnalyticOfferResponseDataKpisOfferAcceptRateDelta;
 };
 
 export type GetInventorySellThroughResponseDataCurrent = {
@@ -26861,7 +27067,7 @@ export type GetListingAdListingItem = {
   platform: string;
   platformListingId: string;
   program: string;
-  status: "live" | "paused" | "pending" | "failed" | "ended" | "rejected" | "removed" | "not_promoted" | "needs_capture";
+  status: "live" | "paused" | "pending" | "failed" | "rejected" | "ended" | "removed" | "not_promoted" | "needs_capture";
   campaignId?: string | null;
   campaignName?: string | null;
   ratePct?: number | null;
@@ -26905,7 +27111,7 @@ export type GetListingCsvColumnResponseDataColumns = {
   import: "key" | "read_only" | "write" | "create";
   /** Set on a platform column. */
   platform?: string | null;
-  field?: "status" | "price" | "listed_at" | "url" | null;
+  field?: "url" | "status" | "price" | "listed_at" | null;
 };
 
 export type GetListingCsvColumnResponseDataPresets = {
@@ -27051,7 +27257,7 @@ export type GetListingOfferFloorResponse = {
 
 export type GetListingPhotoCleanupResponse = {
   jobId: string;
-  status: "partial" | "completed" | "failed" | "queued" | "running";
+  status: "partial" | "running" | "completed" | "failed" | "queued";
   ops: string[];
   photoScope: "all" | "cover";
   totalItems: number;
@@ -27103,33 +27309,35 @@ export type GetListingResponse = {
   aiMediaDetected: boolean;
   dashboardUrl: string;
   platformListings: GetListingResponsePlatformListings[];
+  condition?: string | null;
+  tags: string[];
+  description?: string | null;
+  status: string;
+  pattern?: string | null;
   id: string;
   brand?: string | null;
   name?: string | null;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  description?: string | null;
-  status: string;
   currency?: string | null;
   storefrontId?: string | null;
   source: string;
   images?: string[] | null;
+  title?: string | null;
+  price?: string | null;
+  size?: string | null;
+  department?: string | null;
   sku?: string | null;
   quantity: number;
   quantityAvailable: number;
-  condition?: string | null;
-  size?: string | null;
   material?: string | null;
   style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
   gender?: string | null;
   itemType?: string | null;
   sizeSystem?: string | null;
   color: string[];
   videoUrl?: string | null;
-  tags: string[];
   gradeKey?: string | null;
   grading?: CreateBulkBatchItemResponseGrading;
   firstListedAt?: string | null;
@@ -27141,9 +27349,7 @@ export type GetListingResponse = {
   dimensionWIn?: string | null;
   dimensionHIn?: string | null;
   assigneeMemberId?: string | null;
-  title?: string | null;
   descriptionHtml?: string | null;
-  price?: string | null;
   aiMediaUrls: string[];
   aiMediaDeclared: boolean;
   aiMediaDetectedUrls: string[];
@@ -27176,16 +27382,16 @@ export type GetListingResponse = {
 };
 
 export type GetListingResponsePlatformListings = {
-  id: string;
-  userId: string;
-  platform: string;
-  accountSlot: number;
+  origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   status: string;
+  id: string;
+  platform: string;
+  userId: string;
+  accountSlot: number;
   marketplaceId?: string | null;
   currency?: string | null;
   storefrontId?: string | null;
   platformConnectionId?: string | null;
-  origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   views: number;
   favorites: number;
   quantity: number;
@@ -27344,7 +27550,7 @@ export type GetLiveShowUpcomingResponse = {
 };
 
 export type GetLiveShowUpcomingResponseData = {
-  source: "whatnot" | "crossly";
+  source: "crossly" | "whatnot";
   id: string;
   title: string;
   status: string;
@@ -27444,7 +27650,7 @@ export type GetLiveStreamDestinationResponseData = {
 export type GetLiveStreamDestinationResponseDataDestinations = {
   /** Sending this show there. */
   on: boolean;
-  status: "off" | "live" | "pending" | "error" | "ended" | "unsupported" | "waiting";
+  status: "error" | "off" | "live" | "pending" | "ended" | "unsupported" | "waiting";
   error?: string | null;
   id: string;
   storefrontId: string;
@@ -27558,7 +27764,7 @@ export type GetLocationContentResponseDataFill = {
   ratio: number;
   /** For a bar: 0..100. */
   percent: number;
-  state: "full" | "ok" | "over" | "near";
+  state: "ok" | "full" | "over" | "near";
   free: number;
 } | null;
 
@@ -28237,8 +28443,8 @@ export type GetNetworkPoolResponse = {
 export type GetNetworkPoolResponseMember = {
   id: string;
   userId: string;
-  joinedAt: string;
   platforms: string;
+  joinedAt: string;
   shareEnabled: boolean;
   followEnabled: boolean;
   likeEnabled: boolean;
@@ -28317,7 +28523,7 @@ export type GetOrderCancelRequestResponseData = {
   eventId: string;
   orderId: string;
   platform: string;
-  state: "open" | "declined" | "closed" | "approved";
+  state: "open" | "declined" | "approved" | "closed";
   /** The detected event's own status (asked, acted, …). */
   eventStatus: string;
   /** ISO. */
@@ -28625,7 +28831,7 @@ export type GetOrderRefundOptionResponse = {
 export type GetOrderResponse = {
   clientReferenceId?: string | null;
   appShare?: GetOrderResponseAppShare;
-  carrierTracking: "off" | "platform" | "crossly" | "none" | "crossly_label";
+  carrierTracking: "platform" | "off" | "none" | "crossly" | "crossly_label";
   trade?: GetOrderResponseTrade;
   buyerCompany?: GetOrderResponseBuyerCompany;
   buyerAddress?: GetOrderResponseBuyerAddress;
@@ -28642,12 +28848,12 @@ export type GetOrderResponse = {
   feeSource?: string | null;
   detailsPending: boolean;
   lineItems: GetOrderResponseLineItems[];
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  platform: string;
-  status: string;
   notes?: string | null;
   storefrontId?: string | null;
   source?: string | null;
@@ -28772,7 +28978,7 @@ export type GetOrderResponseTrackingHistory = {
 export type GetOrderResponseTrade = {
   invoiceId: string;
   invoiceNumber: string;
-  invoiceStatus: "partial" | "open" | "void" | "paid" | "overdue";
+  invoiceStatus: "partial" | "void" | "open" | "paid" | "overdue";
   /** Net days on the invoice; null = due on receipt. */
   netDays?: number | null;
   dueAt?: string | null;
@@ -28787,7 +28993,7 @@ export type GetOrderSalesTaxResponse = {
   reason?: "unavailable" | "not_registered" | "exempt" | "not_taxable" | "cross_border" | null;
   country?: string | null;
   state?: string | null;
-  source: "ship_to" | "pickup";
+  source: "pickup" | "ship_to";
   jurisdiction?: string | null;
   taxCents: number;
   mayOwe: boolean;
@@ -28878,7 +29084,7 @@ export type GetOrderSuggestedParcelResponse = {
    * How we arrived at the suggestion — drives the modal's default view. 'learned' = what this item shipped in its
    * last shipments (audit4 D7: median weight, most-used box, at least 3 shipments).
    */
-  source: "none" | "item" | "learned" | "box";
+  source: "none" | "item" | "box" | "learned";
   /** With source 'learned': how many shipments it came from ("From your last N shipments"). */
   sampleSize?: number | null;
   presetId?: string | null;
@@ -29336,7 +29542,7 @@ export type GetPolicyGeneralResponseVacationActions = {
 export type GetPolicyPresetResponse = {
   inherited?: boolean | null;
   preset: ListPolicyPresetsItem;
-  kind: "shipping" | "pricing" | "return" | "payment";
+  kind: "shipping" | "return" | "payment" | "pricing";
   listingCount: number;
   applications: GetPolicyPresetResponseApplications[];
   history: GetPolicyPresetResponseHistory[];
@@ -29355,7 +29561,7 @@ export type GetPolicyPresetResponseApplications = {
 
 /** What happens now (row, else the built-in answer). */
 export type GetPolicyPresetResponseApplicationsResolved = {
-  mode: "push" | "off" | "marketplace";
+  mode: "marketplace" | "push" | "off";
   marketplacePolicyId?: string | null;
   marketplacePolicyName?: string | null;
   /** Which rule decided: the preset's own row, the account fallback, or none (the built-in answer). */
@@ -29367,13 +29573,13 @@ export type GetPolicyPresetResponseApplicationsRow = {
   id?: string | null;
   /** Null = the account's fallback for every preset of `kind` without a row. */
   presetId?: string | null;
-  kind: "shipping" | "pricing" | "return" | "payment";
+  kind: "shipping" | "return" | "payment" | "pricing";
   platform: string;
   /** A cookie-track account slot (or the slot an API listing publishes under); null with no connectionId = every account. */
   accountSlot?: number | null;
   /** An API-track account (platform_connections.id). */
   connectionId?: string | null;
-  mode: "push" | "off" | "marketplace";
+  mode: "marketplace" | "push" | "off";
   isDefault: boolean;
   marketplacePolicyId?: string | null;
   marketplacePolicyName?: string | null;
@@ -29406,16 +29612,890 @@ export type GetPolicyResponseShippingPresets = {
   incomplete: boolean;
   listingCount: number;
   id: string;
+  kind: string;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
   isDefault: boolean;
   storefrontId?: string | null;
-  kind: string;
   revision: number;
   hasDomesticRules: boolean;
   inherited?: boolean | null;
+};
+
+export type GetPriceCompareResponse = {
+  days: string[];
+  windowDays: number;
+  products: GetPriceCompareResponseProducts[];
+};
+
+export type GetPriceCompareResponseProducts = {
+  productId: string;
+  title: string;
+  brand?: string | null;
+  imageUrl?: string | null;
+  currentCents?: number | null;
+  lowestCents?: number | null;
+  averageCents?: number | null;
+  /** Aligned with `days`: the best retail price per day, carried forward, null before the first read. */
+  values: (number | null)[];
+};
+
+export type GetPriceHistoryBrandResponse = {
+  brand: ListPriceHistoryBrandsItem;
+  /** The stores that list this brand with their product counts. */
+  stores: GetPriceHistoryBrandResponseStores[];
+  prices?: GetPriceHistoryBrandResponsePrices;
+  products: GetPriceHistoryBrandResponseProducts[];
+  /** Product count of the brand over time (one point per observed day, thinned). */
+  productCountTrend: GetPriceHistoryBrandResponseProductCountTrend[];
+  averagePriceTrend: GetPriceHistoryBrandResponseAveragePriceTrend[];
+};
+
+export type GetPriceHistoryBrandResponseAveragePriceTrend = {
+  t: string;
+  averageCents?: number | null;
+  count: number;
+};
+
+export type GetPriceHistoryBrandResponsePrices = {
+  count: number;
+  minCents: number;
+  maxCents: number;
+  averageCents: number;
+  medianCents: number;
+  p25Cents: number;
+  p75Cents: number;
+  /** Equal-width buckets between min and max (up to 8); empty when every price is the same. */
+  distribution: GetPriceHistoryBrandResponsePricesDistribution[];
+} | null;
+
+export type GetPriceHistoryBrandResponsePricesDistribution = {
+  /** Inclusive lower and exclusive upper bound, integer cents (the last bucket's upper bound is inclusive). */
+  fromCents: number;
+  toCents: number;
+  count: number;
+};
+
+export type GetPriceHistoryBrandResponseProductCountTrend = {
+  t: string;
+  count: number;
+};
+
+export type GetPriceHistoryBrandResponseProducts = {
+  productId?: string | null;
+  source: string;
+  storeProductId?: string | null;
+  url: string;
+  title: string;
+  imageUrl?: string | null;
+  priceCents?: number | null;
+  listPriceCents?: number | null;
+  ratingX10?: number | null;
+  ratingCount?: number | null;
+  sellerName?: string | null;
+  lastSeenAt: string;
+};
+
+export type GetPriceHistoryBrandResponseStores = {
+  source: string;
+  productCount: number;
+  averagePriceCents?: number | null;
+};
+
+export type GetPriceHistoryCategoryByKeyResponse = {
+  source: string;
+  categoryKey: string;
+  name: string;
+  path: string[];
+  kind: "search" | "brand" | "storefront" | "category" | "deals" | "collection" | "bestsellers" | "new_releases" | "movers" | "most_wished";
+  /** Snapshot times: the one shown and the one it is compared with (null = first snapshot, so nothing is "new"). */
+  capturedAt?: string | null;
+  previousCapturedAt?: string | null;
+  rows: GetPriceHistoryCategoryByKeyResponseRows[];
+  /** Rows in the previous snapshot that are gone from this one. */
+  dropped: GetPriceHistoryCategoryByKeyResponseDropped[];
+  summary: GetPriceHistoryCategoryByKeyResponseSummary;
+  prices?: GetPriceHistoryBrandResponsePrices;
+  /** Kinds that have a snapshot for this category (to build tabs). */
+  availableKinds: GetPriceHistoryCategoryByKeyResponseAvailableKindsItem[];
+};
+
+export type GetPriceHistoryCategoryByKeyResponseAvailableKindsItem = "search" | "brand" | "storefront" | "category" | "deals" | "collection" | "bestsellers" | "new_releases" | "movers" | "most_wished";
+
+export type GetPriceHistoryCategoryByKeyResponseDropped = {
+  previousPosition: number;
+  productId?: string | null;
+  storeProductId?: string | null;
+  url: string;
+  title: string;
+  imageUrl?: string | null;
+};
+
+export type GetPriceHistoryCategoryByKeyResponseRows = {
+  position: number;
+  /** Position in the previous snapshot; null = not there (new entry). */
+  previousPosition?: number | null;
+  /** previousPosition - position: positive = climbed. null for a new entry. */
+  change?: number | null;
+  move: "new" | "up" | "down" | "same";
+  productId?: string | null;
+  storeProductId?: string | null;
+  url: string;
+  title: string;
+  imageUrl?: string | null;
+  priceCents?: number | null;
+  ratingX10?: number | null;
+  ratingCount?: number | null;
+  badges: string[];
+  /** Consecutive snapshots (counting this one) the row has held a place. 1 = new. */
+  streak: number;
+};
+
+export type GetPriceHistoryCategoryByKeyResponseSummary = {
+  rows: number;
+  newEntries: number;
+  dropped: number;
+  climbed: number;
+  fell: number;
+  unchanged: number;
+  /** Largest climb and fall (positions), 0 when nothing moved that way. */
+  biggestClimb: number;
+  biggestFall: number;
+};
+
+export type GetPriceHistoryCategoryRankResponse = {
+  productId: string;
+  windowDays: number;
+  series: GetPriceHistoryCategoryRankResponseSeries[];
+};
+
+export type GetPriceHistoryCategoryRankResponseSeries = {
+  source: string;
+  categoryKey: string;
+  categoryName: string;
+  kind: "search" | "brand" | "storefront" | "category" | "deals" | "collection" | "bestsellers" | "new_releases" | "movers" | "most_wished";
+  points: { [key: string]: unknown }[];
+  current?: number | null;
+  best?: number | null;
+  worst?: number | null;
+  /** Time-weighted average position. */
+  average?: number | null;
+};
+
+export type GetPriceHistoryCategoryResponse = {
+  source?: string | null;
+  /** Roots of the category tree per source (a flat query result is nested by parentKey). */
+  tree: GetPriceHistoryCategoryResponseTree[];
+  total: number;
+};
+
+export type GetPriceHistoryCategoryResponseTree = {
+  source: string;
+  /** The store's category id, or a path hash when the store has none. */
+  categoryKey: string;
+  name: string;
+  parentKey?: string | null;
+  depth: number;
+  /** Snapshots seen per list kind, e.g. { bestsellers: 12 }. */
+  kinds: GetPriceHistoryCategoryResponseTreeKindsItem[];
+  productCount?: number | null;
+  lastSeenAt: string;
+  children: { [key: string]: unknown }[];
+};
+
+export type GetPriceHistoryCategoryResponseTreeKindsItem = "search" | "brand" | "storefront" | "category" | "deals" | "collection" | "bestsellers" | "new_releases" | "movers" | "most_wished";
+
+export type GetPriceHistoryDepthResponse = {
+  productId: string;
+  windowDays: number;
+  generatedAt: string;
+  typed: GetPriceHistoryDepthResponseTyped[];
+  metrics: GetPriceHistoryDepthResponseMetrics[];
+  stats: GetPriceHistoryDepthResponseStats;
+};
+
+export type GetPriceHistoryDepthResponseMetrics = {
+  metric: "rating_x10" | "review_count" | "sales_rank" | "question_count" | "offer_count_total" | "offer_count_new" | "offer_count_used" | "offer_count_fba" | "offer_count_fbm" | "coupon_pct" | "coupon_cents" | "deal_active" | "bought_past_month" | "stock_count" | "subscribe_save_pct";
+  source: string;
+  scope: string;
+  points: { [key: string]: unknown }[];
+  current?: number | null;
+  min?: number | null;
+  max?: number | null;
+  /** Time-weighted average. */
+  average?: number | null;
+};
+
+export type GetPriceHistoryDepthResponseStats = {
+  windowDays: number;
+  prices: GetPriceHistoryDepthResponseStatsPrices[];
+  sales: GetPriceHistoryDepthResponseStatsSales;
+  /** Percent (0-100) of the window the product was out of stock at its best-known price type, null without stock data. */
+  outOfStockPct?: number | null;
+  offerCountTrend?: GetPriceHistoryDepthResponseStatsOfferCountTrend;
+  ratingTrend?: GetPriceHistoryDepthResponseStatsRatingTrend;
+};
+
+/** Offer count (total) first vs last in the window, and the change. */
+export type GetPriceHistoryDepthResponseStatsOfferCountTrend = {
+  first?: number | null;
+  last?: number | null;
+  change?: number | null;
+} | null;
+
+export type GetPriceHistoryDepthResponseStatsPrices = {
+  type: "open_box" | "used" | "business" | "rental" | "warehouse" | "member" | "amazon" | "new_3p" | "new_fba" | "new_fbm" | "buybox" | "used_like_new" | "used_very_good" | "used_good" | "used_acceptable" | "refurbished" | "collectible" | "lightning" | "prime_exclusive" | "trade_in" | "subscribe_save";
+  source: string;
+  lowestCents?: number | null;
+  highestCents?: number | null;
+  averageCents?: number | null;
+};
+
+/** Rating (x10) first vs last in the window. */
+export type GetPriceHistoryDepthResponseStatsRatingTrend = {
+  firstX10?: number | null;
+  lastX10?: number | null;
+  changeX10?: number | null;
+} | null;
+
+export type GetPriceHistoryDepthResponseStatsSales = {
+  /** Estimated units sold per month, from sales-rank improvements (a heuristic: see depth/stats.ts). null = no rank data. */
+  monthlyUnits?: number | null;
+  /** Rank improvements counted per 30 days over the window. */
+  rankDropsPer30d?: number | null;
+  /** Lower bound from a "bought in past month" badge when present. */
+  boughtPastMonth?: number | null;
+  basis?: GetPriceHistoryDepthResponseStatsSalesBasis;
+};
+
+/** The sales_rank series used (source + scope). */
+export type GetPriceHistoryDepthResponseStatsSalesBasis = {
+  source: string;
+  scope: string;
+} | null;
+
+export type GetPriceHistoryDepthResponseTyped = {
+  type: "open_box" | "used" | "business" | "rental" | "warehouse" | "member" | "amazon" | "new_3p" | "new_fba" | "new_fbm" | "buybox" | "used_like_new" | "used_very_good" | "used_good" | "used_acceptable" | "refurbished" | "collectible" | "lightning" | "prime_exclusive" | "trade_in" | "subscribe_save";
+  source: string;
+  points: { [key: string]: unknown }[];
+  currentCents?: number | null;
+  lowestCents?: number | null;
+  highestCents?: number | null;
+  /** Time-weighted average over the window, integer cents. */
+  averageCents?: number | null;
+  lowestAt?: string | null;
+  highestAt?: string | null;
+};
+
+export type GetPriceHistoryFactLookupResponse = {
+  productId: string;
+  /** How the product was found. */
+  matchedBy: "url" | "gtin" | "mpn";
+  title: string;
+  brand?: string | null;
+  /** Bullets as "- " lines, a blank line, then the description. */
+  description: string;
+  /** https image urls, best first. */
+  images: string[];
+  categoryPath: string[];
+  weightGrams?: number | null;
+  dimensionsMm?: GetPriceHistoryFactLookupResponseDimensionsMm;
+  condition: GetPriceHistoryFactLookupResponseCondition;
+  attributes: GetPriceHistoryFactLookupResponseAttributes;
+  identifiers: GetPriceHistoryFactLookupResponseIdentifiers;
+  /** Which store each draft field came from (field name to source id(s)). */
+  provenance: { [key: string]: unknown };
+  sources: string[];
+  updatedAt?: string | null;
+};
+
+export type GetPriceHistoryFactLookupResponseAttributes = {
+  color?: string | null;
+  size?: string | null;
+  material?: string | null;
+  countryOfOrigin?: string | null;
+};
+
+export type GetPriceHistoryFactLookupResponseCondition = {
+  suggested: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+  basis: string;
+};
+
+export type GetPriceHistoryFactLookupResponseDimensionsMm = {
+  l: number;
+  w: number;
+  h: number;
+} | null;
+
+export type GetPriceHistoryFactLookupResponseIdentifiers = {
+  gtins: string[];
+  mpn?: string | null;
+  sku?: string | null;
+  model?: string | null;
+};
+
+export type GetPriceHistoryFactResponse = {
+  productId: string;
+  sources: string[];
+  updatedAt?: string | null;
+  brand?: GetPriceHistoryFactResponseBrand;
+  manufacturer?: GetPriceHistoryFactResponseBrand;
+  model?: GetPriceHistoryFactResponseBrand;
+  gtins?: GetPriceHistoryFactResponseGtins;
+  mpn?: GetPriceHistoryFactResponseBrand;
+  sku?: GetPriceHistoryFactResponseBrand;
+  /** The store's own product id per source (ASIN, Walmart item id...): always one entry per source. */
+  storeProductIds: GetPriceHistoryFactResponseStoreProductIds[];
+  categoryPath?: GetPriceHistoryFactResponseGtins;
+  images?: GetPriceHistoryFactResponseGtins;
+  bullets?: GetPriceHistoryFactResponseGtins;
+  description?: GetPriceHistoryFactResponseBrand;
+  ratingX10?: GetPriceHistoryFactResponseRatingX10;
+  ratingCount?: GetPriceHistoryFactResponseRatingX10;
+  ratingBreakdown?: GetPriceHistoryFactResponseRatingBreakdown;
+  color?: GetPriceHistoryFactResponseBrand;
+  size?: GetPriceHistoryFactResponseBrand;
+  material?: GetPriceHistoryFactResponseBrand;
+  weightGrams?: GetPriceHistoryFactResponseRatingX10;
+  dimensionsMm?: GetPriceHistoryFactResponseDimensionsMm;
+  releaseDate?: GetPriceHistoryFactResponseBrand;
+  listedSince?: GetPriceHistoryFactResponseBrand;
+  countryOfOrigin?: GetPriceHistoryFactResponseBrand;
+  /** Store-specific extras, merged per key (later sources do not overwrite the winner) with the source per key. */
+  extra: { [key: string]: unknown };
+};
+
+export type GetPriceHistoryFactResponseBrand = {
+  value: string;
+  /** The source whose value won (the most recently updated non-empty one). */
+  source: string;
+  /** Every source that reported a different value for the field. */
+  alternatives: GetPriceHistoryFactResponseBrandAlternatives[];
+} | null;
+
+export type GetPriceHistoryFactResponseBrandAlternatives = {
+  source: string;
+  value: string;
+};
+
+export type GetPriceHistoryFactResponseDimensionsMm = {
+  value: GetPriceHistoryFactResponseDimensionsMmValue;
+  /** The source whose value won (the most recently updated non-empty one). */
+  source: string;
+  /** Every source that reported a different value for the field. */
+  alternatives: GetPriceHistoryFactResponseDimensionsMmAlternatives[];
+} | null;
+
+export type GetPriceHistoryFactResponseDimensionsMmAlternatives = {
+  source: string;
+  value: { [key: string]: unknown };
+};
+
+export type GetPriceHistoryFactResponseDimensionsMmValue = {
+  l: number;
+  w: number;
+  h: number;
+};
+
+export type GetPriceHistoryFactResponseGtins = {
+  value: string[];
+  /** The source whose value won (the most recently updated non-empty one). */
+  source: string;
+  /** Every source that reported a different value for the field. */
+  alternatives: GetPriceHistoryFactResponseGtinsAlternatives[];
+} | null;
+
+export type GetPriceHistoryFactResponseGtinsAlternatives = {
+  source: string;
+  value: string[];
+};
+
+/** Percent of reviews per star, index 0 = 1 star ... 4 = 5 stars. */
+export type GetPriceHistoryFactResponseRatingBreakdown = {
+  value: number[];
+  /** The source whose value won (the most recently updated non-empty one). */
+  source: string;
+  /** Every source that reported a different value for the field. */
+  alternatives: GetPriceHistoryFactResponseRatingBreakdownAlternatives[];
+} | null;
+
+export type GetPriceHistoryFactResponseRatingBreakdownAlternatives = {
+  source: string;
+  value: number[];
+};
+
+export type GetPriceHistoryFactResponseRatingX10 = {
+  value: number;
+  /** The source whose value won (the most recently updated non-empty one). */
+  source: string;
+  /** Every source that reported a different value for the field. */
+  alternatives: GetPriceHistoryFactResponseRatingX10Alternatives[];
+} | null;
+
+export type GetPriceHistoryFactResponseRatingX10Alternatives = {
+  source: string;
+  value: number;
+};
+
+export type GetPriceHistoryFactResponseStoreProductIds = {
+  source: string;
+  id: string;
+  parentId?: string | null;
+};
+
+export type GetPriceHistoryOfferResponse = {
+  productId: string;
+  /** Offers last seen inside the freshness window (active ones), grouped by condition then fulfilment, cheapest first. */
+  groups: GetPriceHistoryOfferResponseGroups[];
+  buyBox?: GetPriceHistoryOfferResponseBuyBox;
+  totalOffers: number;
+  /** Per-offer price history for each current offer (included with `history=1`; last 90 days). */
+  history: GetPriceHistoryOfferResponseHistory[];
+};
+
+/** The offer flagged buy box (cheapest source first when several stores flag one), if any. */
+export type GetPriceHistoryOfferResponseBuyBox = {
+  id: string;
+  productId: string;
+  source: string;
+  sellerKey: string;
+  sellerName: string;
+  condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+  fulfillment: "fba" | "fbm" | "store" | "marketplace" | "pickup";
+  priceCents: number;
+  shippingCents?: number | null;
+  /** price + shipping when shipping is known, else price. */
+  totalCents: number;
+  prime?: boolean | null;
+  buyBox: boolean;
+  shipsFrom?: string | null;
+  quantity?: number | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  seller?: GetPriceHistoryOfferResponseBuyBoxSeller;
+} | null;
+
+export type GetPriceHistoryOfferResponseBuyBoxSeller = {
+  source: string;
+  sellerKey: string;
+  name: string;
+  /** The marketplace's own seller id when known. */
+  sellerId?: string | null;
+  /** Positive-feedback percent, 0 to 100. */
+  ratingPct?: number | null;
+  ratingCount?: number | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+} | null;
+
+export type GetPriceHistoryOfferResponseGroups = {
+  condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+  fulfillment: "fba" | "fbm" | "store" | "marketplace" | "pickup";
+  /** Cheapest total in the group. */
+  lowestTotalCents: number;
+  offers: { [key: string]: unknown }[];
+};
+
+export type GetPriceHistoryOfferResponseHistory = {
+  source: string;
+  sellerKey: string;
+  condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+  points: { [key: string]: unknown }[];
+};
+
+export type GetPriceHistoryResponse = {
+  productId: string;
+  key: string;
+  title: string;
+  brand?: string | null;
+  model?: string | null;
+  imageUrl?: string | null;
+  series: GetPriceHistoryResponseSeries;
+  stats: GetPriceHistoryResponseStats;
+  /** Variants (`size:10|color:black`) present in the window. Optional so older clients keep compiling. */
+  variants?: string[] | null;
+  /** Condition classes present in the window. */
+  conditions?: GetPriceHistoryResponseConditionsItem[] | null;
+  /** Marketplaces / identifiers this product is tracked across. */
+  linked?: GetPriceHistoryResponseLinked[] | null;
+  best?: GetPriceHistoryResponseBest;
+  bySource?: GetPriceHistoryResponseBySource;
+  /** Retail list / struck-through price per day (the best store's). */
+  listPrice?: GetPriceHistoryResponseSeriesRetail[] | null;
+  /** YYYY-MM-DD, retail: every fresh store with a known state says out. */
+  outOfStockDays?: string[] | null;
+  insights?: GetPriceHistoryResponseInsights;
+  /** include=insights: the per-window statistics table (30/90/180/365 days and all history). Additive. */
+  windows?: GetPriceHistoryResponseWindows[] | null;
+  /** include=sources: in-stock / out-of-stock spans of the best retail source; absent when no stock is known. */
+  availability?: GetPriceHistoryResponseAvailability[] | null;
+  reseller?: GetPriceHistoryResponseReseller;
+  signals?: GetPriceHistoryResponseSignals;
+  ownSold?: GetPriceHistoryResponseOwnSold;
+  /** Single-day spikes / dips the cleaner took out of `series`, `best`, `bySource` and the stats; the "raw" view puts them back. */
+  outliers?: GetPriceHistoryResponseOutliers[] | null;
+  prediction?: GetPriceHistoryResponsePrediction;
+  depth?: GetPriceHistoryResponseDepth;
+};
+
+export type GetPriceHistoryResponseAvailability = {
+  /** YYYY-MM-DD, inclusive. */
+  from: string;
+  to: string;
+  inStock: boolean;
+};
+
+/** include=sources: lowest fresh store per day, carried forward. */
+export type GetPriceHistoryResponseBest = {
+  retail?: GetPriceHistoryResponseSeriesRetail[] | null;
+  resale_active?: GetPriceHistoryResponseSeriesRetail[] | null;
+} | null;
+
+export type GetPriceHistoryResponseBySource = {
+  retail?: GetPriceHistoryResponseBySourceRetail[] | null;
+  resale_active?: GetPriceHistoryResponseBySourceRetail[] | null;
+  resale_sold?: GetPriceHistoryResponseBySourceRetail[] | null;
+} | null;
+
+export type GetPriceHistoryResponseBySourceRetail = {
+  /** Platform id / host: 'walmart', 'target', 'ebay'... */
+  source: string;
+  buckets: { [key: string]: unknown }[];
+  current?: { [key: string]: unknown } | null;
+  /** Within the requested window. */
+  lowestCents?: number | null;
+  highestCents?: number | null;
+};
+
+export type GetPriceHistoryResponseConditionsItem = "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+
+/** Compact observed-depth digest; absent when nothing was ever banked for the product. Additive. */
+export type GetPriceHistoryResponseDepth = {
+  /** ISO time of the newest depth reading behind this summary. */
+  asOf: string;
+  offerCounts: GetPriceHistoryResponseDepthOfferCounts;
+  fulfillmentMix: GetPriceHistoryResponseDepthFulfillmentMix;
+  activeOffers: number;
+  buyBox?: GetPriceHistoryResponseDepthBuyBox;
+  rating?: GetPriceHistoryResponseDepthRating;
+  /** Latest overall sales rank (lower is better). */
+  salesRank?: number | null;
+} | null;
+
+/** The featured offer, when one is flagged. */
+export type GetPriceHistoryResponseDepthBuyBox = {
+  priceCents: number;
+  sellerName: string;
+  fulfillment: string;
+} | null;
+
+/** Currently active offers by fulfilment (price_offers rows); empty when no offer list was read. */
+export type GetPriceHistoryResponseDepthFulfillmentMix = {
+  fba?: number | null;
+  fbm?: number | null;
+  store?: number | null;
+  marketplace?: number | null;
+  pickup?: number | null;
+};
+
+/** Latest offer-count metrics (offer_count_*). */
+export type GetPriceHistoryResponseDepthOfferCounts = {
+  total?: number | null;
+  new?: number | null;
+  used?: number | null;
+  fba?: number | null;
+  fbm?: number | null;
+};
+
+/** Latest rating (x10, 46 = 4.6 stars) and review count. */
+export type GetPriceHistoryResponseDepthRating = {
+  ratingX10?: number | null;
+  reviewCount?: number | null;
+} | null;
+
+/** include=insights */
+export type GetPriceHistoryResponseInsights = {
+  retail?: GetPriceHistoryResponseInsightsRetail;
+  resale_active?: GetPriceHistoryResponseInsightsRetail;
+  resale_sold?: GetPriceHistoryResponseInsightsRetail;
+} | null;
+
+export type GetPriceHistoryResponseInsightsRetail = {
+  /** Exactly 4, in WINDOW_DAYS order. */
+  windows: { [key: string]: unknown }[];
+  allTime: GetPriceHistoryResponseInsightsRetailAllTime;
+  drops: GetPriceHistoryResponseInsightsRetailDrops;
+  deltaPct: GetPriceHistoryResponseInsightsRetailDeltaPct;
+  /** Current equals allTime.lowest.priceCents (and allTime has >= 2 distinct prices). */
+  isLowestEver: boolean;
+  isLowest90: boolean;
+  /** 0..1 */
+  stability90Pct?: number | null;
+  /** 0..n, e.g. 0.4 = 40%. */
+  volatilityPct?: number | null;
+  /** At most 12, newest first. */
+  spikes: { [key: string]: unknown }[];
+} | null;
+
+/** Since the first retained point. */
+export type GetPriceHistoryResponseInsightsRetailAllTime = {
+  lowest?: { [key: string]: unknown } | null;
+  highest?: { [key: string]: unknown } | null;
+  firstSeenAt?: string | null;
+};
+
+/** (current - value N days ago) / value N days ago; null without both. */
+export type GetPriceHistoryResponseInsightsRetailDeltaPct = {
+  d1?: number | null;
+  d7?: number | null;
+  d30?: number | null;
+  d90?: number | null;
+};
+
+/** A drop = a day whose value is lower than the previous day's. */
+export type GetPriceHistoryResponseInsightsRetailDrops = {
+  count30: number;
+  count90: number;
+  lastChangeAt?: string | null;
+};
+
+export type GetPriceHistoryResponseLinked = {
+  platform: string;
+  kind: string;
+  value: string;
+  provenance: string;
+};
+
+export type GetPriceHistoryResponseOutliers = {
+  kind: "retail" | "resale_active" | "resale_sold";
+  /** `dropped` = the day's closing price was the outlier; `clamped` = only an intraday extreme was, the close stands. */
+  action: "dropped" | "clamped";
+  /** UTC date, YYYY-MM-DD. */
+  day: string;
+  min: number;
+  max: number;
+  last: number;
+};
+
+/** include=ownSold: the signed-in seller's own eBay sold rows for this barcode (private to them); gtin keys only. */
+export type GetPriceHistoryResponseOwnSold = {
+  /** Newest first, at most OWN_SOLD_MAX_ROWS. Empty when the seller has not read eBay sold for this barcode. */
+  rows: GetPriceHistoryResponseOwnSoldRows[];
+  summary?: GetPriceHistoryResponseOwnSoldSummary;
+  pooled?: GetPriceHistoryResponseOwnSoldPooled;
+} | null;
+
+/** Null when no pooled aggregate exists for the barcode. */
+export type GetPriceHistoryResponseOwnSoldPooled = {
+  count: number;
+  medianCents: number;
+  lowCents: number;
+  highCents: number;
+  currency: string;
+  /** ISO time the aggregate was last updated. */
+  updatedAt: string;
+} | null;
+
+export type GetPriceHistoryResponseOwnSoldRows = {
+  /** UTC date of the sale, YYYY-MM-DD. */
+  day: string;
+  priceCents: number;
+  currency: string;
+  /** The listed price was struck through by an accepted offer (price known only as an upper bound). Reserved: false today. */
+  bestOffer: boolean;
+};
+
+/** Null when `rows` is empty. */
+export type GetPriceHistoryResponseOwnSoldSummary = {
+  count: number;
+  medianCents: number;
+  lowCents: number;
+  highCents: number;
+  /** YYYY-MM-DD */
+  newestDay: string;
+  oldestDay: string;
+  currency: string;
+} | null;
+
+/** "Will it drop soon?" over the retail series: a label and a reason, never a probability. */
+export type GetPriceHistoryResponsePrediction = {
+  label: "unknown" | "likely" | "unlikely";
+  /** Machine code; clients map it to their own localized copy. */
+  code: "thin_history" | "stale" | "at_low" | "due" | "recent_drop" | "not_due";
+  /** English fallback sentence. */
+  reason: string;
+  /** Null when unknown. */
+  daysSinceDrop?: number | null;
+  typicalGapDays?: number | null;
+  /** (current - 90-day low) / 90-day low, 0 = at the low. */
+  aboveLowPct?: number | null;
+} | null;
+
+/** include=reseller; null = include asked, not enough data to say anything. */
+export type GetPriceHistoryResponseReseller = {
+  asOf: string;
+  retailCents?: number | null;
+  soldMedianCents?: number | null;
+  soldCount30: number;
+  soldCount90: number;
+  askMedianCents?: number | null;
+  askCount: number;
+  /** soldMedian / retail */
+  premiumVsRetail?: number | null;
+  askToSoldGap?: number | null;
+  /** 0..1 */
+  sellThroughPct?: number | null;
+  best?: GetPriceHistoryResponseResellerBest;
+  /** At DEFAULT_TARGET_PROFIT_CENTS. */
+  maxBuyCents?: number | null;
+  /** dealVerdictOf(retail, best.netCents) */
+  verdict?: "great" | "fair" | "high" | null;
+  /** insufficient: < MIN_SOLD_SAMPLE sales (every sold-based field null). */
+  confidence: "ok" | "thin" | "insufficient";
+} | null;
+
+export type GetPriceHistoryResponseResellerBest = {
+  platform: string;
+  netCents: number;
+  profitCents?: number | null;
+} | null;
+
+export type GetPriceHistoryResponseSeries = {
+  retail?: GetPriceHistoryResponseSeriesRetail[] | null;
+  resale_active?: GetPriceHistoryResponseSeriesRetail[] | null;
+  resale_sold?: GetPriceHistoryResponseSeriesRetail[] | null;
+};
+
+export type GetPriceHistoryResponseSeriesRetail = {
+  /** UTC date, YYYY-MM-DD. */
+  day: string;
+  min: number;
+  max: number;
+  last: number;
+};
+
+/** include=signals: Amazon rating / review count / offer counts / buy box; absent when there is no reading. */
+export type GetPriceHistoryResponseSignals = {
+  buybox_cents?: GetPriceHistoryResponseSignalsBuyboxCents;
+  offers_new?: GetPriceHistoryResponseSignalsBuyboxCents;
+  offers_new_min_cents?: GetPriceHistoryResponseSignalsBuyboxCents;
+  offers_used?: GetPriceHistoryResponseSignalsBuyboxCents;
+  offers_used_min_cents?: GetPriceHistoryResponseSignalsBuyboxCents;
+  rating_x10?: GetPriceHistoryResponseSignalsBuyboxCents;
+  review_count?: GetPriceHistoryResponseSignalsBuyboxCents;
+} | null;
+
+export type GetPriceHistoryResponseSignalsBuyboxCents = {
+  /** Latest reading in the window, null never (a signal with no reading is absent from the map). */
+  current: number;
+  /** When the latest reading was taken, ISO. */
+  at: string;
+  /** Platform id the readings came from ('amazon'). */
+  source: string;
+  days: { [key: string]: unknown }[];
+} | null;
+
+export type GetPriceHistoryResponseStats = {
+  retail?: GetPriceHistoryResponseStatsRetail;
+  resale_active?: GetPriceHistoryResponseStatsRetail;
+  resale_sold?: GetPriceHistoryResponseStatsRetail;
+};
+
+export type GetPriceHistoryResponseStatsRetail = {
+  current?: GetPriceHistoryResponseStatsRetailCurrent;
+  lowest?: GetPriceHistoryResponseStatsRetailCurrent;
+  highest?: GetPriceHistoryResponseStatsRetailCurrent;
+  averageCents?: number | null;
+  /** 0 = at the low of the window, 1 = at the high; null when the window has under 2 distinct prices. */
+  percentOfRange?: number | null;
+  /** (current - 30-day average) / 30-day average, e.g. -0.12 = 12% under; null without a 30-day average. */
+  dropPct?: number | null;
+} | null;
+
+/** Latest point's price and when. */
+export type GetPriceHistoryResponseStatsRetailCurrent = {
+  priceCents: number;
+  at: string;
+  source: string;
+} | null;
+
+export type GetPriceHistoryResponseWindows = {
+  lowest?: GetPriceHistoryResponseWindowsLowest;
+  highest?: GetPriceHistoryResponseWindowsLowest;
+  avgCents?: number | null;
+  /** Day-over-day price drops inside the window. */
+  dropCount: number;
+};
+
+export type GetPriceHistoryResponseWindowsLowest = {
+  priceCents: number;
+  day: string;
+} | null;
+
+export type GetPriceHistorySellerResponse = {
+  seller: GetPriceHistorySellerResponseSeller;
+  /** Distinct products with an active offer / ever seen. */
+  activeProducts: number;
+  totalProducts: number;
+};
+
+export type GetPriceHistorySellerResponseSeller = {
+  source: string;
+  sellerKey: string;
+  name: string;
+  /** The marketplace's own seller id when known. */
+  sellerId?: string | null;
+  /** Positive-feedback percent, 0 to 100. */
+  ratingPct?: number | null;
+  ratingCount?: number | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+};
+
+export type GetPriceHistorySellerStorefrontResponse = {
+  source: string;
+  sellerKey: string;
+  name: string;
+  /** Time of the latest catalog snapshot (null = never read). */
+  capturedAt?: string | null;
+  /** Seller-reported product count from the latest snapshot. */
+  total?: number | null;
+  products: GetPriceHistoryBrandResponseProducts[];
+  prices?: GetPriceHistoryBrandResponsePrices;
+  /** Product count and rating over time (price_seller_stats), oldest first. */
+  history: GetPriceHistorySellerStorefrontResponseHistory[];
+  trend: GetPriceHistorySellerStorefrontResponseTrend;
+};
+
+export type GetPriceHistorySellerStorefrontResponseHistory = {
+  t: string;
+  productCount?: number | null;
+  /** Positive-feedback percent 0..100. */
+  ratingPct?: number | null;
+  ratingCount?: number | null;
+};
+
+/** Change of product count and rating first vs last in the history. */
+export type GetPriceHistorySellerStorefrontResponseTrend = {
+  productCountChange?: number | null;
+  ratingPctChange?: number | null;
+};
+
+export type GetPriceListExportDepthResponse = {
+  filename: string;
+  format: "csv" | "ndjson";
+  rowCount: number;
+  /** More watched products than DEPTH_EXPORT_MAX_WATCHES: the rest were left out. */
+  truncated: boolean;
+  content: string;
+};
+
+export type GetPriceListExportResponse = {
+  filename: string;
+  rowCount: number;
+  csv: string;
 };
 
 export type GetPricingSettingResponse = {
@@ -29580,9 +30660,9 @@ export type GetProductFeedReportResponseSample = {
   salePrice?: string | null;
   /** ISO 8601 interval "start/end" when a sale runs. */
   salePriceEffectiveDate?: string | null;
-  availability: "in_stock" | "out_of_stock";
+  availability: "out_of_stock" | "in_stock";
   quantity: number;
-  condition: "new" | "refurbished" | "used";
+  condition: "new" | "used" | "refurbished";
   brand?: string | null;
   gtin?: string | null;
   mpn?: string | null;
@@ -29697,10 +30777,10 @@ export type GetProductionCandidateResponse = {
 };
 
 export type GetProductionCandidateResponseCandidates = {
+  status: string;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   retailPriceCents?: number | null;
   acceptedAt?: string | null;
   completedAt?: string | null;
@@ -29923,7 +31003,7 @@ export type GetProfileInsightResponseDataTotals = {
 };
 
 export type GetProfileInsightResponseDataUnfurlsBy = {
-  family: "facebook" | "other" | "discord" | "x" | "slack" | "imessage" | "telegram" | "whatsapp";
+  family: "other" | "x" | "facebook" | "telegram" | "discord" | "slack" | "imessage" | "whatsapp";
   count: number;
 };
 
@@ -29992,7 +31072,7 @@ export type GetProfileResponseDataDraftPrivacy = {
 };
 
 export type GetProfileResponseDataDraftShare = {
-  template: "minimal" | "spotlight" | "grid" | "leaderboard";
+  template: "grid" | "minimal" | "spotlight" | "leaderboard";
   /** ≤ 4; empty = the hero's headline stats. */
   stats: { [key: string]: unknown }[];
   /** null = the theme's primary. */
@@ -30008,7 +31088,7 @@ export type GetProfileResponseDataDraftShare = {
 export type GetProfileResponseDataDraftSocials = {
   /** Stable id inside the document (reorder, remove). */
   id: string;
-  kind: "facebook" | "whatnot" | "website" | "x" | "telegram" | "instagram" | "tiktok" | "youtube" | "discord_user" | "discord_server" | "twitch" | "ebay_store" | "threads" | "bluesky" | "reddit" | "linktree";
+  kind: "website" | "x" | "facebook" | "whatnot" | "instagram" | "tiktok" | "youtube" | "discord_user" | "discord_server" | "twitch" | "ebay_store" | "threads" | "bluesky" | "reddit" | "telegram" | "linktree";
   /** The normalised handle ('kicksbyjo', '@chan', 'u/name', 'discord.gg/abc', 'example.com'). */
   handle: string;
   /** Where it links; null for a Discord username (copy only). */
@@ -30173,7 +31253,7 @@ export type GetRentalInventoryResponseData = {
 
 export type GetRentalInventoryResponseDataRentals = {
   id: string;
-  status: "expired" | "cancelled" | "declined" | "requested" | "out" | "pending_payment" | "closed" | "lost" | "delivered" | "claimed" | "reserved" | "returned" | "return_shipped" | "bought_out";
+  status: "out" | "expired" | "cancelled" | "declined" | "requested" | "pending_payment" | "closed" | "lost" | "delivered" | "claimed" | "reserved" | "returned" | "return_shipped" | "bought_out";
   statusLabel: string;
   startDate: string;
   endDate: string;
@@ -30200,7 +31280,7 @@ export type GetRentalPolicyResponseDataPayment = {
   presetId?: string | null;
   presetName?: string | null;
   /** Where in the cascade it came from (listing, store, seller default, …). */
-  level: "default" | "override" | "legacy" | "listing" | "store" | "seller_default";
+  level: "store" | "default" | "override" | "legacy" | "listing" | "seller_default";
   /** One line a renter reads ("30 days · seller pays"). */
   summary?: string | null;
   /** The seller's editor for this policy (Settings › Policies), or the list to create one when none is set. */
@@ -30215,7 +31295,7 @@ export type GetRentalPolicyResponseDataReturn = {
   presetId?: string | null;
   presetName?: string | null;
   /** Where in the cascade it came from (listing, store, seller default, …). */
-  level: "default" | "override" | "legacy" | "listing" | "store" | "seller_default";
+  level: "store" | "default" | "override" | "legacy" | "listing" | "seller_default";
   /** One line a renter reads ("30 days · seller pays"). */
   summary?: string | null;
   /** The seller's editor for this policy (Settings › Policies), or the list to create one when none is set. */
@@ -30546,7 +31626,7 @@ export type GetRepricingStrategyResponseData = {
 export type GetRepricingStrategyResponseDataCommon = {
   key: string;
   label: string;
-  type: "number" | "select" | "cents" | "integer" | "percent";
+  type: "number" | "select" | "integer" | "percent" | "cents";
   min?: number | null;
   max?: number | null;
   options?: { [key: string]: unknown }[] | null;
@@ -30560,7 +31640,7 @@ export type GetRepricingStrategyResponseDataItems = {
   /** Whether it reads competing listings (and so holds on thin data). */
   usesComps: boolean;
   /** Which way it may move a price. */
-  direction: "up" | "down" | "both";
+  direction: "both" | "up" | "down";
   params: { [key: string]: unknown }[];
 };
 
@@ -30681,7 +31761,7 @@ export type GetReturnBackToSellingResponse = {
 
 export type GetReturnBackToSellingResponseChoicesItem = "condition" | "relist" | "wholesale" | "grade" | "rent";
 
-export type GetReturnBackToSellingResponseDowngradesItem = "new" | "good" | "like_new" | "fair" | "poor" | "refurbished";
+export type GetReturnBackToSellingResponseDowngradesItem = "new" | "fair" | "good" | "refurbished" | "like_new" | "poor";
 
 /** A pending restock prompt for the listing: the marketplaces one click republishes it on. */
 export type GetReturnBackToSellingResponseRestockPrompt = {
@@ -30716,10 +31796,10 @@ export type GetReturnRefundQuoteResponsePolicy = {
 };
 
 export type GetReturnResponse = {
+  status: string;
   id: string;
   createdAt: string;
   userId: string;
-  status: string;
   notes?: string | null;
   assigneeMemberId?: string | null;
   refundAmount?: string | null;
@@ -30819,7 +31899,7 @@ export type GetSearchResponseTop = {
   currency?: string | null;
   /** ISO timestamp the row is "about" (sold at, created at, last message at). */
   at?: string | null;
-  matched: "id" | "brand" | "email" | "text" | "sku" | "listing_id" | "title" | "order_id" | "url" | "buyer" | "barcode" | "tracking";
+  matched: "url" | "id" | "brand" | "email" | "text" | "title" | "sku" | "listing_id" | "order_id" | "buyer" | "barcode" | "tracking";
   /** In-app path to open it (`/orders/<id>`, `/inventory/<id>`, …). Must be a declared route. */
   href: string;
   /** 0–1, higher first. Clients may use it to pick the top hit for Enter. */
@@ -31051,7 +32131,7 @@ export type GetSetupStoreResponseData = {
 };
 
 export type GetSetupStoreResponseDataSteps = {
-  id: "email" | "desktop" | "marketplace" | "plan" | "extension" | "policies" | "detected-events" | "ship-from" | "teammate";
+  id: "marketplace" | "email" | "desktop" | "plan" | "extension" | "policies" | "detected-events" | "ship-from" | "teammate";
   label: string;
   hint: string;
   href: string;
@@ -31252,7 +32332,7 @@ export type GetShowroomResponseData = {
 
 export type GetShowroomResponseDataRoom = {
   name: string;
-  size: "auto" | "compact" | "standard" | "large" | "flagship";
+  size: "auto" | "standard" | "large" | "compact" | "flagship";
   ceiling: number;
   look: UpdateShowroom2ResponseDataRoomLook;
   props: GetShowroomResponseDataRoomProps[];
@@ -31528,9 +32608,9 @@ export type GetSpatialPropertyResponseDataDeeds = {
 };
 
 export type GetSpatialPropertyResponseDataDeedsLease = {
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
   ownerUserId: string;
   endedAt?: string | null;
   rail?: string | null;
@@ -31555,9 +32635,9 @@ export type GetSpatialPropertyResponseDataDeedsListing = {
 } | null;
 
 export type GetSpatialPropertyResponseDataTenancies = {
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
   ownerUserId: string;
   endedAt?: string | null;
   rail?: string | null;
@@ -31687,7 +32767,7 @@ export type GetSpatialPublicResponseDataProfileContainers = {
   /** Outer bounds, for packing containers into a room. */
   size: { [key: string]: unknown };
   /** Which face is open. Defaults to `front` where omitted. */
-  access?: "surface" | "top" | "front" | null;
+  access?: "top" | "surface" | "front" | null;
   slots: { [key: string]: unknown };
   /**
    * Shop shelving, not storage: an underfilled unit faces its stock out across
@@ -31699,9 +32779,9 @@ export type GetSpatialPublicResponseDataProfileContainers = {
   faceOut?: boolean | null;
 };
 
-export type GetSpatialPublicResponseDataProfileDefaultGroupByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
+export type GetSpatialPublicResponseDataProfileDefaultGroupByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
 
-export type GetSpatialPublicResponseDataProfileDefaultSortByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
+export type GetSpatialPublicResponseDataProfileDefaultSortByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
 
 export type GetSpatialPublicResponseDataProfileItemModelPoolItem = "item-card" | "item-card-slab" | "item-comic" | "item-comic-slab" | "item-vinyl" | "item-vinyl-disc" | "item-funko-box" | "item-lego-box" | "item-minifig" | "item-game-case" | "item-book" | "item-framed-print" | "item-sneaker" | "item-sneaker-court" | "item-sneaker-high" | "item-sneaker-canvas" | "item-slide" | "item-clog" | "item-boot" | "item-boot-chelsea" | "item-boot-cowboy" | "item-boot-shearling" | "item-heel" | "item-loafer" | "item-oxford" | "item-flat" | "item-sandal" | "item-cleat" | "item-handbag" | "item-bag-tote" | "item-bag-crossbody" | "item-bag-backpack" | "item-bag-clutch" | "item-watch" | "item-watch-bracelet" | "item-watch-tank" | "item-watch-smart" | "item-phone" | "item-laptop" | "item-console" | "item-controller" | "item-headphones" | "item-camera" | "item-tablet" | "item-handheld" | "item-mouse" | "item-keyboard" | "item-speaker" | "item-earbuds" | "item-tech-box" | "item-skate-deck" | "item-tee" | "item-hoodie" | "item-crewneck" | "item-tee-ls" | "item-jacket" | "item-jeans" | "item-dress" | "item-skirt" | "item-shorts" | "item-tank" | "item-polo" | "item-shirt" | "item-vest" | "item-cap" | "item-beanie" | "item-bucket" | "item-flat-cap" | "item-balaclava" | "item-socks" | "item-gloves" | "item-scarf" | "item-keychain" | "item-sunglasses" | "item-tie" | "item-headband" | "item-pin-card" | "item-mug" | "item-plate" | "item-lighter" | "item-belt" | "item-retail-box" | "item-ring" | "item-necklace" | "item-perfume" | "item-booster-box" | "item-booster-pack" | "item-bullion-bar" | "item-ball" | "item-guitar" | "item-coin" | "item-stamp" | "item-banknote" | "item-figure" | "item-figure-box" | "item-figure-loose";
 
@@ -31809,7 +32889,7 @@ export type GetSpatialSceneResponseData = {
 };
 
 export type GetSpatialSceneResponseDataBreakdowns = {
-  facet: "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
+  facet: "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
   distinct: number;
 };
 
@@ -32097,7 +33177,7 @@ export type GetSpatialSpaceResponseDataSpaces = {
   gradedVariant?: string | null;
 };
 
-export type GetSpatialSpaceResponseDataSpacesFacetsItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
+export type GetSpatialSpaceResponseDataSpacesFacetsItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour" | "exhibitor";
 
 export type GetSpatialSpaceResponseDataWarehouseUnits = {
   key: string;
@@ -32202,7 +33282,7 @@ export type GetSpatialStreetResponseData = {
 export type GetSpatialStreetResponseDataDecor = {
   lamp?: string | null;
   banner?: string | null;
-  bannerColour?: "blue" | "green" | "purple" | "red" | "teal" | "cream" | "ink" | "amber" | null;
+  bannerColour?: "red" | "green" | "teal" | "blue" | "purple" | "cream" | "ink" | "amber" | null;
   paving?: string | null;
   arch?: string | null;
 } | null;
@@ -32753,7 +33833,7 @@ export type GetStoreSettingExportResponse = {
   version: number;
   /** ISO time the file was made. */
   exportedAt: string;
-  store: NameObject;
+  store: CreatePriceListRequest;
   families: GetStoreSettingExportResponseFamilies;
 };
 
@@ -32761,8 +33841,8 @@ export type GetStoreSettingExportResponseFamilies = {
   currency?: GetStoreSettingExportResponseFamiliesCurrency;
   shipping?: GetStoreSettingExportResponseFamiliesCurrency;
   automation?: GetStoreSettingExportResponseFamiliesCurrency;
-  vacation?: GetStoreSettingExportResponseFamiliesCurrency;
   restock?: GetStoreSettingExportResponseFamiliesCurrency;
+  vacation?: GetStoreSettingExportResponseFamiliesCurrency;
   "listing-defaults"?: GetStoreSettingExportResponseFamiliesCurrency;
   "packing-slip"?: GetStoreSettingExportResponseFamiliesCurrency;
   "shipping-protection"?: GetStoreSettingExportResponseFamiliesCurrency;
@@ -32816,7 +33896,7 @@ export type GetStorefrontBrandKitResponseDataKitFonts = {
 };
 
 export type GetStorefrontBrandKitResponseDataKitVoice = {
-  tone?: "minimal" | "friendly" | "professional" | "playful" | null;
+  tone?: "friendly" | "professional" | "minimal" | "playful" | null;
   /** Words and phrases the store likes to say ("pre-loved", "curated in Leeds"). */
   use: string[];
   /** Words the store never says ("cheap", "bargain"). */
@@ -32992,11 +34072,11 @@ export type GetStorefrontOnboardingResponseSteps = {
 };
 
 export type GetStorefrontOnboardingResponseStorefront = {
+  status: "draft" | "live" | "paused" | "archived";
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
-  status: "draft" | "live" | "paused" | "archived";
   isDefault: boolean;
   ownerUserId: string;
   slug: string;
@@ -33042,7 +34122,7 @@ export type GetStorefrontProfileResponseDataProfile = {
  * narrow by: group buys, rentals, wholesale… — `?f=` on the listings route; absent = DEFAULT_PROGRAM_CHIPS).
  */
 export type GetStorefrontProfileResponseDataProfileAllItems = {
-  sort: "manual" | "title" | "newest" | "popular" | "price_asc" | "price_desc";
+  sort: "title" | "manual" | "newest" | "popular" | "price_asc" | "price_desc";
   showTagFilters: boolean;
   showCategoryFilters: boolean;
   programChips?: GetStorefrontProfileResponseDataProfileAllItemsProgramChipsItem[] | null;
@@ -33056,7 +34136,7 @@ export type GetStorefrontProfileResponseDataProfileAnnouncement = {
 };
 
 export type GetStorefrontProfileResponseDataProfileBlocks = {
-  kind: "events" | "shelves" | "about" | "reviews" | "policies" | "club" | "lookbooks" | "highlights" | "clips" | "catalogs";
+  kind: "events" | "shelves" | "policies" | "about" | "reviews" | "club" | "lookbooks" | "highlights" | "clips" | "catalogs";
   visible: boolean;
 };
 
@@ -33106,9 +34186,9 @@ export type GetStorefrontResponseData = {
 };
 
 export type GetStorefrontResponseDataSocialLinks = {
-  facebook?: string | null;
   website?: string | null;
   x?: string | null;
+  facebook?: string | null;
   instagram?: string | null;
   tiktok?: string | null;
   youtube?: string | null;
@@ -33120,7 +34200,7 @@ export type GetStorefrontResponseDataTheme = {
   accentColor?: string | null;
   backgroundColor?: string | null;
   textColor?: string | null;
-  font?: "system" | "rounded" | "display" | "mono" | "serif" | null;
+  font?: "system" | "display" | "rounded" | "mono" | "serif" | null;
   density?: "compact" | "comfortable" | "spacious" | null;
   buttonStyle?: "square" | "pill" | "rounded" | null;
 } | null;
@@ -33403,10 +34483,10 @@ export type GetTaxonomyRequiredFieldResponseInlineAspects = {
 };
 
 export type GetTaxonomyRequiredFieldResponseRequiredFields = {
+  key: string;
   dataType: "STRING" | "NUMBER" | "BOOLEAN";
   enumValues?: string[] | null;
   label: string;
-  key: string;
   hint?: string | null;
   required: boolean;
   master: boolean;
@@ -34191,7 +35271,7 @@ export type GetVaultMarketAdvanceQuoteResponseUnit = {
   vaultItemId: string;
   skuName?: string | null;
   bookKey?: string | null;
-  tier?: "closed" | "standard" | "deep" | "thin" | null;
+  tier?: "thin" | "closed" | "standard" | "deep" | null;
   markCents?: number | null;
   /** The mark's quality (A/B/C/none, services/vault-markets/marks.ts readMark): only A and B carry a loan. */
   markQuality?: string | null;
@@ -34214,7 +35294,7 @@ export type GetVaultMarketAlertPrefResponse = {
 };
 
 export type GetVaultMarketAlertPrefResponseChannels = {
-  key: "email" | "push" | "telegram" | "webhook" | "terminal";
+  key: "email" | "push" | "webhook" | "telegram" | "terminal";
   label: string;
   hint: string;
   ready: boolean;
@@ -34257,8 +35337,8 @@ export type GetVaultMarketAlertPrefResponseMatrix = {
 export type GetVaultMarketAlertPrefResponseMatrixFill = {
   email: boolean;
   push: boolean;
-  telegram: boolean;
   webhook: boolean;
+  telegram: boolean;
   terminal: boolean;
 };
 
@@ -34371,7 +35451,7 @@ export type GetVaultMarketBullionForResponseSpot = {
   source?: string | null;
   fetchedAt?: string | null;
   /** fresh | stale | none: pegged quotes rest only on fresh spot. */
-  state: "none" | "stale" | "fresh";
+  state: "stale" | "none" | "fresh";
   staleAfterSeconds: number;
 } | null;
 
@@ -34446,7 +35526,7 @@ export type GetVaultMarketBullionPegPreviewResponseSpot = {
   source?: string | null;
   fetchedAt?: string | null;
   /** fresh | stale | none: pegged quotes rest only on fresh spot. */
-  state: "none" | "stale" | "fresh";
+  state: "stale" | "none" | "fresh";
   staleAfterSeconds: number;
 };
 
@@ -34623,7 +35703,7 @@ export type GetVaultMarketCreatorRoomResponseRoom = {
   presenceSlug: string;
   title: string;
   blurb?: string | null;
-  status: "paused" | "verified" | "applied" | "rejected";
+  status: "paused" | "verified" | "rejected" | "applied";
   note?: string | null;
   decidedAt?: string | null;
   createdAt: string;
@@ -35208,7 +36288,7 @@ export type GetVaultMarketGradingOrderResponseOrder = {
   canCancel: boolean;
   id: string;
   number: string;
-  status: "draft" | "grading" | "cancelled" | "paid" | "received" | "graded" | "returned" | "shipped_to_grader";
+  status: "graded" | "draft" | "grading" | "cancelled" | "paid" | "received" | "returned" | "shipped_to_grader";
   statusLabel: string;
   graderSlug: string;
   graderName: string;
@@ -35236,7 +36316,7 @@ export type GetVaultMarketGradingOrderResponseOrderCards = {
   declaredValueCents: number;
   notes?: string | null;
   addOns: string[];
-  status: "refunded" | "received" | "released" | "reserved" | "charged" | "shipped_to_hub" | "prescreen_failed" | "at_grader" | "graded" | "returning" | "returned" | "vaulted";
+  status: "graded" | "refunded" | "received" | "released" | "reserved" | "charged" | "shipped_to_hub" | "prescreen_failed" | "at_grader" | "returning" | "returned" | "vaulted";
   statusLabel: string;
   grade?: { [key: string]: unknown } | null;
   /** The slab once back (front, back), then the intake photos taken at the vault. */
@@ -35256,7 +36336,7 @@ export type GetVaultMarketGradingOrderResponseOrderCosts = {
 };
 
 export type GetVaultMarketGradingOrderResponseOrderTimeline = {
-  key: "draft" | "grading" | "cancelled" | "paid" | "received" | "graded" | "returned" | "shipped_to_grader" | "cards_in";
+  key: "graded" | "draft" | "grading" | "cancelled" | "paid" | "received" | "returned" | "shipped_to_grader" | "cards_in";
   label: string;
   at?: string | null;
   state: "current" | "done" | "todo";
@@ -35285,7 +36365,7 @@ export type GetVaultMarketGradingSignalResponse = {
   graded: GetVaultMarketGradingSignalResponseGraded[];
   graders: GetVaultMarketGradingSignalResponseGraders[];
   worthIt: boolean;
-  rawTier: "closed" | "standard" | "deep" | "thin";
+  rawTier: "thin" | "closed" | "standard" | "deep";
   /** Units of yours it pays to grade (none when no grade pays). */
   myUnits: string[];
   myRawUnits: number;
@@ -35901,9 +36981,9 @@ export type GetVaultMarketItemLocationResponseLocations = {
 };
 
 export type GetVaultMarketItemLocationResponseLocationsByStatus = {
+  graded?: number | null;
   listed?: number | null;
   received?: number | null;
-  graded?: number | null;
   authenticated?: number | null;
   in_transit?: number | null;
   shipping_out?: number | null;
@@ -35925,7 +37005,7 @@ export type GetVaultMarketItemLocationResponseSellFromOptions = {
 export type GetVaultMarketItemLocationResponseUnits = {
   id: string;
   location: string;
-  status: "listed" | "received" | "graded" | "authenticated" | "in_transit" | "shipping_out";
+  status: "graded" | "listed" | "received" | "authenticated" | "in_transit" | "shipping_out";
 };
 
 export type GetVaultMarketJointByIdResponse = {
@@ -36220,7 +37300,7 @@ export type GetVaultMarketLiquidityResponse = {
   insufficient: boolean;
   reason?: string | null;
   score?: number | null;
-  bucket?: "mid" | "low" | "high" | null;
+  bucket?: "high" | "mid" | "low" | null;
   /** 'category' when ranked within the key's category, 'all' when against every key. */
   peerGroup: "all" | "category";
   peers: number;
@@ -36237,7 +37317,7 @@ export type GetVaultMarketLiquidityResponseComponents = {
   value?: number | null;
   percentile?: number | null;
   weight: number;
-  better: "low" | "high";
+  better: "high" | "low";
 };
 
 export type GetVaultMarketLoanQuoteResponse = {
@@ -36464,7 +37544,7 @@ export type GetVaultMarketMarketResponseOpenInterest = {
 };
 
 export type GetVaultMarketMarketResponseTier = {
-  tier: "closed" | "standard" | "deep" | "thin";
+  tier: "thin" | "closed" | "standard" | "deep";
   /** Short collateral to open, over the mark (proceeds included). */
   shortInitialBps: number;
   shortMaintenanceBps: number;
@@ -36518,8 +37598,8 @@ export type GetVaultMarketMmResponseObligations = {
   userId: string;
   day: string;
   reasons?: string[] | null;
-  program: string;
   tier?: string | null;
+  program: string;
   bookKey: string;
   level?: string | null;
   samples: number;
@@ -36924,7 +38004,7 @@ export type GetVaultMarketOptionComboRfqResponse = {
   legs: ListVaultMarketOptionCombosItemLegs[];
   side: "buy" | "sell";
   qtyMilli: number;
-  status: "expired" | "cancelled" | "open" | "filled";
+  status: "expired" | "open" | "cancelled" | "filled";
   expiresAt: string;
   mine: boolean;
   limitCents?: number | null;
@@ -37163,7 +38243,7 @@ export type GetVaultMarketOptionRfqResponse = {
   contractId: string;
   side: "buy" | "sell";
   qtyMilli: number;
-  status: "expired" | "cancelled" | "open" | "filled";
+  status: "expired" | "open" | "cancelled" | "filled";
   filledMilli: number;
   expiresAt: string;
   mine: boolean;
@@ -37411,7 +38491,7 @@ export type GetVaultMarketP2pLoanResponse = {
 
 export type GetVaultMarketP2pLoanResponseAuction = {
   payoffNowCents?: number | null;
-  phase: "none" | "running" | "ended";
+  phase: "running" | "none" | "ended";
   rateBps?: number | null;
   startAprBps?: number | null;
   ceilingBps: number;
@@ -37833,12 +38913,12 @@ export type GetVaultMarketPositionResponse = {
 };
 
 export type GetVaultMarketPositionResponseAuctionsItem = {
-  id: string;
   status: string;
+  id: string;
   kind: "buy_in" | "sell_off";
+  startedAt: string;
   endsAt: string;
   reason: string;
-  startedAt: string;
   priceCents: unknown;
   checkedAt?: string | null;
   tradeId?: string | null;
@@ -37871,8 +38951,8 @@ export type GetVaultMarketPositionResponseLegs = {
 };
 
 export type GetVaultMarketPositionResponseLoans = {
-  id: string;
   status: string;
+  id: string;
   closedAt?: string | null;
   openedAt: string;
   vaultItemId: string;
@@ -37925,7 +39005,7 @@ export type GetVaultMarketPredictionAccountResponseAccount = {
 export type GetVaultMarketPredictionAccountResponseEligibility = {
   ok: boolean;
   reason?: string | null;
-  code: "region" | "age" | "ok" | "excluded" | "age_unknown";
+  code: "ok" | "age" | "region" | "excluded" | "age_unknown";
 } | null;
 
 export type GetVaultMarketPredictionAccountResponsePractice = {
@@ -37971,7 +39051,7 @@ export type GetVaultMarketPredictionEventResponse = {
   eventId: string;
   expiryDay: string;
   seriesCode: string;
-  unit: "cents" | "points";
+  unit: "points" | "cents";
   venue: "self" | "partner" | "paper";
   playMoney: boolean;
   bucketSet: boolean;
@@ -38345,7 +39425,7 @@ export type GetVaultMarketPredictionRulebookResponse = {
 
 export type GetVaultMarketPredictionRulebookResponseOneOf1Current = {
   id: string;
-  scope: "venue" | "series";
+  scope: "series" | "venue";
   seriesId?: string | null;
   version: number;
   body: string;
@@ -39083,14 +40163,14 @@ export type GetVaultMarketSetGoalBasketPlanResponseSkipped = {
 };
 
 export type GetVaultMarketSetGoalResponse = {
+  options: GetVaultMarketSetGoalResponseOptions;
+  status: "active" | "archived" | "complete";
   id: string;
   createdAt: string;
-  status: "active" | "archived" | "complete";
   category: string;
   title: string;
-  completedAt?: string | null;
   target: GetVaultMarketSetGoalResponseTarget;
-  options: GetVaultMarketSetGoalResponseOptions;
+  completedAt?: string | null;
   total: number;
   href: string;
   brandSlug: string;
@@ -39558,7 +40638,7 @@ export type GetVaultMarketShareSeryPerkResponseViewingDays = {
   capacity: number;
   guestsAllowed: number;
   placesLeft: number;
-  status: "cancelled" | "open" | "closed";
+  status: "open" | "cancelled" | "closed";
   note?: string | null;
   myBooking?: GetVaultMarketShareSeryPerkResponseViewingDaysMyBooking;
 };
@@ -39687,7 +40767,7 @@ export type GetVaultMarketShareSeryResponsePerksViewingDays = {
   capacity: number;
   guestsAllowed: number;
   placesLeft: number;
-  status: "cancelled" | "open" | "closed";
+  status: "open" | "cancelled" | "closed";
   note?: string | null;
   myBooking?: { [key: string]: unknown } | null;
 };
@@ -39875,7 +40955,7 @@ export type GetVaultMarketSupplyShipmentResponseItems = {
   name?: string | null;
   imageUrl?: string | null;
   declaredValueCents?: number | null;
-  status: "listed" | "received" | "graded" | "authenticated" | "in_transit" | "shipping_out";
+  status: "graded" | "listed" | "received" | "authenticated" | "in_transit" | "shipping_out";
   received: boolean;
   receivedAt?: string | null;
 };
@@ -40301,7 +41381,7 @@ export type GetVaultMarketTodMyClaimResponse = {
 
 export type GetVaultMarketTodMyClaimResponseClaims = {
   id: string;
-  status: "draft" | "submitted" | "rejected" | "withdrawn" | "released" | "waiting" | "needs_info" | "partly_released" | "objected";
+  status: "draft" | "rejected" | "submitted" | "withdrawn" | "released" | "waiting" | "needs_info" | "partly_released" | "objected";
   label: string;
   holderName: string;
   editable: boolean;
@@ -40357,7 +41437,7 @@ export type GetVaultMarketTodResponseBeneficiaries = {
 
 export type GetVaultMarketTodResponseClaims = {
   id: string;
-  status: "draft" | "submitted" | "rejected" | "withdrawn" | "released" | "waiting" | "needs_info" | "partly_released" | "objected";
+  status: "draft" | "rejected" | "submitted" | "withdrawn" | "released" | "waiting" | "needs_info" | "partly_released" | "objected";
   label: string;
   beneficiaryName: string;
   createdAt: string;
@@ -40432,7 +41512,7 @@ export type GetVaultMarketUnitEvidenceResponse = {
 export type GetVaultMarketUnitEvidenceResponseGrades = {
   id: string;
   submissionId: string;
-  source: "owner" | "deposit" | "ops" | "grade_to_vault" | "vault_grading" | "grading_return";
+  source: "deposit" | "owner" | "ops" | "grade_to_vault" | "vault_grading" | "grading_return";
   atIntake: boolean;
   /** Graded in a Crossly Grading Run at the hub (not the seller's own Direct account). */
   byCrossly: boolean;
@@ -40464,7 +41544,7 @@ export type GetVaultMarketUnitEvidenceResponseModel = {
 export type GetVaultMarketUnitEvidenceResponseScans = {
   id: string;
   captureId: string;
-  source: "owner" | "deposit" | "ops" | "grade_to_vault" | "vault_grading" | "grading_return";
+  source: "deposit" | "owner" | "ops" | "grade_to_vault" | "vault_grading" | "grading_return";
   atIntake: boolean;
   capturedAt?: string | null;
   qualityScore?: number | null;
@@ -40548,7 +41628,7 @@ export type GetVaultMarketUnitStoryResponseEvents = {
   /** Stable across reads: `<kind>:<source row id>`. */
   id: string;
   at: string;
-  kind: "sale" | "receipt" | "received" | "evidence" | "released" | "graded" | "transfer" | "pledged" | "lent" | "foreclosed" | "recalled" | "sent_in" | "vaulted_from_grading" | "bought_in" | "grading_sent" | "grading_returned" | "loan_returned" | "hall_on_show" | "hall_ended" | "token_exported" | "token_redeemed" | "shipped_out";
+  kind: "graded" | "sale" | "receipt" | "received" | "evidence" | "released" | "transfer" | "pledged" | "lent" | "foreclosed" | "recalled" | "sent_in" | "vaulted_from_grading" | "bought_in" | "grading_sent" | "grading_returned" | "loan_returned" | "hall_on_show" | "hall_ended" | "token_exported" | "token_redeemed" | "shipped_out";
   group: "token" | "grade" | "receipt" | "owner" | "hall" | "intake" | "custody" | "loan";
   title: string;
   detail?: string | null;
@@ -41423,7 +42503,7 @@ export type GetWeb3CollectionInsightResponseStatsLastSale = {
 } | null;
 
 export type GetWeb3CollectionInsightResponseTransfers = {
-  kind: "sale" | "listing" | "transfer" | "mint" | "burn";
+  kind: "sale" | "listing" | "mint" | "transfer" | "burn";
   tokenId: string;
   from: string;
   to: string;
@@ -41445,7 +42525,7 @@ export type GetWeb3CollectionItemResponse = {
 };
 
 export type GetWeb3CollectionItemResponseIndexed = {
-  status: "none" | "running" | "done";
+  status: "running" | "none" | "done";
   count: number;
 };
 
@@ -41473,16 +42553,16 @@ export type GetWeb3CollectionResponse = {
 
 export type GetWeb3CollectionResponseCollection = {
   symbol?: string | null;
-  name?: string | null;
   description?: string | null;
+  name?: string | null;
   slug?: string | null;
   category?: string | null;
   imageUrl?: string | null;
   verified: boolean;
   hiddenAt?: string | null;
-  discord?: string | null;
   refreshedAt: string;
   externalUrl?: string | null;
+  discord?: string | null;
   chain: string;
   contract: string;
   tokenType?: string | null;
@@ -41742,7 +42822,7 @@ export type GetWeb3LaunchStatResponseDataLaunch = {
   royaltyBps: number;
   platformBps: number;
   phase: "upcoming" | "public" | "ended" | "holder" | "sold_out";
-  creator: NameObject2;
+  creator: NameObject;
   /** Card checkout (Crossmint) is set up and the collection is verified there. */
   card: boolean;
   /** The creator set an early-phase allowlist (check a wallet with /launch/:id/allowlist/:address). */
@@ -42158,10 +43238,10 @@ export type GetWeb3WalletHoldingResponseDataHoldings = {
 export type GetWebhookDeliveryResponse = {
   request: GetWebhookDeliveryResponseRequest;
   response: GetWebhookDeliveryResponseResponse;
+  status: string;
   id: string;
   createdAt: string;
   userId: string;
-  status: string;
   deliveredAt?: string | null;
   lastError?: string | null;
   attempts: number;
@@ -42550,7 +43630,7 @@ export type GetWorkflowCatalogResponseDataNodes = {
   /** Key, `<namespace>.<verb>` — triggers start with `on.`, flow nodes `flow.`, data nodes `data.`, lookups `get.`/`find.`. */
   type: string;
   kind: "data" | "action" | "trigger" | "read" | "flow";
-  group: "data" | "sales" | "listings" | "storefront" | "inventory" | "orders" | "shipping" | "account" | "offers" | "inbox" | "notify" | "integrations" | "flow" | "triggers" | "pricing" | "social" | "ai" | "money" | "lookup";
+  group: "data" | "sales" | "listings" | "storefront" | "inventory" | "orders" | "shipping" | "account" | "offers" | "inbox" | "notify" | "integrations" | "ai" | "pricing" | "flow" | "triggers" | "social" | "money" | "lookup";
   label: string;
   /** One line, plain language, for the picker. */
   description: string;
@@ -42677,7 +43757,7 @@ export type GetWorkflowExportResponseGraphNotes = {
   text: string;
   position: { [key: string]: unknown };
   size: { [key: string]: unknown };
-  color?: "yellow" | "blue" | "green" | "pink" | "purple" | "gray" | null;
+  color?: "yellow" | "green" | "blue" | "purple" | "pink" | "gray" | null;
 };
 
 export type GetWorkflowExportResponseGraphSettings = {
@@ -42728,7 +43808,7 @@ export type GetWorkflowResponseData = {
   createdAt: string;
   updatedAt: string;
   lastRunAt?: string | null;
-  lastRunStatus?: "cancelled" | "failed" | "queued" | "running" | "waiting" | "succeeded" | null;
+  lastRunStatus?: "running" | "cancelled" | "failed" | "queued" | "waiting" | "succeeded" | null;
   /** Derived for list views: the trigger types and the node types in order. */
   triggerTypes: string[];
   nodeTypes: string[];
@@ -42740,10 +43820,10 @@ export type GetWorkflowResponseData = {
 };
 
 export type GetWorkflowRunNodeItem = {
-  status: "skipped" | "failed" | "pinned" | "running" | "waiting" | "succeeded" | "dry";
+  error?: GetWorkflowRunNodeItemError;
+  status: "skipped" | "running" | "failed" | "pinned" | "waiting" | "succeeded" | "dry";
   startedAt: string;
   finishedAt?: string | null;
-  error?: GetWorkflowRunNodeItemError;
   nodeId: string;
   attempt: number;
   truncated?: boolean | null;
@@ -42794,10 +43874,10 @@ export type GetWorkflowRunResponseDataGraph = {
 } | null;
 
 export type GetWorkflowRunResponseDataNodeRuns = {
-  status: "skipped" | "failed" | "pinned" | "running" | "waiting" | "succeeded" | "dry";
+  error?: GetWorkflowRunNodeItemError;
+  status: "skipped" | "running" | "failed" | "pinned" | "waiting" | "succeeded" | "dry";
   startedAt: string;
   finishedAt?: string | null;
-  error?: GetWorkflowRunNodeItemError;
   nodeId: string;
   attempt: number;
   truncated?: boolean | null;
@@ -42812,7 +43892,7 @@ export type GetWorkflowRunResponseDataNodeRuns = {
 export type GetWorkflowRunResponseDataRun = {
   id: string;
   workflowId: string;
-  status: "cancelled" | "failed" | "queued" | "running" | "waiting" | "succeeded";
+  status: "running" | "cancelled" | "failed" | "queued" | "waiting" | "succeeded";
   mode: "live" | "test" | "dry";
   triggerNodeId: string;
   triggerType: string;
@@ -43405,18 +44485,18 @@ export type GetWorldContestMineResponseDataEntries = {
   contestId: string;
   bestScore?: number | null;
   bestAt?: string | null;
-  paymentState: "pending" | "none" | "failed" | "refunded" | "paid";
+  paymentState: "pending" | "none" | "failed" | "paid" | "refunded";
 };
 
 export type GetWorldContestMineResponseDataPrizes = {
+  status: "failed" | "granted" | "owed_cbx" | "owed_cosm" | "owed_item" | "owed_pin";
+  note?: string | null;
   id: string;
+  kind: string;
   ref?: string | null;
   createdAt: string;
   userId: string;
-  status: "failed" | "granted" | "owed_cbx" | "owed_cosm" | "owed_item" | "owed_pin";
-  kind: string;
   amount: number;
-  note?: string | null;
   place: number;
   contestId: string;
 };
@@ -43546,7 +44626,7 @@ export type GetWorldConventionHallResponseDocObjects = {
 export type GetWorldConventionHallResponseProblems = {
   objectId?: string | null;
   /** 'error' refuses the save; 'warning' saves and says so. */
-  level: "warning" | "error";
+  level: "error" | "warning";
   message: string;
 };
 
@@ -43562,7 +44642,7 @@ export type GetWorldConventionManageResponseConvention = {
   id: string;
   title: string;
   description?: string | null;
-  status: "draft" | "live" | "cancelled" | "open" | "ended";
+  status: "draft" | "live" | "open" | "cancelled" | "ended";
   startsAt: string;
   endsAt: string;
   opensHour: number;
@@ -43916,8 +44996,8 @@ export type GetWorldExperienceAdReportResponseReportDaily = {
 };
 
 export type GetWorldExperienceAdReportResponseReportTotals = {
-  impressions: number;
   clicks: number;
+  impressions: number;
   earnedCents: number;
   spendCents: number;
   chargedClicks: number;
@@ -44472,7 +45552,7 @@ export type GetWorldExperienceMaturityResponseDataQuestions = {
   key: "language" | "purchases" | "violence" | "blood" | "fear" | "crudeHumour" | "romance" | "nudity" | "substances" | "simulatedGambling" | "realMoneyGambling" | "userInteraction" | "randomItems";
   label: string;
   /** IARC descriptor group the question belongs to. */
-  group: "never" | "content" | "interactive";
+  group: "content" | "never" | "interactive";
   choices?: { [key: string]: unknown }[] | null;
 };
 
@@ -44516,7 +45596,7 @@ export type GetWorldExperienceModerationAppealResponseData = {
 };
 
 export type GetWorldExperienceModerationAppealResponseDataTargets = {
-  kind: "action" | "version" | "game" | "asset";
+  kind: "version" | "action" | "game" | "asset";
   /** action: the action id · game: the game id · version: the publish request id · asset: the sha256. */
   targetId: string;
   title: string;
@@ -44529,7 +45609,7 @@ export type GetWorldExperienceModerationAppealResponseDataTargets = {
 /** The latest appeal of this target, if any; a new one is allowed only when none is open. */
 export type GetWorldExperienceModerationAppealResponseDataTargetsAppeal = {
   id: string;
-  kind: "action" | "version" | "game" | "asset";
+  kind: "version" | "action" | "game" | "asset";
   actionId?: string | null;
   experienceId?: string | null;
   targetRef?: string | null;
@@ -44716,7 +45796,7 @@ export type GetWorldExperiencePlaceCollabResponseDataDoc = {
 };
 
 export type GetWorldExperiencePlaceCollabResponseDataYou = {
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
   permissions: string[];
 };
 
@@ -44732,7 +45812,7 @@ export type GetWorldExperiencePlaceDraftResponseData = {
   bytes: number;
   updatedAt?: string | null;
   /** Where this draft came from when it was never saved: the current version, or nothing yet. */
-  source: "draft" | "version" | "empty";
+  source: "version" | "draft" | "empty";
 };
 
 export type GetWorldExperiencePlaceDraftResponseDataProject = {
@@ -44817,7 +45897,7 @@ export type GetWorldExperiencePlaceStudioOutputResponseDataLines = {
   id: number;
   serverId: string;
   test: boolean;
-  level: "info" | "error" | "warn";
+  level: "error" | "warn" | "info";
   source: string;
   message: string;
   at: string;
@@ -44894,7 +45974,7 @@ export type GetWorldExperiencePlaceStudioTreeResponseData = {
   truncated: boolean;
   total: number;
   seq: number;
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
 };
 
 export type GetWorldExperiencePlaceStudioTreeResponseDataNodes = {
@@ -45102,11 +46182,11 @@ export type GetWorldExperienceTeamResponseDataLimit = {
 };
 
 export type GetWorldExperienceTeamResponseDataYou = {
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
   permissions: GetWorldExperienceTeamResponseDataYouPermissionsItem[];
 };
 
-export type GetWorldExperienceTeamResponseDataYouPermissionsItem = "settings" | "view" | "publish" | "monetize" | "edit_instances" | "edit_scripts" | "data_live_read" | "data_live_write" | "analytics" | "playtest" | "manage_collaborators" | "payout_splits" | "upload" | "archive";
+export type GetWorldExperienceTeamResponseDataYouPermissionsItem = "settings" | "publish" | "view" | "monetize" | "edit_instances" | "edit_scripts" | "data_live_read" | "data_live_write" | "analytics" | "playtest" | "manage_collaborators" | "payout_splits" | "upload" | "archive";
 
 export type GetWorldFireflyResponse = {
   data: GetWorldFireflyResponseData;
@@ -45345,7 +46425,7 @@ export type GetWorldGameMineAssetsUsedResponseData = {
 };
 
 export type GetWorldGameMineAssetsUsedResponseDataItems = {
-  kind: "file" | "image" | "toolbox" | "script" | "sound" | "mesh";
+  kind: "image" | "file" | "toolbox" | "script" | "sound" | "mesh";
   /** A stable key: the upload's sha256, the Toolbox asset id, or the script / file path. */
   key: string;
   name: string;
@@ -45371,8 +46451,8 @@ export type GetWorldGameMineResponseData = {
   id: string;
   engine: "world" | "classic";
   name: string;
-  status: "draft" | "archived" | "private" | "unlisted" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  status: "draft" | "archived" | "unlisted" | "private" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
   permissions: string[];
   tabs: GetWorldGameMineResponseDataTabsItem[];
   timeline: GetWorldGameMineResponseDataTimeline[];
@@ -45445,7 +46525,7 @@ export type GetWorldGameMineResponseDataTabsItem = "settings" | "overview" | "de
 export type GetWorldGameMineResponseDataTimeline = {
   key: "draft" | "live" | "archived" | "review";
   label: string;
-  state: "skipped" | "current" | "failed" | "upcoming" | "done";
+  state: "skipped" | "upcoming" | "current" | "failed" | "done";
 };
 
 export type GetWorldGamePackageResponse = {
@@ -45567,7 +46647,7 @@ export type GetWorldGamePackageVersionResponseData = {
 export type GetWorldGamePackageVersionResponseDataVersions = {
   id: string;
   semver: string;
-  state: "draft" | "pending" | "cancelled" | "rejected" | "approved" | "withdrawn";
+  state: "draft" | "pending" | "cancelled" | "approved" | "rejected" | "withdrawn";
   live: boolean;
   note?: string | null;
   decidedAt?: string | null;
@@ -45951,7 +47031,7 @@ export type GetWorldJobResponseDataMineShifts = {
   endsAt: string;
   payCents: number;
   rail: "cbx" | "bucks";
-  status: "cancelled" | "open" | "paid" | "claimed" | "worked" | "missed";
+  status: "open" | "cancelled" | "paid" | "claimed" | "worked" | "missed";
   /** Seconds the server has seen the worker in the place, and how many count it as worked. */
   presentSeconds: number;
   requiredSeconds: number;
@@ -46785,7 +47865,7 @@ export type GetWorldPropertyRentalResponseData = {
   weeksPaid: number;
   render: GetWorldPropertyRentalResponseDataRender;
   photo: GetWorldPropertyRentalResponseDataPhoto;
-  standing?: NameObject3;
+  standing?: NameObject2;
   leaseId: string;
   plotId: string;
   label: string;
@@ -46952,7 +48032,7 @@ export type GetWorldRewardTopupResponse = {
 export type GetWorldRewardTopupResponseData = {
   id: string;
   experienceId: string;
-  status: "expired" | "cancelled" | "open" | "paid" | "refused" | "paying";
+  status: "expired" | "open" | "cancelled" | "paid" | "refused" | "paying";
   amountCents: number;
   feeCents: number;
   totalCents: number;
@@ -47705,16 +48785,16 @@ export type GetWorldWorkMineResponseDataOpenJobs = {
   nextShift?: GetWorldWorkMineResponseDataOpenJobsNextShift;
   openSeats: number;
   myApplication?: GetWorldWorkMineResponseDataOpenJobsMyApplication;
-  id: string;
-  createdAt: string;
   description?: string | null;
   status: "paused" | "open" | "closed";
+  id: string;
+  createdAt: string;
   storefrontId?: string | null;
-  role: string;
   title: string;
+  target: WorldStaffPostingResponseDataTarget;
+  role: string;
   endsAt: string;
   visibility: "private" | "public";
-  target: WorldStaffPostingResponseDataTarget;
   startsAt: string;
   timezone: string;
   recurrence: WorldStaffPostingResponseDataRecurrence;
@@ -47881,7 +48961,7 @@ export type ItemOk = {
 };
 
 export type KindId = {
-  kind: "user" | "api" | "system" | "workflow" | "mcp" | "ai" | "member";
+  kind: "user" | "api" | "system" | "workflow" | "mcp" | "member" | "ai";
   id?: string | null;
 };
 
@@ -48062,7 +49142,7 @@ export type ListActionLogItemView = {
   sentence: string;
   status: "partial" | "pending" | "success" | "failure" | "skipped";
   statusLabel: "Done" | "Running" | "Partly done" | "Failed" | "Skipped";
-  tone: "success" | "neutral" | "info" | "warning" | "danger";
+  tone: "warning" | "info" | "success" | "neutral" | "danger";
   /** Watchtower/lucide-style icon name (`[a-z0-9-]`, ≤ 32). */
   icon: string;
   platform?: ListActionLogItemViewPlatform;
@@ -48084,7 +49164,7 @@ export type ListActionLogItemView = {
 /** "You", "Sam (team member)", "Rule “Weekly drop”", "Crossly, automatically". */
 export type ListActionLogItemViewBy = {
   label: string;
-  kind: "app" | "unknown" | "person" | "rule" | "sale" | "bulk" | "schedule" | "system";
+  kind: "unknown" | "app" | "person" | "rule" | "sale" | "bulk" | "schedule" | "system";
 };
 
 export type ListActionLogItemViewChildren = {
@@ -48100,7 +49180,7 @@ export type ListActionLogItemViewFailure = {
 } | null;
 
 export type ListActionLogItemViewFailureCta = {
-  kind: "reconnect" | "retry" | "edit_listing" | "open_job" | "upgrade" | "open_settings" | "open_link";
+  kind: "upgrade" | "reconnect" | "retry" | "edit_listing" | "open_job" | "open_settings" | "open_link";
   label: string;
   href?: string | null;
 } | null;
@@ -48219,7 +49299,7 @@ export type ListApprovalsItem = {
   proposed?: CreateApprovalDecideResponseDataOneOfProposed;
   state: "pending" | "decided";
   /** Null while pending. */
-  outcome?: "expired" | "rejected" | "approved" | null;
+  outcome?: "expired" | "approved" | "rejected" | null;
   /** The source's own status word (pending, approved, skipped, asked, dismissed, …). */
   sourceStatus: string;
   createdAt: string;
@@ -48253,7 +49333,7 @@ export type ListAppsItem = {
   /** Markdown. Render it sanitized (no raw HTML). */
   longDescription?: string | null;
   category?: string | null;
-  audience: "seller" | "both" | "buyer";
+  audience: "both" | "seller" | "buyer";
   logoUrl?: string | null;
   bannerUrl?: string | null;
   screenshots: string[];
@@ -48310,7 +49390,7 @@ export type ListAuthSessionsItem = {
   /** 'atlas', or 'legacy' for an old Crossly session the bridge could still revive (v1 only, until 2027-01-15). */
   source: "atlas" | "legacy";
   status: "active" | "expired";
-  deviceType: "desktop" | "mobile" | "tablet" | "app" | "unknown";
+  deviceType: "unknown" | "desktop" | "mobile" | "tablet" | "app";
   id: string;
   /** "Chrome on macOS". */
   device: string;
@@ -48352,7 +49432,7 @@ export type ListAutomaticDiscountsItem = {
   updatedAt: string;
 };
 
-export type ListAutomaticDiscountsItemChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type ListAutomaticDiscountsItemChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type ListAutomaticDiscountsItemExclusions = {
   saleItems: boolean;
@@ -48569,7 +49649,7 @@ export type ListBillingAppAllowancesItem = {
   remaining: number;
   platforms: string[];
   limitMode: "separate" | "shared";
-  limitPeriod: "monthly" | "total";
+  limitPeriod: "total" | "monthly";
   /** Monthly period: ISO instant the count resets (the plan's month boundary); null otherwise. */
   resetsAt?: string | null;
   /** Of `used`, the units in the asked store's plan pool (STORE-SCOPE-PLAN §4.1); null when no store was asked. */
@@ -48664,19 +49744,19 @@ export type ListBrandDropListingsResponse = {
 };
 
 export type ListBrandDropsItem = {
+  config: { [key: string]: unknown };
+  description?: string | null;
+  status: string;
+  format: string;
   id: string;
   name: string;
   partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
-  status: string;
   releasedAt?: string | null;
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  format: string;
-  config: { [key: string]: unknown };
   sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
@@ -48738,12 +49818,12 @@ export type ListBrandingBrandSellerSearchResponse = {
 export type ListBrandingBrandSellersItem = {
   storeName?: string | null;
   storeSlug?: string | null;
+  status: string;
+  note?: string | null;
   id: string;
   partnerId: string;
   createdAt: string;
-  status: string;
   storefrontId?: string | null;
-  note?: string | null;
   sellerUserId: string;
   decidedAt?: string | null;
 };
@@ -48840,7 +49920,7 @@ export type ListBrandingDropsItemConfigAccess = {
   regionsBlocked?: string[] | null;
 };
 
-export type ListBrandingDropsItemConfigAccessModesItem = "public" | "followers" | "loyalty_tier" | "wholesale_buyers" | "token_holders" | "invite" | "verified_buyers";
+export type ListBrandingDropsItemConfigAccessModesItem = "public" | "loyalty_tier" | "followers" | "wholesale_buyers" | "token_holders" | "invite" | "verified_buyers";
 
 export type ListBrandingDropsItemConfigAccessTokenGate = {
   chain: string;
@@ -48946,7 +50026,7 @@ export type ListBrandingDropsItemConfigRelease = {
 export type ListBrandingDropsItemConfigSchedule = {
   timezone: string;
   goLiveAt: string;
-  leftovers: "relist" | "close" | "waitlist_next";
+  leftovers: "close" | "relist" | "waitlist_next";
   announceAt?: string | null;
   countdownAt?: string | null;
   endsAt?: string | null;
@@ -48984,7 +50064,7 @@ export type ListBrandingDropsItemConfigWhere = {
   wholesaleOnly?: boolean | null;
 };
 
-export type ListBrandingDropsItemConfigWherePlacementsItem = "storefront" | "live" | "wholesale" | "world" | "shop" | "site" | "embed";
+export type ListBrandingDropsItemConfigWherePlacementsItem = "storefront" | "live" | "wholesale" | "shop" | "world" | "site" | "embed";
 
 export type ListBrandingDropsItemConfigWorld = {
   purchaseFlow: "handoff" | "in_world_cbx";
@@ -49088,13 +50168,13 @@ export type ListBreaksResponse = {
 };
 
 export type ListBulkBatchesItem = {
+  status: string;
   id: string;
   mode: string;
   createdAt: string;
   userId: string;
-  status: string;
-  lastError?: string | null;
   startedAt?: string | null;
+  lastError?: string | null;
   finishedAt?: string | null;
   totalItems: number;
   failedItems: number;
@@ -49120,7 +50200,7 @@ export type ListBulkBatchesResponse = {
 export type ListCalendarItem = {
   /** `<source>:<sourceId>`, plus the occurrence for repeating things (a workflow fire, a goal period). */
   id: string;
-  kind: "sale" | "scheduled_publish" | "drop" | "live_show" | "event" | "rental" | "workflow_run" | "vacation" | "tax_deadline" | "goal_period_end" | "appointment";
+  kind: "sale" | "event" | "scheduled_publish" | "drop" | "live_show" | "rental" | "workflow_run" | "vacation" | "tax_deadline" | "goal_period_end" | "appointment";
   /** The exact source (`brand_drop`, `auction`, `party`…), finer than the kind. */
   source: string;
   /** The id of the row it comes from (the listing, the drop, the workflow…). */
@@ -49564,13 +50644,13 @@ export type ListCompWatchlistRecentResponse = {
 };
 
 export type ListCompWatchlistsItem = {
+  condition?: string | null;
   id: string;
+  platform?: string | null;
   brand?: string | null;
   name: string;
   createdAt: string;
   userId: string;
-  platform?: string | null;
-  condition?: string | null;
   categoryMain?: string | null;
   minPrice?: string | null;
   maxPrice?: string | null;
@@ -49631,7 +50711,7 @@ export type ListConnectionEmailEmailsItem = {
   fromDomain?: string | null;
   platform?: string | null;
   event?: string | null;
-  type?: "label" | "sale" | "message" | "delist" | "offer" | "shipped" | "notice" | "payout" | "cancel" | null;
+  type?: "message" | "label" | "sale" | "delist" | "offer" | "shipped" | "notice" | "payout" | "cancel" | null;
   status: string;
   matched: boolean;
   outcome: GetEmailEventResponseDataOutcome;
@@ -49669,7 +50749,7 @@ export type ListConnectionEmailItem = {
   pausedAt?: string | null;
   /** null = every marketplace Crossly reads email from. */
   watchedPlatforms?: string[] | null;
-  health: "paused" | "ok" | "trouble" | "needs_reconnect";
+  health: "ok" | "paused" | "trouble" | "needs_reconnect";
   /** A sentence of ours (never the server's text), null when healthy. */
   healthMessage?: string | null;
   needsReconnect: boolean;
@@ -49858,12 +50938,12 @@ export type ListConversationMessagesResponse = {
 };
 
 export type ListConversationsItem = {
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   userId: string;
-  platform: string;
   accountSlot: number;
-  status: string;
   source?: string | null;
   labels: string[];
   inventoryItemId?: string | null;
@@ -50108,10 +51188,10 @@ export type ListCosmWithdrawalsResponse = {
 };
 
 export type ListCreatorCardGamesItem = {
+  check: ListCreatorCardGamesItemCheck;
   id: string;
   name: string;
   updatedAt: string;
-  check: ListCreatorCardGamesItemCheck;
   publishedAt?: string | null;
   gameId: string;
   /** The picked sets, as the creator knows them (missing ones dropped; the check names them). */
@@ -50147,8 +51227,8 @@ export type ListCreatorCardGamesItemSets = {
 };
 
 export type ListCreatorCardGamesItemSpec = {
-  name: string;
   description: string;
+  name: string;
   gameId: string;
   win: ListCreatorCardGamesItemSpecWin;
   setCode: string;
@@ -50228,8 +51308,8 @@ export type ListCreatorCreationsItem = {
   kind: "item" | "decor" | "interactive" | "card" | "game";
   id: string;
   name: string;
-  status: "draft" | "live" | "paused" | "in_review" | "changes_requested" | "rejected" | "retired";
-  collection?: NameObject3;
+  status: "draft" | "live" | "paused" | "rejected" | "in_review" | "changes_requested" | "retired";
+  collection?: NameObject2;
   rail?: "cash" | "cosm" | null;
   priceCents?: number | null;
   priceBaseUnits?: string | null;
@@ -50349,7 +51429,7 @@ export type ListCreatorItemModelsItem = {
   assetPath: string;
   bytes: number;
   triangles: number;
-  status: "draft" | "in_review" | "rejected" | "approved";
+  status: "draft" | "approved" | "rejected" | "in_review";
   reviewNote?: string | null;
   report: ListCreatorItemModelsItemReport;
   submittedAt?: string | null;
@@ -50377,7 +51457,7 @@ export type ListCreatorItemModelsItemReportLines = {
   key: string;
   label: string;
   /** 'any' = a per-file limit that applies everywhere. */
-  tier: "desktop" | "phone" | "any";
+  tier: "desktop" | "any" | "phone";
   value: number;
   limit: number;
   pass: boolean;
@@ -50431,7 +51511,7 @@ export type ListCreatorItemWearablesItem = {
   colourways: ListCreatorItemWearablesItemColourways[];
   priceCosm: number;
   maxSupply?: number | null;
-  status: "draft" | "live" | "in_review" | "changes_requested" | "rejected";
+  status: "draft" | "live" | "rejected" | "in_review" | "changes_requested";
   checks: ListCreatorItemWearablesItemChecks;
   previewImageUrl?: string | null;
   reviewNote?: string | null;
@@ -50485,7 +51565,7 @@ export type ListCreatorItemsItem = {
   kind: "wearable" | "model" | "decor" | "interactive" | "classic_game" | "card_game" | "physical_run";
   id: string;
   name: string;
-  status: "draft" | "live" | "in_review" | "changes_requested" | "rejected" | "retired";
+  status: "draft" | "live" | "rejected" | "in_review" | "changes_requested" | "retired";
   /** How it is priced: cash (cents), cosm (base units), or not sold directly. */
   rail?: "cash" | "cosm" | null;
   priceCents?: number | null;
@@ -50516,7 +51596,7 @@ export type ListCreatorReviewsItem = {
   subjectId: string;
   subjectName: string;
   version?: string | null;
-  state: "in_review" | "rejected" | "approved" | "withdrawn" | "superseded";
+  state: "approved" | "rejected" | "in_review" | "withdrawn" | "superseded";
   note?: string | null;
   submittedAt: string;
   decidedAt?: string | null;
@@ -50776,7 +51856,7 @@ export type ListDetectedEventEventsItem = {
 
 export type ListDetectedEventEventsItemActions = {
   id: string;
-  type: "share" | "relist" | "ignore" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
+  type: "ignore" | "share" | "relist" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
   targetLabel: string;
   mode?: "direct" | "ask" | "relay" | "skip" | null;
   outcome: "pending" | "skipped" | "failed" | "done" | "asked" | "undone";
@@ -50793,10 +51873,10 @@ export type ListDetectedEventEventsItemGuards = {
   loosen?: "allowWeakEvidence" | "loosen.backfill" | "loosen.staleCatchUp" | null;
 };
 
-export type ListDetectedEventEventsItemGuardsHeldItem = "share" | "relist" | "ignore" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
+export type ListDetectedEventEventsItemGuardsHeldItem = "ignore" | "share" | "relist" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
 
 export type ListDetectedEventEventsItemPlan = {
-  action: "share" | "relist" | "ignore" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
+  action: "ignore" | "share" | "relist" | "cancel_order" | "notify" | "ask" | "record_sale" | "void_sale" | "record_event" | "link_to_item" | "unlink_item" | "import_as_item" | "create_stub" | "attach_history_only" | "decrement_stock" | "restore_stock" | "set_stock" | "oversell_alert" | "sync_sibling_qty" | "delist_siblings" | "end_siblings" | "relist_siblings" | "update_siblings" | "end_this_listing" | "apply_remote_change" | "revert_remote_change" | "mark_ended" | "record_platform_change" | "apply_order_event" | "accept_cancel_request" | "decline_cancel_request" | "mark_shipped" | "mark_delivered" | "record_refund" | "restock_on_return" | "track_with_crossly" | "accept_offer" | "decline_offer" | "counter_offer" | "send_offer_to_likers" | "reply" | "auto_reply_vacation" | "leave_feedback" | "await_confirmation" | "fire_automation" | "outbound_webhook" | "confirm_job" | "log_only";
   target: string;
   targetLabel: string;
   verb?: "relist" | "delist" | "update" | "ask" | "end" | "sync_qty" | "leave" | null;
@@ -50917,7 +51997,7 @@ export type ListDeveloperAppClientVersionsItem = {
   previousVersion?: string | null;
   buildUrl?: string | null;
   releaseNotes: string;
-  status: "failed" | "running" | "rejected" | "approved" | "superseded" | "awaiting_run" | "carried" | "ops_review";
+  status: "running" | "failed" | "approved" | "rejected" | "superseded" | "awaiting_run" | "carried" | "ops_review";
   rule?: string | null;
   ruleText?: string | null;
   runId?: string | null;
@@ -50938,7 +52018,7 @@ export type ListDeveloperAppClientVersionsResponse = {
 };
 
 export type ListDeveloperAppConformanceRunsItem = {
-  phase: "expired" | "failed" | "report" | "waiting" | "policy" | "chat" | "movement" | "rejoin" | "passed" | "aborted";
+  phase: "report" | "expired" | "failed" | "waiting" | "policy" | "chat" | "movement" | "rejoin" | "passed" | "aborted";
   instruction: string;
   mode: "live" | "scripted";
   serverId: string;
@@ -51156,7 +52236,7 @@ export type ListDiscountCodesItemRulesBxgy = {
   maxApplications?: number | null;
 } | null;
 
-export type ListDiscountCodesItemRulesChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type ListDiscountCodesItemRulesChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type ListDiscountCodesItemRulesDisplay = {
   badge: boolean;
@@ -51277,7 +52357,7 @@ export type ListDiscountHoldersItem = {
   updatedAt: string;
 };
 
-export type ListDiscountHoldersItemChannelsItem = "rentals" | "storefront" | "live" | "marketplace" | "world" | "pos" | "website";
+export type ListDiscountHoldersItemChannelsItem = "marketplace" | "rentals" | "storefront" | "live" | "pos" | "website" | "world";
 
 export type ListDiscountHoldersItemHolder = {
   chain: string;
@@ -51498,11 +52578,11 @@ export type ListEventPolicyDecisionsItem = {
   externalId?: string | null;
   platformListingId?: string | null;
   listingId?: string | null;
-  event: "sale" | "message" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
-  ownership: "crossly" | "imported" | "other_tool" | "app_managed" | "untracked";
-  action: "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
-  requestedAction: "record" | "ignore" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
-  scope: "default" | "app" | "platform" | "global";
+  event: "message" | "sale" | "refunded" | "offer" | "order_cancelled" | "return_opened" | "label_ready" | "shipped" | "delivered" | "payout_sent" | "listing_ended";
+  ownership: "imported" | "crossly" | "other_tool" | "app_managed" | "untracked";
+  action: "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+  requestedAction: "ignore" | "record" | "notify" | "review" | "mark_ended" | "import" | "record_and_delist" | "import_and_record" | "mark_ended_and_delist" | "apply" | "apply_and_restock";
+  scope: "default" | "platform" | "app" | "global";
   ruleId?: string | null;
   outcome: "skipped" | "failed" | "done" | "review";
   detail: { [key: string]: unknown };
@@ -51582,15 +52662,15 @@ export type ListFestivalsResponse = {
 
 export type ListFieldRulesItem = {
   id: string;
+  platform: string;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  platform: string;
   accountSlot?: number | null;
   enabled: boolean;
-  position: number;
   target: string;
+  position: number;
   targetKey?: string | null;
   stopAfter: boolean;
 };
@@ -51684,10 +52764,10 @@ export type ListFundingDrawsItemInvoiceFile = {
 } | null;
 
 export type ListFundingDrawsItemTimeline = {
-  stage: "requested" | "rejected" | "reversed" | "approved" | "disbursed" | "spent" | "repaid";
+  stage: "requested" | "approved" | "rejected" | "reversed" | "disbursed" | "spent" | "repaid";
   label: string;
   at?: string | null;
-  state: "skipped" | "current" | "upcoming" | "done";
+  state: "skipped" | "upcoming" | "current" | "done";
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -51965,7 +53045,7 @@ export type ListGradingSubmissionsItem = {
   title: string;
   declaredValueCents: number;
   prescreen: boolean;
-  status: "refunded" | "received" | "released" | "reserved" | "charged" | "shipped_to_hub" | "prescreen_failed" | "at_grader" | "graded" | "returning" | "returned" | "vaulted";
+  status: "graded" | "refunded" | "received" | "released" | "reserved" | "charged" | "shipped_to_hub" | "prescreen_failed" | "at_grader" | "returning" | "returned" | "vaulted";
   missMode: string;
   returnMode: string;
   chargedCents: number;
@@ -52089,7 +53169,7 @@ export type ListHubAgentChangesItem = {
   target: string;
   diff: ListHubAgentChangesItemDiff[];
   agent: ListHubAgentChangesItemAgent;
-  status: "expired" | "pending" | "cancelled" | "failed" | "applied" | "rejected" | "approved";
+  status: "expired" | "pending" | "cancelled" | "failed" | "approved" | "rejected" | "applied";
   decidedAt?: string | null;
   decidedVia?: string | null;
   note?: string | null;
@@ -52123,13 +53203,13 @@ export type ListHubAgentChangesResponse = {
 };
 
 export type ListImportsItem = {
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   userId: string;
-  platform: string;
-  status: string;
-  lastError?: string | null;
   startedAt?: string | null;
+  lastError?: string | null;
   finishedAt?: string | null;
   filters?: ListImportsItemFilters;
   importMode: string;
@@ -52165,12 +53245,12 @@ export type ListImportsResponse = {
 
 export type ListInboxItem = {
   canSendOffer: boolean;
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   userId: string;
-  platform: string;
   accountSlot: number;
-  status: string;
   source?: string | null;
   labels: string[];
   inventoryItemId?: string | null;
@@ -52426,20 +53506,20 @@ export type ListIntegrationSupabaseProjectsResponse = {
 };
 
 export type ListInventoryActivityItem = {
+  note?: string | null;
+  type: string;
   id: string;
+  platform?: string | null;
   createdAt: string;
   userId: string;
-  platform?: string | null;
   actorUserId?: string | null;
   inventoryItemId?: string | null;
   orderId?: string | null;
   reason?: string | null;
-  type: string;
   delta?: number | null;
   quantityBefore?: number | null;
   quantityAfter?: number | null;
   saleId?: string | null;
-  note?: string | null;
   costCents?: number | null;
 };
 
@@ -52534,16 +53614,22 @@ export type ListInventoryHoldsResponse = {
 export type ListInventoryIdsItem = string;
 
 export type ListInventoryItem = {
+  condition?: string | null;
+  tags: string[];
+  status: string;
+  pattern?: string | null;
   id: string;
   brand?: string | null;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  status: string;
   notes?: string | null;
   storefrontId?: string | null;
   source: string;
   images: string[];
+  size?: string | null;
+  labels: string[];
+  department?: string | null;
   sku?: string | null;
   quantity: number;
   quantityAvailable: number;
@@ -52551,12 +53637,8 @@ export type ListInventoryItem = {
   wholesaleReserve: number;
   quantitySold: number;
   originalPrice?: string | null;
-  condition?: string | null;
-  size?: string | null;
   material?: string | null;
   style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
   gender?: string | null;
   itemType?: string | null;
   sizeSystem?: string | null;
@@ -52564,8 +53646,6 @@ export type ListInventoryItem = {
   defaultTitle: string;
   videoUrl?: string | null;
   provenanceReceiptId?: string | null;
-  tags: string[];
-  labels: string[];
   customLabel?: string | null;
   warehouseLocation?: string | null;
   storageBin?: string | null;
@@ -52658,11 +53738,11 @@ export type ListInventoryResponse = {
 export type ListInventoryStockCountsItem = {
   id: string;
   storeId?: string | null;
-  scope: "all" | "label" | "location";
+  scope: "location" | "all" | "label";
   /** The location or label; null for `all`. */
   scopeValue?: string | null;
   name: string;
-  status: "cancelled" | "open" | "applied" | "reviewing";
+  status: "open" | "cancelled" | "applied" | "reviewing";
   note?: string | null;
   /** Item lines (unit lines are not counted here). */
   itemLines: number;
@@ -52763,7 +53843,7 @@ export type ListJobShiftsItem = {
   endsAt: string;
   payCents: number;
   rail: "cbx" | "bucks";
-  status: "cancelled" | "open" | "paid" | "claimed" | "worked" | "missed";
+  status: "open" | "cancelled" | "paid" | "claimed" | "worked" | "missed";
   /** Seconds the server has seen the worker in the place, and how many count it as worked. */
   presentSeconds: number;
   requiredSeconds: number;
@@ -52845,7 +53925,7 @@ export type ListListingAdPlatformsItem = {
   connected: boolean;
   supported: boolean;
   /** `native` = Crossly's own engine (/api/sponsored-ads), never the dispatcher. */
-  track: "api" | "cookie" | "native";
+  track: "cookie" | "api" | "native";
   programs: ListListingAdPlatformsItemPrograms[];
   verbs: GetMarketplaceAdCampaignResponseDataVerbs;
   /** Where the seller manages it on the marketplace itself, shown beside "coming soon". */
@@ -52902,7 +53982,7 @@ export type ListListingAiDetectionsResponse = {
 
 export type ListListingChangeSetsItem = {
   id: string;
-  source: "api" | "workflow" | "mcp" | "grid" | "editor" | "bulk_edit" | "ai_improve" | "repricer" | "restore" | "revert";
+  source: "api" | "workflow" | "mcp" | "editor" | "bulk_edit" | "grid" | "ai_improve" | "repricer" | "restore" | "revert";
   label?: string | null;
   rowCount: number;
   fields: ListListingChangeSetsItemFieldsItem[];
@@ -52917,7 +53997,7 @@ export type ListListingChangeSetsItem = {
   sample: ListListingChangeSetsItemSample[];
 };
 
-export type ListListingChangeSetsItemFieldsItem = "brand" | "description" | "category" | "images" | "sku" | "quantity" | "condition" | "size" | "color" | "tags" | "title" | "price";
+export type ListListingChangeSetsItemFieldsItem = "condition" | "tags" | "description" | "brand" | "category" | "images" | "title" | "price" | "size" | "sku" | "quantity" | "color";
 
 export type ListListingChangeSetsItemSample = {
   listingId: string;
@@ -53007,16 +54087,16 @@ export type ListListingDelistOutcomesResponse = {
 
 export type ListListingDiscrepanciesItem = {
   id: string;
+  platform: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  platform: string;
   accountSlot: number;
   marketplaceId: string;
   source: string;
+  field: string;
   listingId: string;
   lastError?: string | null;
-  field: string;
   ourValue?: string | null;
   remoteValue?: string | null;
   firstDetectedAt: string;
@@ -53046,7 +54126,7 @@ export type ListListingIdsResponse = {
 export type ListListingIssuesItem = {
   key: string;
   type: "sold_but_live" | "partially_delisted" | "qty_mismatch" | "price_drift" | "missing_sku" | "publish_failed" | "stale_sync" | "unlinked_live" | "platform_hidden" | "ebay_multi_variation";
-  severity: "info" | "warning" | "danger";
+  severity: "warning" | "info" | "danger";
   listingId: string;
   listingTitle?: string | null;
   listingImage?: string | null;
@@ -53101,7 +54181,7 @@ export type ListListingProposalsItem = {
   updatedAt: string;
 };
 
-export type ListListingProposalsItemFieldsItem = "description" | "tags" | "title" | "specifics";
+export type ListListingProposalsItemFieldsItem = "tags" | "description" | "title" | "specifics";
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
 export type ListListingProposalsResponse = {
@@ -53168,7 +54248,7 @@ export type ListListingRevisionsItem = {
   id: string;
   listingId: string;
   changeSetId: string;
-  source: "api" | "workflow" | "mcp" | "grid" | "editor" | "bulk_edit" | "ai_improve" | "repricer" | "restore" | "revert";
+  source: "api" | "workflow" | "mcp" | "editor" | "bulk_edit" | "grid" | "ai_improve" | "repricer" | "restore" | "revert";
   label?: string | null;
   actor: KindId;
   diff: ListListingRevisionsItemDiff;
@@ -53178,18 +54258,18 @@ export type ListListingRevisionsItem = {
 };
 
 export type ListListingRevisionsItemDiff = {
-  brand?: { [key: string]: unknown } | null;
+  condition?: { [key: string]: unknown } | null;
+  tags?: { [key: string]: unknown } | null;
   description?: { [key: string]: unknown } | null;
+  brand?: { [key: string]: unknown } | null;
   category?: { [key: string]: unknown } | null;
   images?: { [key: string]: unknown } | null;
-  sku?: { [key: string]: unknown } | null;
-  quantity?: { [key: string]: unknown } | null;
-  condition?: { [key: string]: unknown } | null;
-  size?: { [key: string]: unknown } | null;
-  color?: { [key: string]: unknown } | null;
-  tags?: { [key: string]: unknown } | null;
   title?: { [key: string]: unknown } | null;
   price?: { [key: string]: unknown } | null;
+  size?: { [key: string]: unknown } | null;
+  sku?: { [key: string]: unknown } | null;
+  quantity?: { [key: string]: unknown } | null;
+  color?: { [key: string]: unknown } | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -53261,33 +54341,35 @@ export type ListListingsItem = {
   aiMediaDetected: boolean;
   pricing: ListListingsItemPricing;
   dashboardUrl: string;
+  condition?: string | null;
+  tags: string[];
+  description?: string | null;
+  status: string;
+  pattern?: string | null;
   id: string;
   brand?: string | null;
   name?: string | null;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  description?: string | null;
-  status: string;
   currency?: string | null;
   storefrontId?: string | null;
   source: string;
   images?: string[] | null;
+  title?: string | null;
+  price?: string | null;
+  size?: string | null;
+  department?: string | null;
   sku?: string | null;
   quantity: number;
   quantityAvailable: number;
-  condition?: string | null;
-  size?: string | null;
   material?: string | null;
   style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
   gender?: string | null;
   itemType?: string | null;
   sizeSystem?: string | null;
   color: string[];
   videoUrl?: string | null;
-  tags: string[];
   gradeKey?: string | null;
   grading?: CreateBulkBatchItemResponseGrading;
   firstListedAt?: string | null;
@@ -53299,9 +54381,7 @@ export type ListListingsItem = {
   dimensionWIn?: string | null;
   dimensionHIn?: string | null;
   assigneeMemberId?: string | null;
-  title?: string | null;
   descriptionHtml?: string | null;
-  price?: string | null;
   aiMediaUrls: string[];
   aiMediaDeclared: boolean;
   aiMediaDetectedUrls: string[];
@@ -53504,12 +54584,12 @@ export type ListLocationsResponse = {
 };
 
 export type ListLookbookCampaignRecipientsItem = {
+  error?: string | null;
+  status: string;
   id: string;
   name?: string | null;
   createdAt: string;
-  status: string;
   sentAt?: string | null;
-  error?: string | null;
   attempts: number;
   emailLower: string;
   handleLower?: string | null;
@@ -53535,14 +54615,14 @@ export type ListLookbookCampaignRecipientsResponse = {
 };
 
 export type ListLookbookCampaignsItem = {
+  error?: string | null;
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
-  subject: string;
   startedAt?: string | null;
+  subject: string;
   finishedAt?: string | null;
   skippedCount: number;
-  error?: string | null;
   sellerUserId: string;
   scheduledAt: string;
   designVersion: number;
@@ -54135,7 +55215,7 @@ export type ListMarketplaceAdCampaignListingsItem = {
   title?: string | null;
   thumbnail?: string | null;
   priceCents?: number | null;
-  status: "live" | "paused" | "pending" | "failed" | "ended" | "rejected" | "removed";
+  status: "live" | "paused" | "pending" | "failed" | "rejected" | "ended" | "removed";
   ratePct?: number | null;
   error?: string | null;
   /** The auto-enrol rule that added it; null = by hand. */
@@ -54236,29 +55316,29 @@ export type ListMarketplaceAdsResponse = {
 };
 
 export type ListMeTemplatesItem = {
+  condition?: string | null;
+  tags?: string[] | null;
+  description?: string | null;
+  pattern?: string | null;
   id: string;
   brand?: string | null;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  description?: string | null;
   notes?: string | null;
   isDefault: boolean;
-  condition?: string | null;
+  title?: string | null;
   size?: string | null;
+  department?: string | null;
   material?: string | null;
   style?: string | null;
-  pattern?: string | null;
-  department?: string | null;
   gender?: string | null;
   itemType?: string | null;
   sizeSystem?: string | null;
   color?: string | null;
-  tags?: string[] | null;
   sortOrder: number;
   weightOz?: number | null;
-  title?: string | null;
   scope: string;
   descriptionVariants?: string[] | null;
   titleVariants?: string[] | null;
@@ -54367,8 +55447,8 @@ export type ListNeighbourhoodsItemAnchor = {
 
 export type ListNeighbourhoodsItemNextEvent = {
   id: string;
-  live: boolean;
   kind: "night_market" | "swap_meet";
+  live: boolean;
   title: string;
   endsAt: string;
   startsAt: string;
@@ -54386,8 +55466,8 @@ export type ListNeighbourhoodsResponse = {
 export type ListNetworkPoolLogItem = {
   id: string;
   platform: string;
-  actionType: string;
   ruleId?: string | null;
+  actionType: string;
   targetUserId: string;
   engagerUserId: string;
   targetListingId?: string | null;
@@ -54497,7 +55577,7 @@ export type ListOrderCancelRequestsItem = {
   eventId: string;
   orderId: string;
   platform: string;
-  state: "open" | "declined" | "closed" | "approved";
+  state: "open" | "declined" | "approved" | "closed";
   /** The detected event's own status (asked, acted, …). */
   eventStatus: string;
   /** ISO. */
@@ -54564,10 +55644,10 @@ export type ListOrderPickupReadyResponse = {
 };
 
 export type ListOrderPickupsItem = {
+  status: string;
   id: string;
   createdAt: string;
   userId: string;
-  status: string;
   carrier: string;
   confirmation?: string | null;
   instructions?: string | null;
@@ -54623,10 +55703,10 @@ export type ListOrderRefundsResponse = {
 };
 
 export type ListOrderScanFormsItem = {
+  status: string;
   id: string;
   createdAt: string;
   userId: string;
-  status: string;
   carrier: string;
   orderIds: string[];
   warnings: string[];
@@ -55073,7 +56153,7 @@ export type ListPayoutCompareResponse = {
 export type ListPlatformsItem = {
   id: string;
   name: string;
-  track: "api" | "cookie";
+  track: "cookie" | "api";
   availability: "connect" | "own_app" | "coming_soon";
   action: string;
   chips: ListPlatformsItemChips[];
@@ -55125,13 +56205,13 @@ export type ListPolicyPresetsItem = {
   incomplete: boolean;
   listingCount: number;
   id: string;
+  kind: string;
   name: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
   isDefault: boolean;
   storefrontId?: string | null;
-  kind: string;
   revision: number;
   hasDomesticRules: boolean;
 };
@@ -55147,16 +56227,16 @@ export type ListPolicyPresetsResponse = {
 
 export type ListPolicyReturnsItem = {
   orderId?: string | null;
+  status: string;
+  note?: string | null;
   id: string;
   createdAt: string;
-  status: string;
   carrier?: string | null;
   shippedAt?: string | null;
   refundedAt?: string | null;
   buyerUserId: string;
   reason: string;
   receivedAt?: string | null;
-  note?: string | null;
   labelUrl?: string | null;
   sellerUserId: string;
   refundStripeId?: string | null;
@@ -55173,6 +56253,131 @@ export type ListPolicyReturnsItem = {
 export type ListPolicyReturnsResponse = {
   /** The rows. */
   data: ListPolicyReturnsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceDealsItem = {
+  productId: string;
+  title: string;
+  brand?: string | null;
+  imageUrl?: string | null;
+  currentCents?: number | null;
+  /** The baseline: the prior-window average (deals) or the 30-day average (finder). */
+  previousCents?: number | null;
+  dropPct?: number | null;
+  dropCents?: number | null;
+  /** The cheapest fresh store's platform id / host. */
+  store?: string | null;
+  /** https only, else null. */
+  url?: string | null;
+  isLowestEver: boolean;
+  isLowest90: boolean;
+  observedAt?: string | null;
+  watched: boolean;
+  /** The seller's watch id when watched (a Track toggle needs it to untrack). */
+  watchId?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceDealsResponse = {
+  /** The rows. */
+  data: ListPriceDealsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceHistoryBrandsItem = {
+  source: string;
+  /** Normalised key (lowercase, hyphenated) used in /brands/:key. */
+  brandKey: string;
+  name: string;
+  productCount: number;
+  averagePriceCents?: number | null;
+  /** Average rating x10 over the brand's rated products (0..50). */
+  averageRatingX10?: number | null;
+  lastSeenAt: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceHistoryBrandsResponse = {
+  /** The rows. */
+  data: ListPriceHistoryBrandsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceHistorySellerProductsItem = {
+  productId: string;
+  title: string;
+  brand?: string | null;
+  imageUrl?: string | null;
+  condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown";
+  fulfillment: "fba" | "fbm" | "store" | "marketplace" | "pickup";
+  priceCents: number;
+  shippingCents?: number | null;
+  buyBox: boolean;
+  active: boolean;
+  firstSeenAt: string;
+  lastSeenAt: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceHistorySellerProductsResponse = {
+  /** The rows. */
+  data: ListPriceHistorySellerProductsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceListsItem = {
+  id: string;
+  name: string;
+  createdAt: string;
+  watchIds: string[];
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceListsResponse = {
+  /** The rows. */
+  data: ListPriceListsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceMatchesItem = {
+  id: string;
+  reason: "title_tokens" | "image" | "extracted_unconfirmed" | "ambiguous_alias";
+  score?: number | null;
+  createdAt: string;
+  product: ListPriceMatchesItemProduct;
+  other: ListPriceMatchesItemOther;
+};
+
+export type ListPriceMatchesItemOther = {
+  id?: string | null;
+  key?: string | null;
+  title?: string | null;
+  brand?: string | null;
+  imageUrl?: string | null;
+};
+
+export type ListPriceMatchesItemProduct = {
+  id: string;
+  title: string;
+  brand?: string | null;
+  imageUrl?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceMatchesResponse = {
+  /** The rows. */
+  data: ListPriceMatchesItem[];
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
@@ -55203,6 +56408,105 @@ export type ListPriceRulesItem = {
 export type ListPriceRulesResponse = {
   /** The rows. */
   data: ListPriceRulesItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceStoreFieldsItem = {
+  id: string;
+  name: string;
+  hosts: string[];
+  capabilities: ListPriceStoreFieldsItemCapabilities;
+  /** True for a resale marketplace whose listing pages are read per seller (a resale_active / resale_sold point). */
+  marketplace?: boolean | null;
+};
+
+export type ListPriceStoreFieldsItemCapabilities = {
+  typedPrices: ListPriceStoreFieldsItemCapabilitiesTypedPricesItem[];
+  metrics: ListPriceStoreFieldsItemCapabilitiesMetricsItem[];
+  /** True when the page lists other sellers' offers. */
+  offers: boolean;
+  /** Fact fields the store's pages expose (ObservedFacts keys). */
+  facts: string[];
+  /** Store-specific extras this adapter emits under `facts.extra`, key -> what it means. */
+  extras: { [key: string]: unknown };
+  /** The list pages this adapter reads (ListingKind), shown in the UI and docs. Default none. */
+  listingKinds?: ListPriceStoreFieldsItemCapabilitiesListingKindsItem[] | null;
+  /** What is NOT readable from a page without an extra step (a click, a login, an app), and why. */
+  limits?: string[] | null;
+};
+
+export type ListPriceStoreFieldsItemCapabilitiesListingKindsItem = "search" | "brand" | "storefront" | "category" | "deals" | "collection" | "bestsellers" | "new_releases" | "movers" | "most_wished";
+
+export type ListPriceStoreFieldsItemCapabilitiesMetricsItem = "rating_x10" | "review_count" | "sales_rank" | "question_count" | "offer_count_total" | "offer_count_new" | "offer_count_used" | "offer_count_fba" | "offer_count_fbm" | "coupon_pct" | "coupon_cents" | "deal_active" | "bought_past_month" | "stock_count" | "subscribe_save_pct";
+
+export type ListPriceStoreFieldsItemCapabilitiesTypedPricesItem = "open_box" | "used" | "business" | "rental" | "warehouse" | "member" | "amazon" | "new_3p" | "new_fba" | "new_fbm" | "buybox" | "used_like_new" | "used_very_good" | "used_good" | "used_acceptable" | "refurbished" | "collectible" | "lightning" | "prime_exclusive" | "trade_in" | "subscribe_save";
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceStoreFieldsResponse = {
+  /** The rows. */
+  data: ListPriceStoreFieldsItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceWatchRulesItem = {
+  id: string;
+  watchId: string;
+  kind: "price_at_or_below" | "price_at_or_above" | "drop_pct" | "back_in_stock" | "out_of_stock" | "profit_at_or_above";
+  series: "retail" | "resale_active" | "resale_sold";
+  thresholdCents?: number | null;
+  thresholdPct?: number | null;
+  platform?: string | null;
+  rearmMinutes: number;
+  active: boolean;
+  lastFiredAt?: string | null;
+  lastFiredPriceCents?: number | null;
+  createdAt: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceWatchRulesResponse = {
+  /** The rows. */
+  data: ListPriceWatchRulesItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
+export type ListPriceWatchesItem = {
+  id: string;
+  productId: string;
+  key: string;
+  title: string;
+  imageUrl?: string | null;
+  targetPriceCents?: number | null;
+  note?: string | null;
+  createdAt: string;
+  /** LOWEST of each fresh store's latest retail point (<= STALE_SOURCE_DAYS old). */
+  currentRetailCents?: number | null;
+  currentResaleActiveCents?: number | null;
+  /** true if any fresh store says in stock; false if all known say out; else null. */
+  inStock?: boolean | null;
+  /** Mean of the daily last retail price over 30 days (days with a point). */
+  avg30Cents?: number | null;
+  lowest90Cents?: number | null;
+  lowestEverCents?: number | null;
+  /** (current - avg30) / avg30 */
+  dropPct30?: number | null;
+  isLowest90: boolean;
+  lastChangeAt?: string | null;
+  /** An https store URL from price_product_sources, for the "open store" link. */
+  retailSourceUrl?: string | null;
+  ruleCount: number;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListPriceWatchesResponse = {
+  /** The rows. */
+  data: ListPriceWatchesItem[];
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
@@ -55340,9 +56644,9 @@ export type ListProductFeedsItemFilters = {
   listedWithinDays?: number | null;
 };
 
-export type ListProductFeedsItemFiltersConditionsItem = "new" | "refurbished" | "used";
+export type ListProductFeedsItemFiltersConditionsItem = "new" | "used" | "refurbished";
 
-export type ListProductFeedsItemFiltersStatusesItem = "in_stock" | "out_of_stock" | "on_sale";
+export type ListProductFeedsItemFiltersStatusesItem = "out_of_stock" | "in_stock" | "on_sale";
 
 export type ListProductFeedsItemFormatLabels = {
   json?: string | null;
@@ -55493,7 +56797,7 @@ export type ListProductSetsItemFilters = {
   maxPrice?: number | null;
   listedOn?: string[] | null;
   notListedOn?: string[] | null;
-  stock?: "in_stock" | "out_of_stock" | null;
+  stock?: "out_of_stock" | "in_stock" | null;
   minQuantity?: number | null;
   maxQuantity?: number | null;
   minAgeDays?: number | null;
@@ -55826,11 +57130,11 @@ export type ListRentalOffersItem = {
   imageUrl: string;
   createdAt: string;
   updatedAt: string;
+  options: { [key: string]: unknown };
   active: boolean;
   storefrontId?: string | null;
   quantity: number;
   platformListingId: string;
-  options: { [key: string]: unknown };
   sellerUserId: string;
   depositCents: number;
   minDays: number;
@@ -55914,13 +57218,13 @@ export type ListRentalsResponse = {
 
 export type ListRepriceEventsItem = {
   id: string;
+  platform?: string | null;
+  ruleId?: string | null;
   createdAt: string;
   userId: string;
-  platform?: string | null;
   listingId?: string | null;
   platformListingId?: string | null;
   reason: string;
-  ruleId?: string | null;
   floorCents?: number | null;
   decidedAt?: string | null;
   strategy: string;
@@ -56097,11 +57401,10 @@ export type ListSalesItem = {
   listingDashboardUrl?: string | null;
   appShare?: GetOrderResponseAppShare;
   id: string;
-  userId: string;
   platform: string;
+  userId: string;
   currency?: string | null;
   storefrontId?: string | null;
-  variantId?: string | null;
   netProfit?: string | null;
   shippingCost?: string | null;
   shippingCharged?: string | null;
@@ -56123,6 +57426,7 @@ export type ListSalesItem = {
   refundedAmount?: string | null;
   detailsPending: boolean;
   variantSku?: string | null;
+  variantId?: string | null;
   saleKind?: "giveaway" | null;
 };
 
@@ -56168,7 +57472,7 @@ export type ListSavedViewsItem = {
   name: string;
   filters: { [key: string]: unknown };
   viewMode?: string | null;
-  visibility: "private" | "store";
+  visibility: "store" | "private";
   pinned: boolean;
   /** The caller's own default for this page (per member). */
   isDefault: boolean;
@@ -56255,7 +57559,7 @@ export type ListShowroomsItem = {
   name: string;
   /** 0 = the primary. */
   position: number;
-  visibility: "private" | "unlisted" | "public";
+  visibility: "unlisted" | "private" | "public";
   publicSlug?: string | null;
   autoIncludeInventory: boolean;
   /** Pinned items (what is configured), not the automatic overflow. */
@@ -57078,7 +58382,7 @@ export type ListStallMineItemQuote = {
   totalCents: number;
   premiumMultiplier: number;
   demandPricing: boolean;
-  mode: "share" | "both" | "rent";
+  mode: "both" | "share" | "rent";
   /** Owner's share of stall sales, bps; 0 in rent mode. */
   shareBps: number;
 };
@@ -57285,11 +58589,11 @@ export type ListStorefrontReviewsResponse = {
 
 export type ListStorefrontSectionsItem = {
   id: string;
+  kind: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
   storefrontId?: string | null;
-  kind: string;
   title: string;
   visible: boolean;
   position: number;
@@ -57322,7 +58626,7 @@ export type ListStorefrontSiteVersionsItem = {
   id: string;
   createdAt: string;
   /** 'publish' | 'autosave' | 'restore' | 'template'. */
-  reason: "template" | "publish" | "restore" | "autosave";
+  reason: "template" | "restore" | "publish" | "autosave";
   label?: string | null;
   byName?: string | null;
 };
@@ -57384,11 +58688,11 @@ export type ListStorefrontTeamAccessResponse = {
 };
 
 export type ListStorefrontsItem = {
+  status: "draft" | "live" | "paused" | "archived";
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
-  status: "draft" | "live" | "paused" | "archived";
   isDefault: boolean;
   ownerUserId: string;
   slug: string;
@@ -57595,7 +58899,7 @@ export type ListTaxSalesTaxNotCollectedItem = {
   reason?: "unavailable" | "not_registered" | "exempt" | "not_taxable" | "cross_border" | null;
   country?: string | null;
   state?: string | null;
-  source: "ship_to" | "pickup";
+  source: "pickup" | "ship_to";
   /** "NJ" / "GB" / null. */
   jurisdiction?: string | null;
   taxCents: number;
@@ -58001,7 +59305,7 @@ export type ListToolboxSalesItem = {
   grossCents: number;
   netCents: number;
   authorCents: number;
-  status: "expired" | "cancelled" | "open" | "refunded" | "paid" | "revoked" | "paying";
+  status: "expired" | "open" | "cancelled" | "paid" | "refunded" | "revoked" | "paying";
   paidAt?: string | null;
 };
 
@@ -58117,7 +59421,7 @@ export type ListVaultMarketAgentDraftsItem = {
   bestAskCents?: number | null;
   /** Fills at once at up to the limit (a buy at or over the lowest ask, a sell at or under the best bid). */
   marketable: boolean;
-  status: "expired" | "cancelled" | "drafted" | "rejected" | "placing" | "placed";
+  status: "expired" | "cancelled" | "rejected" | "drafted" | "placing" | "placed";
   orderId?: string | null;
   rejectReason?: string | null;
   expiresAt: string;
@@ -58197,9 +59501,9 @@ export type ListVaultMarketAlertLogResponse = {
 
 export type ListVaultMarketAlertsItem = {
   id: string;
+  thresholdCents: number;
   createdAt: string;
   userId: string;
-  thresholdCents: number;
   bookKey: string;
   direction: string;
   firedAt?: string | null;
@@ -59059,7 +60363,7 @@ export type ListVaultMarketGradingItem = {
   id: string;
   vaultItemId: string;
   submissionId: string;
-  status: "active" | "graded" | "returned";
+  status: "graded" | "active" | "returned";
   submissionStatus: string;
   graderSlug: string;
   tierSlug?: string | null;
@@ -59075,7 +60379,7 @@ export type ListVaultMarketGradingItem = {
 export type ListVaultMarketGradingOrdersItem = {
   id: string;
   number: string;
-  status: "draft" | "grading" | "cancelled" | "paid" | "received" | "graded" | "returned" | "shipped_to_grader";
+  status: "graded" | "draft" | "grading" | "cancelled" | "paid" | "received" | "returned" | "shipped_to_grader";
   statusLabel: string;
   graderSlug: string;
   graderName: string;
@@ -59453,9 +60757,9 @@ export type ListVaultMarketIndexesResponse = {
 export type ListVaultMarketInstantExitHistoryItem = {
   key?: CreateVaultMarketMmLpResponseKey;
   createdAt: string;
+  status: string;
   id: string;
   userId: string;
-  status: string;
   orderId?: string | null;
   vaultItemId?: string | null;
   bookKey: string;
@@ -59537,7 +60841,7 @@ export type ListVaultMarketLargeTraderReportsItem = {
   sharePct: number;
   notionalCents?: number | null;
   status: string;
-  action: "none" | "file" | "amend" | "refile";
+  action: "file" | "none" | "amend" | "refile";
   filedAt?: string | null;
   filedVia?: string | null;
   filing?: { [key: string]: unknown } | null;
@@ -59778,10 +61082,10 @@ export type ListVaultMarketOpeningResponse = {
 };
 
 export type ListVaultMarketOptionComboRfqItem = {
+  status: "expired" | "open" | "cancelled" | "filled";
   id: string;
   createdAt: string;
   expiresAt: string;
-  status: "expired" | "cancelled" | "open" | "filled";
   seriesId: string;
   closedAt?: string | null;
   holderAccountId?: string | null;
@@ -59982,10 +61286,10 @@ export type ListVaultMarketOptionPracticeOrdersResponse = {
 };
 
 export type ListVaultMarketOptionRfqItem = {
+  status: "expired" | "open" | "cancelled" | "filled";
   id: string;
   createdAt: string;
   expiresAt: string;
-  status: "expired" | "cancelled" | "open" | "filled";
   closedAt?: string | null;
   side: "buy" | "sell";
   qtyMilli: number;
@@ -60423,7 +61727,7 @@ export type ListVaultMarketPositionsRiskItem = {
   kind: "short" | "long";
   status: string;
   bookKey: string;
-  tier: "closed" | "standard" | "deep" | "thin";
+  tier: "thin" | "closed" | "standard" | "deep";
   markCents?: number | null;
   healthBps?: number | null;
   marginState?: "healthy" | "call" | "buy_in" | null;
@@ -60515,7 +61819,7 @@ export type ListVaultMarketPredictionCombosItem = {
   yourStakeCents?: number | null;
   legs: ListVaultMarketPredictionCombosItemLegs[];
   adjustments: { [key: string]: unknown }[];
-  status: "open" | "void" | "won" | "lost";
+  status: "void" | "open" | "won" | "lost";
   payoutCents?: number | null;
   youWon?: boolean | null;
   settledAt?: string | null;
@@ -60658,7 +61962,7 @@ export type ListVaultMarketPredictionMarketsItem = {
   strike?: number | null;
   strikeLow?: number | null;
   strikeHigh?: number | null;
-  unit: "cents" | "points";
+  unit: "points" | "cents";
   strikeLabel?: string | null;
   eventId: string;
   seriesId: string;
@@ -60798,7 +62102,7 @@ export type ListVaultMarketPredictionProposalsItem = {
   note?: string | null;
   referenceValue?: number | null;
   problems: string[];
-  status: "pending" | "listed" | "rejected" | "approved" | "withdrawn";
+  status: "pending" | "approved" | "rejected" | "listed" | "withdrawn";
   decisionNote?: string | null;
   reviewedAt?: string | null;
   marketId?: string | null;
@@ -60880,9 +62184,9 @@ export type ListVaultMarketProCandlesResponse = {
 };
 
 export type ListVaultMarketProEventsItem = {
+  kind: string;
   createdAt: string;
   userId: string;
-  kind: string;
   quantity?: number | null;
   orderId: string;
   detail?: { [key: string]: unknown } | null;
@@ -61065,9 +62369,9 @@ export type ListVaultMarketRecurringResponse = {
 export type ListVaultMarketRecurringRunsItem = {
   dueAt: string;
   createdAt: string;
+  status: string;
   id: string;
   userId: string;
-  status: string;
   orderId?: string | null;
   reason?: string | null;
   markCents?: number | null;
@@ -61221,13 +62525,13 @@ export type ListVaultMarketSetGoalSetsResponse = {
 };
 
 export type ListVaultMarketSetGoalsItem = {
+  status: "active" | "archived" | "complete";
   id: string;
   createdAt: string;
-  status: "active" | "archived" | "complete";
   category: string;
   title: string;
-  completedAt?: string | null;
   target: GetVaultMarketSetGoalResponseTarget;
+  completedAt?: string | null;
   total: number;
   href: string;
   brandSlug: string;
@@ -62532,7 +63836,7 @@ export type ListWeb3LaunchesItem = {
   royaltyBps: number;
   platformBps: number;
   phase: "upcoming" | "public" | "ended" | "holder" | "sold_out";
-  creator: NameObject2;
+  creator: NameObject;
   /** Card checkout (Crossmint) is set up and the collection is verified there. */
   card: boolean;
   /** The creator set an early-phase allowlist (check a wallet with /launch/:id/allowlist/:address). */
@@ -62978,7 +64282,7 @@ export type ListWebhookDeliveriesResponse = {
 export type ListWebhookEventsItem = {
   id: "sale.detected" | "order.created" | "order.address_available" | "order.shipped" | "order.delivered" | "order.cancelled" | "refund.issued" | "order.refunded" | "return.requested" | "return.resolved" | "listing.sold" | "order.returned" | "order.disputed" | "order.dispute_closed" | "order.ship_by_soon" | "order.ship_by_overdue" | "tracking.updated" | "payout.sent" | "payout.released" | "payout.failed" | "feedback.received" | "listing.created" | "listing.price_changed" | "listing.delisted" | "listing.linked" | "listing.unlinked" | "listing.updated" | "listing.delist_requested" | "listing.update_requested" | "listing.relist_requested" | "listing.command_expired" | "order.tracking_requested" | "order.cancel_requested" | "order.refund_requested" | "order.message_requested" | "command.expired" | "command.cancelled" | "listing.published" | "listing.publish_failed" | "listing.price_dropped" | "listing.delisted_externally" | "listing.drift_detected" | "listing.found_untracked" | "listing.liked" | "listing.commented" | "listing.watcher_added" | "listing.app_unlinked" | "bulk_batch.completed" | "inventory.created" | "inventory.quantity_changed" | "inventory.low_stock" | "inventory.zero_qty" | "inventory.restocked" | "restock_prompt.created" | "catalog_match.proposed" | "grading.slab_graded" | "passport.created" | "passport.activated" | "passport.tag_bound" | "passport.printed" | "passport.transferred" | "passport.claimed" | "passport.custody_changed" | "passport.revoked" | "offer.received" | "offer.accepted" | "offer.declined" | "offer.countered" | "offer.updated" | "trade_block.offer_received" | "message.received" | "buyer.question" | "buyer.bundle_request" | "video_request.received" | "market.competitor_underprice" | "comp_watchlist.hit" | "price_scout.drop" | "reprice.proposed" | "sale_event.started" | "sale_event.ended" | "connection.disconnected" | "connection.lost" | "connection.degraded" | "connection.restored" | "connection.session_expiring" | "selling_limit.reached" | "import.completed" | "magic.draft_ready" | "shop.followed" | "billing.usage_threshold" | "automation.failed" | "workflow.event" | "detected_event.acted" | "detected_event.asked" | "detected_event.failed" | "detected_event.undone" | "wholesale.access_requested" | "wholesale.access_decided" | "invoice.issued" | "invoice.paid" | "invoice.overdue" | "world.sale" | "world.showroom.created" | "world.showroom.updated" | "world.showroom.archived" | "world.showroom.billing_failed" | "world.placement.assigned" | "world.placement.unassigned" | "stall.booked" | "world.venue.booked" | "world.convention.created" | "world.convention.application" | "world.convention.booth_assigned" | "world.convention.checked_in" | "space.event_starting" | "drop.won" | "drop.scheduled" | "drop.live" | "drop.paused" | "drop.wave_released" | "drop.sold_out" | "drop.ended" | "drop.raffle_drawn" | "drop.restock_run_started" | "event.published" | "event.updated" | "event.cancelled" | "event.rsvp" | "event.ticket_issued" | "event.checked_in" | "auction.lot_sold" | "live.show_scheduled" | "live.show_started" | "live.show_ended" | "room.visit_digest" | "appraisal.answered" | "world.hunt_finished" | "world.trial_record" | "world.plot.listed" | "world.plot.sold" | "world.plot.rented" | "world.plot.lease_ended" | "world.street.listed" | "world.street.sold" | "world.street.application_decided" | "world.trespass.added" | "world.trespass.removed" | "world.job.posted" | "world.job.applied" | "world.job.accepted" | "world.shift.checked_in" | "world.shift.completed" | "world.shift.no_show" | "world.rating.created" | "world.attendant.action" | "world.hunt_built" | "world.hunt_won" | "world.break_live" | "world.break_ended" | "world.cosmetic_purchased" | "game.reviewed" | "game.reward_granted" | "game.published" | "game.played" | "game.ended" | "game.reported" | "contest.entered" | "contest.settled" | "contest.prize_won" | "capability.reviewed" | "capability.declared" | "capability.revoked" | "capability.used" | "experience.subject_erased" | "experience.reported" | "experience.moderated" | "world.purchase" | "world.subscription_renewed" | "world.receipt_refunded" | "world.payout_sent" | "world.alert" | "world.rewards_credited" | "creator.creation_submitted" | "creator.creation_decided" | "creator.creation_live" | "creator.creation_paused" | "creator.creation_sold" | "creator.review_created" | "creator.collection_stage_changed" | "carnival_game.created" | "carnival_game.updated" | "carnival_game.access_changed" | "carnival_game.deleted" | "carnival_game.restored" | "carnival_game.purged" | "carnival_game.transfer_requested" | "carnival_game.transferred" | "app.certification_decided" | "app.verification_decided" | "rental.requested" | "rental.booked" | "rental.declined" | "rental.cancelled" | "rental.shipped" | "rental.delivered" | "rental.extended" | "rental.returned" | "rental.claim_filed" | "rental.deposit_released" | "rental.bought_out" | "rental.not_returned" | "rental.extension_requested" | "rental.return_shipped" | "rental.inspected" | "rental.overdue" | "rental.claim_disputed" | "rental.claim_resolved" | "rental.pickup_due" | "rental.return_due" | "rental.status_changed" | "layaway.payment" | "vault.alert" | "vault.shipment_created" | "vault.unit_received" | "vault.sale_assigned" | "vault.auto_buy_purchased" | "grading.order_paid" | "grading.order_status_changed" | "grading.card_graded" | "ads.topup_succeeded" | "ads.topup_failed" | "ads.auto_topup_failed" | "ads.balance_low" | "ads.refund_issued" | "ads.paused_for_funds" | "ads.paused_all" | "ads.resumed_all" | "ads.campaign_created" | "ads.campaign_updated" | "ads.campaign_status_changed" | "ads.platform_ad_added" | "ads.platform_ad_removed" | "ads.platform_ad_failed" | "ads.platform_campaign_created" | "ads.platform_ad_status_changed" | "funding.application_decided" | "funding.waitlist_promoted" | "funding.draw_requested" | "funding.draw_decided" | "funding.draw_disbursed" | "funding.draw_spent" | "funding.repayment_applied" | "funding.due_soon" | "funding.late" | "funding.line_frozen" | "group_buy.created" | "group_buy.updated" | "group_buy.joined" | "group_buy.left" | "group_buy.tier_reached" | "group_buy.extended" | "group_buy.closed" | "group_buy.cancelled" | "loyalty.tier_changed" | "loyalty.points_awarded" | "loyalty.reward_redeemed" | "profile.milestone_earned" | "club.joined" | "referral.activated";
   /** The picker group: the event family in the ONE event catalog (shared/events/catalog.ts). */
-  group: "Listings" | "Wholesale" | "Ads" | "Branding" | "Market" | "Account" | "Sales" | "Offers" | "Messages" | "Inventory" | "World" | "Builders" | "System";
+  group: "Listings" | "Account" | "Sales" | "Offers" | "Messages" | "Wholesale" | "Ads" | "Branding" | "Market" | "Inventory" | "World" | "Builders" | "System";
   /** A workflow can start on it too (`on.<id>`): the trigger side of the same catalog row. */
   trigger: boolean;
   label: string;
@@ -62995,7 +64299,7 @@ export type ListWebhookEventsResponse = {
 };
 
 export type ListWebhookTypesItem = {
-  id: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
+  id: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   label: string;
   blurb: string;
   /** Signed with Crossly-Signature (HMAC SHA-256). Chat types are not: their URL is the secret. */
@@ -63013,7 +64317,7 @@ export type ListWebhookTypesItem = {
 };
 
 export type ListWebhookTypesItemFields = {
-  key: "username" | "channel" | "url" | "chatId" | "botToken";
+  key: "url" | "username" | "channel" | "chatId" | "botToken";
   label: string;
   /** Stored encrypted (destination_secret_enc) and never echoed back. */
   secret?: boolean | null;
@@ -63033,19 +64337,19 @@ export type ListWebhookTypesResponse = {
 };
 
 export type ListWebhooksItem = {
+  url: string;
+  description?: string | null;
   id: string;
+  kind: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   name?: string | null;
   createdAt: string;
-  description?: string | null;
   /** The store it belongs to (1500); null = the default store, hearing every store's events for one release. */
   storefrontId?: string | null;
-  kind: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   enabled: boolean;
   consecutiveFailures: number;
   lastError?: string | null;
   lastErrorAt?: string | null;
   events: string[];
-  url: string;
   appName?: string | null;
   oauthAppId?: string | null;
   /** When the signing secret was last rotated (json; null = never). The secrets themselves never leave the api. */
@@ -63198,12 +64502,12 @@ export type ListWholesaleCatalogsItem = {
   itemCount: number;
   grantCount: number;
   pendingRequests: number;
+  description?: string | null;
   id: string;
-  name: string;
   active: boolean;
+  name: string;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
   slug: string;
   storefrontId?: string | null;
   listedAt?: string | null;
@@ -63241,19 +64545,19 @@ export type ListWholesaleCatalogsResponse = {
 };
 
 export type ListWholesaleDropsItem = {
+  config: { [key: string]: unknown };
+  description?: string | null;
+  status: string;
+  format: string;
   id: string;
   name: string;
   partnerId?: string | null;
   createdAt: string;
   updatedAt: string;
-  description?: string | null;
-  status: string;
   releasedAt?: string | null;
   storefrontId?: string | null;
   published: boolean;
   endsAt?: string | null;
-  format: string;
-  config: { [key: string]: unknown };
   sellerUserId: string;
   coverImageUrl?: string | null;
   platformListingIds?: string[] | null;
@@ -63309,12 +64613,12 @@ export type ListWholesaleDropsResponse = {
 
 export type ListWholesaleFreightRequestsItem = {
   buyerName?: string | null;
+  status: string;
+  note?: string | null;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   buyerUserId: string;
-  note?: string | null;
   sellerUserId: string;
   lines: CreateWholesaleFreightRequestAnswerResponseDataLines[];
   shipTo?: { [key: string]: unknown } | null;
@@ -63335,8 +64639,8 @@ export type ListWholesaleFreightRequestsResponse = {
 export type ListWholesaleGroupsItem = {
   members: ListWholesaleGroupsItemMembers[];
   id: string;
-  name: string;
   active: boolean;
+  name: string;
   createdAt: string;
   storefrontId?: string | null;
   sellerUserId: string;
@@ -63513,7 +64817,7 @@ export type ListWholesaleSetupStepsItem = {
   label: string;
   done: boolean;
   /** The Hub page that completes it (W2: the trade profile replaced Setup). */
-  tab: "invoices" | "profile" | "buyers" | "catalogs";
+  tab: "invoices" | "buyers" | "profile" | "catalogs";
   /** The exact place: the page plus the profile section (`/hub/wholesale/profile#ships-from`). */
   href: string;
 };
@@ -63536,7 +64840,7 @@ export type ListWorkflowApprovalsItem = {
   title: string;
   body?: string | null;
   items: ListWorkflowApprovalsItemItems[];
-  status: "expired" | "pending" | "rejected" | "approved";
+  status: "expired" | "pending" | "approved" | "rejected";
   decidedAt?: string | null;
   decidedVia?: string | null;
   note?: string | null;
@@ -63583,7 +64887,7 @@ export type ListWorkflowChainsResponse = {
 export type ListWorkflowRunsItem = {
   id: string;
   workflowId: string;
-  status: "cancelled" | "failed" | "queued" | "running" | "waiting" | "succeeded";
+  status: "running" | "cancelled" | "failed" | "queued" | "waiting" | "succeeded";
   mode: "live" | "test" | "dry";
   triggerNodeId: string;
   triggerType: string;
@@ -63678,16 +64982,16 @@ export type ListWorkflowVersionsResponse = {
 };
 
 export type ListWorkflowsItem = {
-  id: string;
-  name: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
-  description?: string | null;
   tags: string[];
-  lastRunAt?: string | null;
   /** Bumps on every save; a save names the version it edited (optimistic concurrency). */
   version: number;
+  description?: string | null;
+  id: string;
+  active: boolean;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  lastRunAt?: string | null;
   /**
    * The surface that owns the graph ('offer-rules': an Inbox › Offers › Rules rule set compiles it). The canvas shows
    * a managed workflow read-only and the api refuses graph saves to it; absent or null = drawn by the seller.
@@ -63695,10 +64999,10 @@ export type ListWorkflowsItem = {
   managedBy?: string | null;
   /** Template the workflow was created from, for "update available" and analytics. */
   templateId?: string | null;
-  lastRunStatus?: "cancelled" | "failed" | "queued" | "running" | "waiting" | "succeeded" | null;
   /** Derived for list views: the trigger types and the node types in order. */
   triggerTypes: string[];
   nodeTypes: string[];
+  lastRunStatus?: "running" | "cancelled" | "failed" | "queued" | "waiting" | "succeeded" | null;
   runCount: number;
   legacyRef?: string | null;
   sparkline: ListWorkflowsItemSparkline[];
@@ -63722,7 +65026,7 @@ export type ListWorkflowsResponse = {
 
 export type ListWorldAppealsItem = {
   id: string;
-  kind: "action" | "version" | "game" | "asset";
+  kind: "version" | "action" | "game" | "asset";
   actionId?: string | null;
   experienceId?: string | null;
   targetRef?: string | null;
@@ -63859,7 +65163,7 @@ export type ListWorldCapabilityDeclarationsItem = {
   id: string;
   chain: string;
   contract: string;
-  declarer: "crossly" | "creator" | "community";
+  declarer: "creator" | "crossly" | "community";
   /** Who declared it (a seller's own perks apply in that seller's shop). */
   declaredBy: string;
   reviewState: "live" | "pending" | "rejected";
@@ -63944,9 +65248,9 @@ export type ListWorldContestStandingsResponse = {
 };
 
 export type ListWorldContestsItem = {
+  status: "open" | "cancelled" | "settled";
   id: string;
   createdAt: string;
-  status: "cancelled" | "open" | "settled";
   ownerUserId: string;
   endsAt: string;
   startsAt: string;
@@ -64328,7 +65632,7 @@ export type ListWorldDecorStreetsItem = {
 export type ListWorldDecorStreetsItemDecor = {
   lamp?: string | null;
   banner?: string | null;
-  bannerColour?: "blue" | "green" | "purple" | "red" | "teal" | "cream" | "ink" | "amber" | null;
+  bannerColour?: "red" | "green" | "teal" | "blue" | "purple" | "cream" | "ink" | "amber" | null;
   paving?: string | null;
   arch?: string | null;
 };
@@ -64855,7 +66159,7 @@ export type ListWorldExperienceNotificationTemplatesItem = {
   title: string;
   body: string;
   vars: string[];
-  status: "in_review" | "rejected" | "retired" | "approved";
+  status: "approved" | "rejected" | "in_review" | "retired";
   lane: "auto" | "human";
   reviewReason?: string | null;
   reviewNote?: string | null;
@@ -64926,7 +66230,7 @@ export type ListWorldExperiencePlacePublishesItem = {
   placeId: string;
   versionId: string;
   versionNumber?: number | null;
-  state: "draft" | "live" | "cancelled" | "in_review" | "rejected" | "approved" | "superseded" | "halted" | "rolling_out";
+  state: "draft" | "live" | "cancelled" | "approved" | "rejected" | "in_review" | "superseded" | "halted" | "rolling_out";
   details: ListWorldExperiencePlacePublishesItemDetails;
   ratingAnswers?: ListWorldExperiencePlacePublishesItemRatingAnswers;
   rating?: string | null;
@@ -64937,7 +66241,7 @@ export type ListWorldExperiencePlacePublishesItem = {
   ratingNotices: string[];
   /** Answers that can never be published (sexual content, nudity, gore, real-money gambling). */
   ratingRefused: string[];
-  access?: "private" | "unlisted" | "public" | "friends" | null;
+  access?: "unlisted" | "private" | "public" | "friends" | null;
   moneyAcknowledged: boolean;
   sells: boolean;
   checks: ListWorldExperiencePlacePublishesItemChecks;
@@ -65190,7 +66494,7 @@ export type ListWorldExperienceRewardLedgerResponse = {
 export type ListWorldExperienceRewardTopupsItem = {
   id: string;
   experienceId: string;
-  status: "expired" | "cancelled" | "open" | "paid" | "refused" | "paying";
+  status: "expired" | "open" | "cancelled" | "paid" | "refused" | "paying";
   amountCents: number;
   feeCents: number;
   totalCents: number;
@@ -65325,7 +66629,7 @@ export type ListWorldGameMineItem = {
   id: string;
   engine: "world" | "classic";
   name: string;
-  status: "draft" | "archived" | "private" | "unlisted" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
+  status: "draft" | "archived" | "unlisted" | "private" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
   genre?: string | null;
   template?: string | null;
   thumbnailUrl?: string | null;
@@ -65333,7 +66637,7 @@ export type ListWorldGameMineItem = {
   iconUrl?: string | null;
   /** null = not live anywhere right now. */
   playersNow?: number | null;
-  role: "owner" | "editor" | "admin" | "scripter" | "builder" | "tester" | "analyst";
+  role: "editor" | "owner" | "admin" | "scripter" | "builder" | "tester" | "analyst";
   updatedAt: string;
   createdAt: string;
   flags: ListWorldGameMineItemFlags;
@@ -65548,16 +66852,16 @@ export type ListWorldJobBoardItem = {
   nextShift?: GetWorldWorkMineResponseDataOpenJobsNextShift;
   openSeats: number;
   myApplication?: GetWorldWorkMineResponseDataOpenJobsMyApplication;
-  id: string;
-  createdAt: string;
   description?: string | null;
   status: "paused" | "open" | "closed";
+  id: string;
+  createdAt: string;
   storefrontId?: string | null;
-  role: string;
   title: string;
+  target: WorldStaffPostingResponseDataTarget;
+  role: string;
   endsAt: string;
   visibility: "private" | "public";
-  target: WorldStaffPostingResponseDataTarget;
   startsAt: string;
   timezone: string;
   recurrence: WorldStaffPostingResponseDataRecurrence;
@@ -66091,7 +67395,7 @@ export type ListWorldPropertyRentalsResponse = {
 export type ListWorldPropertyTrespassedItem = {
   userId: string;
   name: string;
-  scope: "owner" | "place";
+  scope: "place" | "owner";
   /** The room's name when scope is 'place', else null. */
   placeLabel?: string | null;
   placeSlug: string;
@@ -66112,7 +67416,7 @@ export type ListWorldProvenanceItem = {
   platformListingId: string;
   /** The listing's public slug (what an order line carries), or null. */
   slug?: string | null;
-  kind: "window" | "drop" | "auction" | "room" | "agent" | "stall" | "worn" | "space";
+  kind: "window" | "auction" | "room" | "drop" | "agent" | "stall" | "worn" | "space";
   /** The place's name, resolved (null when it is gone). */
   place?: string | null;
   /** When it was bought (ISO). */
@@ -66637,20 +67941,20 @@ export type ListingProposalResponseData = {
 export type ListingProposalResponseDataCounts = {
   pending: number;
   failed: number;
-  applied: number;
   rejected: number;
+  applied: number;
   blocked: number;
   total: number;
 };
 
-export type ListingProposalResponseDataFieldsItem = "description" | "tags" | "title" | "specifics";
+export type ListingProposalResponseDataFieldsItem = "tags" | "description" | "title" | "specifics";
 
 export type ListingProposalResponseDataItems = {
   id: string;
   listingId: string;
   listingTitle?: string | null;
-  field: "brand" | "description" | "condition" | "size" | "tags" | "title" | "price" | "colors";
-  status: "pending" | "failed" | "applied" | "rejected" | "blocked";
+  field: "condition" | "tags" | "description" | "brand" | "title" | "price" | "size" | "colors";
+  status: "pending" | "failed" | "rejected" | "applied" | "blocked";
   reason?: string | null;
   /** The revision history's change set that applied it (its Undo). */
   changeSetId?: string | null;
@@ -66744,15 +68048,11 @@ export type MinQtyPriceCents = {
 };
 
 export type NameObject = {
-  name: string;
-};
-
-export type NameObject2 = {
   name?: string | null;
 };
 
 /** A card → its set; any creation → a launch that uses it. */
-export type NameObject3 = {
+export type NameObject2 = {
   name: string;
 } | null;
 
@@ -66922,9 +68222,9 @@ export type RentalResponse = {
 };
 
 export type RentalResponseData = {
+  status: string;
   id: string;
   createdAt: string;
-  status: string;
   storefrontId?: string | null;
   days: number;
   platformListingId: string;
@@ -67032,7 +68332,7 @@ export type ShareImageResponse = {
 };
 
 export type ShareImageResponseData = {
-  kind: "drop" | "live_show" | "event" | "group_buy";
+  kind: "event" | "drop" | "live_show" | "group_buy";
   /** Absolute url of the PNG: the CDN object, or the api route on a box without a bucket. */
   imageUrl: string;
   /** Absolute url of the buyer page. */
@@ -67523,7 +68823,7 @@ export type StorefrontResponse3DataDraftThemeFonts = {
 };
 
 export type StorefrontResponse3DataDraftThemeProductCard = {
-  style: "minimal" | "standard" | "overlay" | "bordered" | "polaroid";
+  style: "standard" | "minimal" | "overlay" | "bordered" | "polaroid";
   imageRatio: "1:1" | "3:4" | "4:5" | "4:3" | "2:3";
   imageFit: "cover" | "contain";
   hover: "none" | "zoom" | "swap" | "lift";
@@ -68092,12 +69392,12 @@ export type UpdateBrandingBrandSellerResponse = {
 };
 
 export type UpdateBrandingBrandSellerResponseData = {
+  status: string;
+  note?: string | null;
   id: string;
   partnerId: string;
   createdAt: string;
-  status: string;
   storefrontId?: string | null;
-  note?: string | null;
   sellerUserId: string;
   decidedAt?: string | null;
 };
@@ -68129,7 +69429,7 @@ export type UpdateBrandingSettingRequest = {
   botQueue?: boolean;
   botCaptcha?: boolean;
   cartHoldMinutes?: number;
-  leftovers?: "relist" | "close" | "waitlist_next";
+  leftovers?: "close" | "relist" | "waitlist_next";
 };
 
 export type UpdateBulkBatchItemRequest = {
@@ -68145,7 +69445,7 @@ export type UpdateBulkBatchItemRequest = {
   imageUrls?: string[];
   backImageUrl?: string | null;
   title?: string | null;
-  identifyRoute?: "magic" | "market" | "auto" | null;
+  identifyRoute?: "magic" | "auto" | "market" | null;
   /** The Magic draft the seller made for this item from the swipe deck. */
   magicDraftId?: string | null;
   scanCaptureId?: string | null;
@@ -68154,7 +69454,7 @@ export type UpdateBulkBatchItemRequest = {
 
 export type UpdateBulkBatchRequest = {
   preset?: string;
-  identifyRoute?: "magic" | "market" | "auto";
+  identifyRoute?: "magic" | "auto" | "market";
   destinations?: string[];
   options?: UpdateBulkBatchRequestOptions;
   /** 'identify' = capture is done. Going back to 'capture' adds more items. */
@@ -68200,7 +69500,7 @@ export type UpdateChannelAccountHistoryImportRequest = {
 export type UpdateChannelAccountHistoryImportResponse = {
   backfill?: UpdateChannelAccountHistoryImportResponseBackfill;
   accountId: string;
-  track: "api" | "cookie";
+  track: "cookie" | "api";
   platform: string;
   accountSlot: number;
   label?: string | null;
@@ -68312,8 +69612,8 @@ export type UpdateCosmPegResponseData = {
 };
 
 export type UpdateCreatorItemWearableRequest = {
-  name?: string;
   description?: string;
+  name?: string;
   maxSupply?: number | null;
   colourways?: ListCreatorItemWearablesItemColourways[];
   /** Whole COSM. */
@@ -68362,10 +69662,10 @@ export type UpdateDeveloperAppListingResponseData = {
   listingStatus: string;
   /** Material fields that differ from what Crossly approved — re-listing them needs review. */
   pendingReviewChanges: string[];
-  audience: "seller" | "both" | "buyer";
-  audienceOverride?: "seller" | "both" | "buyer" | null;
+  audience: "both" | "seller" | "buyer";
+  audienceOverride?: "both" | "seller" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
-  inferredAudience: "seller" | "both" | "buyer";
+  inferredAudience: "both" | "seller" | "buyer";
   /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
   developerName?: string | null;
   /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
@@ -68375,7 +69675,7 @@ export type UpdateDeveloperAppListingResponseData = {
 };
 
 export type UpdateDeveloperAppListingResponseDataDecision = {
-  status: "unlisted" | "listed" | "rejected" | "pending_review";
+  status: "unlisted" | "rejected" | "listed" | "pending_review";
   /** True when the change needs Crossly's review before the app is public. */
   needsReview: boolean;
   /** The material fields that triggered review (empty when none did). */
@@ -68393,10 +69693,10 @@ export type UpdateDeveloperAppProfileResponseData = {
   listingStatus: string;
   /** Material fields that differ from what Crossly approved — re-listing them needs review. */
   pendingReviewChanges: string[];
-  audience: "seller" | "both" | "buyer";
-  audienceOverride?: "seller" | "both" | "buyer" | null;
+  audience: "both" | "seller" | "buyer";
+  audienceOverride?: "both" | "seller" | "buyer" | null;
   /** What the scopes alone imply (shown as "Automatic (…)"). */
-  inferredAudience: "seller" | "both" | "buyer";
+  inferredAudience: "both" | "seller" | "buyer";
   /** The app's own developer or business name as set (null = not set). preview.developerName is the resolved one. */
   developerName?: string | null;
   /** What "Built by" shows when developerName is not set: the store's name, else the owner's display name. */
@@ -68406,7 +69706,7 @@ export type UpdateDeveloperAppProfileResponseData = {
 };
 
 export type UpdateDeveloperAppProfileResponseDataDecision = {
-  status: "unlisted" | "listed" | "rejected" | "pending_review";
+  status: "unlisted" | "rejected" | "listed" | "pending_review";
   /** True when the change needs Crossly's review before the app is public. */
   needsReview: boolean;
   /** The material fields that triggered review (empty when none did). */
@@ -68489,7 +69789,7 @@ export type UpdateDiscordAlertRequest = {
   dailyHour?: number;
 };
 
-export type UpdateDiscordAlertRequestMutedItem = "sale" | "message" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
+export type UpdateDiscordAlertRequestMutedItem = "message" | "sale" | "other" | "ship_by" | "offer" | "disconnected" | "publish_failed" | "delist_failed" | "stale_listing";
 
 export type UpdateDiscordAlertResponse = {
   data: UpdateDiscordAlertResponseData;
@@ -68550,7 +69850,7 @@ export type UpdateEventPolicyRuleResponse = {
 };
 
 export type UpdateEventRequest = {
-  kind?: "sale" | "other" | "drop" | "live_show" | "party" | "launch" | "pack_break" | "scavenger_hunt" | "convention" | "meetup" | "pop_up" | "workshop";
+  kind?: "sale" | "other" | "party" | "drop" | "live_show" | "launch" | "pack_break" | "scavenger_hunt" | "convention" | "meetup" | "pop_up" | "workshop";
   title?: string;
   description?: string | null;
   coverImageUrl?: string | null;
@@ -68655,7 +69955,7 @@ export type UpdateGroupBuyRequest = {
   paymentMode?: "authorize" | "pay_refund";
   goalMiss?: "cancel" | "proceed" | "extend_once";
   extendDays?: number;
-  visibility?: "link" | "public" | "followers" | "loyalty_tier";
+  visibility?: "link" | "public" | "loyalty_tier" | "followers";
   visibilityTierId?: string | null;
   placement?: GetGroupBuyResponseDataPlacement;
   shareCopy?: string | null;
@@ -68719,12 +70019,12 @@ export type UpdateInboxConversationResponse = {
 };
 
 export type UpdateInboxConversationResponseConversation = {
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   userId: string;
-  platform: string;
   accountSlot: number;
-  status: string;
   source?: string | null;
   labels: string[];
   inventoryItemId?: string | null;
@@ -69315,12 +70615,12 @@ export type UpdateOrderRequest = {
 };
 
 export type UpdateOrderResponse = {
+  status: string;
   id: string;
+  platform: string;
   createdAt: string;
   updatedAt: string;
   userId: string;
-  platform: string;
-  status: string;
   notes?: string | null;
   storefrontId?: string | null;
   source?: string | null;
@@ -69502,7 +70802,7 @@ export type UpdatePolicyPresetApplicationRequest = {
 export type UpdatePolicyPresetApplicationRequestApplications = {
   platform: string;
   /** push = "Use this policy"; marketplace = "Use the marketplace's own setting"; off = pricing not applied. */
-  mode: "push" | "off" | "marketplace";
+  mode: "marketplace" | "push" | "off";
   /** Cookie-track account slot; null with no connectionId = every account on the platform. */
   accountSlot?: number | null;
   /** API-track account (platform_connections id). */
@@ -69516,7 +70816,7 @@ export type UpdatePolicyPresetApplicationRequestApplications = {
 
 export type UpdatePolicyPresetApplicationResponse = {
   preset: ListPolicyPresetsItem;
-  kind: "shipping" | "pricing" | "return" | "payment";
+  kind: "shipping" | "return" | "payment" | "pricing";
   listingCount: number;
   applications: GetPolicyPresetResponseApplications[];
   history: GetPolicyPresetResponseHistory[];
@@ -69526,6 +70826,16 @@ export type UpdatePolicyPresetRequest = {
   name?: string;
   policy?: { [key: string]: unknown };
   isDefault?: boolean;
+};
+
+export type UpdatePriceAlertRuleRequest = {
+  kind?: "price_at_or_below" | "price_at_or_above" | "drop_pct" | "back_in_stock" | "out_of_stock" | "profit_at_or_above";
+  series?: "retail" | "resale_active" | "resale_sold";
+  thresholdCents?: number | null;
+  thresholdPct?: number | null;
+  platform?: string | null;
+  rearmMinutes?: number;
+  active?: boolean;
 };
 
 export type UpdatePriceRuleByIdRequest = {
@@ -69557,6 +70867,11 @@ export type UpdatePriceRuleRequest = {
   primaryPlatform?: string | null;
 };
 
+export type UpdatePriceWatchRequest = {
+  targetPriceCents?: number | null;
+  note?: string | null;
+};
+
 export type UpdatePricingSettingRequest = {
   matchOwnPrices?: boolean;
   acceptsLayaway?: boolean;
@@ -69575,7 +70890,7 @@ export type UpdateProductFeedItemRequest = {
   gtin?: string | null;
   mpn?: string | null;
   googleProductCategory?: string | null;
-  condition?: "new" | "refurbished" | "used" | null;
+  condition?: "new" | "used" | "refurbished" | null;
   customLabel0?: string | null;
   customLabel1?: string | null;
   customLabel2?: string | null;
@@ -69632,10 +70947,10 @@ export type UpdateProductionPoResponse = {
 };
 
 export type UpdateProductionPoResponsePo = {
+  status: string;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   notes?: string | null;
   supplierName?: string | null;
   trackingCode?: string | null;
@@ -69694,13 +71009,13 @@ export type UpdateRentalOfferResponse = {
 };
 
 export type UpdateRentalOfferResponseData = {
+  options: { [key: string]: unknown };
   active: boolean;
   createdAt: string;
   updatedAt: string;
   storefrontId?: string | null;
   quantity: number;
   platformListingId: string;
-  options: { [key: string]: unknown };
   sellerUserId: string;
   depositCents: number;
   minDays: number;
@@ -69756,7 +71071,7 @@ export type UpdateReturnRequest = {
   /** Cents the seller keeps from the refund. null clears it. */
   restockingFeeCents?: number | null;
   refundOnReceipt?: boolean;
-  status?: "cancelled" | "requested" | "received" | "damaged" | "inspected" | "in_transit" | "restocked" | "resold";
+  status?: "cancelled" | "requested" | "received" | "inspected" | "damaged" | "in_transit" | "restocked" | "resold";
   reason?: string;
   notes?: string;
   restockedToInventoryItemId?: string | null;
@@ -69768,7 +71083,7 @@ export type UpdateSavedViewRequest = {
   viewMode?: string | null;
   layout?: CreateSavedViewRequestLayout;
   isDefault?: boolean;
-  visibility?: "private" | "store";
+  visibility?: "store" | "private";
   pinned?: boolean;
   sortOrder?: number;
 };
@@ -69789,7 +71104,7 @@ export type UpdateShowroom2RequestOpsItem = {
   filter?: { [key: string]: unknown };
   sort?: { [key: string]: unknown };
   mode?: "replace" | "append";
-  by?: "age" | "title" | "price" | "value";
+  by?: "age" | "value" | "title" | "price";
   dir?: "asc" | "desc";
   fixture?: { [key: string]: unknown };
   patch?: { [key: string]: unknown };
@@ -69882,7 +71197,7 @@ export type UpdateShowroom2ResponseDataPlacements = {
 
 export type UpdateShowroom2ResponseDataRoom = {
   name: string;
-  size: "auto" | "compact" | "standard" | "large" | "flagship";
+  size: "auto" | "standard" | "large" | "compact" | "flagship";
   ceiling: number;
   look: UpdateShowroom2ResponseDataRoomLook;
   props: { [key: string]: unknown }[];
@@ -69903,13 +71218,13 @@ export type UpdateShowroom2ResponseDataRoomLook = {
 };
 
 export type UpdateShowroom2ResponseDataSettings = {
-  visibility: "private" | "unlisted" | "public";
+  visibility: "unlisted" | "private" | "public";
   /** False = holders only (an NFT holder gate set on the room). Setting false needs a gate configured first. */
   openToAll: boolean;
   groupBy: UpdateShowroom2ResponseDataSettingsGroupByItem[];
   sortBy: UpdateShowroom2ResponseDataSettingsSortByItem[];
   /** The owner's default overlay in the 3D room (aging stock, capital held, listing status). */
-  overlay: "status" | "none" | "value" | "aging";
+  overlay: "status" | "value" | "none" | "aging";
   /**
    * Opt-in: stand every live item of the store on its fixtures automatically. Off (the default for a new showroom)
    * = the showroom shows exactly what is pinned. Omitted on a write = unchanged.
@@ -69918,7 +71233,7 @@ export type UpdateShowroom2ResponseDataSettings = {
   hours?: UpdateShowroom2ResponseDataSettingsHours;
 };
 
-export type UpdateShowroom2ResponseDataSettingsGroupByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour";
+export type UpdateShowroom2ResponseDataSettingsGroupByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour";
 
 /** Omitted on a write = unchanged; null = always open. */
 export type UpdateShowroom2ResponseDataSettingsHours = {
@@ -69926,7 +71241,7 @@ export type UpdateShowroom2ResponseDataSettingsHours = {
   windows: { [key: string]: unknown }[];
 } | null;
 
-export type UpdateShowroom2ResponseDataSettingsSortByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour";
+export type UpdateShowroom2ResponseDataSettingsSortByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour";
 
 export type UpdateShowroom2ResponseDataStats = {
   itemCount: number;
@@ -69935,7 +71250,7 @@ export type UpdateShowroom2ResponseDataStats = {
 };
 
 export type UpdateShowroom2ResponseResults = {
-  op: "sort" | "fill" | "move" | "remove" | "place" | "clear" | "add_fixture" | "update_fixture" | "remove_fixture" | "set_room" | "set_settings";
+  op: "move" | "remove" | "sort" | "fill" | "place" | "clear" | "add_fixture" | "update_fixture" | "remove_fixture" | "set_room" | "set_settings";
   changed: boolean;
   /** fill: items pinned; sort: items re-pinned. */
   placed?: number | null;
@@ -69978,7 +71293,7 @@ export type UpdateShowroomRequestPlacements = {
 
 export type UpdateShowroomRequestRoom = {
   name: string;
-  size: "auto" | "compact" | "standard" | "large" | "flagship";
+  size: "auto" | "standard" | "large" | "compact" | "flagship";
   ceiling: number;
   look: UpdateShowroomRequestRoomLook;
   props: GetShowroomResponseDataRoomProps[];
@@ -69999,13 +71314,13 @@ export type UpdateShowroomRequestRoomLook = {
 };
 
 export type UpdateShowroomRequestSettings = {
-  visibility: "private" | "unlisted" | "public";
+  visibility: "unlisted" | "private" | "public";
   /** False = holders only (an NFT holder gate set on the room). Setting false needs a gate configured first. */
   openToAll: boolean;
   groupBy: UpdateShowroomRequestSettingsGroupByItem[];
   sortBy: UpdateShowroomRequestSettingsSortByItem[];
   /** The owner's default overlay in the 3D room (aging stock, capital held, listing status). */
-  overlay: "status" | "none" | "value" | "aging";
+  overlay: "status" | "value" | "none" | "aging";
   /**
    * Opt-in: stand every live item of the store on its fixtures automatically. Off (the default for a new showroom)
    * = the showroom shows exactly what is pinned. Omitted on a write = unchanged.
@@ -70014,9 +71329,9 @@ export type UpdateShowroomRequestSettings = {
   hours?: UpdateShowroom2ResponseDataSettingsHours;
 };
 
-export type UpdateShowroomRequestSettingsGroupByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour";
+export type UpdateShowroomRequestSettingsGroupByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour";
 
-export type UpdateShowroomRequestSettingsSortByItem = "brand" | "label" | "status" | "age" | "condition" | "size" | "title" | "value" | "set" | "year" | "team" | "grade" | "game" | "franchise" | "era" | "genre" | "colour";
+export type UpdateShowroomRequestSettingsSortByItem = "condition" | "age" | "status" | "value" | "brand" | "label" | "title" | "size" | "set" | "year" | "grade" | "game" | "team" | "franchise" | "era" | "genre" | "colour";
 
 export type UpdateShowroomResponse = {
   data: UpdateShowroom2ResponseData;
@@ -70058,7 +71373,7 @@ export type UpdateSourceSyncRequest = {
   autoExportPlatforms?: string[];
 };
 
-export type UpdateSourceSyncRequestSourceOwnedFieldsItem = "brand" | "description" | "images" | "sku" | "quantity" | "tags" | "title" | "price";
+export type UpdateSourceSyncRequestSourceOwnedFieldsItem = "tags" | "description" | "brand" | "images" | "title" | "price" | "sku" | "quantity";
 
 export type UpdateSpatialEmployeeConfigRequest = {
   sceneId: string;
@@ -70237,7 +71552,7 @@ export type UpdateSpatialSceneShopLayoutResponseDataSections = {
 };
 
 export type UpdateSpatialSceneShopLayoutResponseDataShell = {
-  size: "auto" | "compact" | "standard" | "large" | "flagship";
+  size: "auto" | "standard" | "large" | "compact" | "flagship";
   ceiling: number;
 };
 
@@ -70312,7 +71627,7 @@ export type UpdateStallBookingRequest = {
 };
 
 export type UpdateStallBookingRequestAwning = {
-  colour: "yellow" | "blue" | "green" | "pink" | "purple" | "charcoal" | "red" | "orange" | "teal" | "cream";
+  colour: "charcoal" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "purple" | "pink" | "cream";
   pattern: "check" | "stripe" | "solid" | "scallop";
 };
 
@@ -70397,7 +71712,7 @@ export type UpdateStorefrontRequestTheme = {
   accentColor?: string;
   backgroundColor?: string;
   textColor?: string;
-  font?: "system" | "rounded" | "display" | "mono" | "serif";
+  font?: "system" | "display" | "rounded" | "mono" | "serif";
   density?: "compact" | "comfortable" | "spacious";
   buttonStyle?: "square" | "pill" | "rounded";
 } | null;
@@ -70507,7 +71822,7 @@ export type UpdateStorefrontSettingResponseDataStorePoliciesShipping = {
   /** What the store resolves to: preset id / name / level. */
   resolvedPresetId?: string | null;
   resolvedPresetName?: string | null;
-  level: "default" | "override" | "legacy" | "listing" | "store" | "seller_default";
+  level: "store" | "default" | "override" | "legacy" | "listing" | "seller_default";
   body?: { [key: string]: unknown } | null;
 };
 
@@ -70718,9 +72033,9 @@ export type UpdateToolboxAssetRatingMineResponse = {
 };
 
 export type UpdateToolboxAssetRequest = {
-  name?: string;
-  description?: string;
   tags?: string[];
+  description?: string;
+  name?: string;
   priceCents?: number;
   thumbnailUrl?: string | null;
 };
@@ -70936,7 +72251,7 @@ export type UpdateWeb3WalletResponse = {
 };
 
 export type UpdateWebhookRequest = {
-  kind?: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
+  kind?: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   url?: string;
   botToken?: string;
   chatId?: string;
@@ -70955,18 +72270,18 @@ export type UpdateWebhookResponse = {
 };
 
 export type UpdateWebhookResponseWebhook = {
+  url: string;
+  description?: string | null;
   id: string;
+  kind: "json" | "teams" | "telegram" | "discord" | "slack" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   name?: string | null;
   createdAt: string;
-  description?: string | null;
   storefrontId?: string | null;
-  kind: "json" | "teams" | "discord" | "slack" | "telegram" | "google_chat" | "mattermost" | "basecamp" | "zapier";
   enabled: boolean;
   consecutiveFailures: number;
   lastError?: string | null;
   lastErrorAt?: string | null;
   events: string[];
-  url: string;
   oauthAppId?: string | null;
   secretRotatedAt?: string | null;
   lastDeliveryAt?: string | null;
@@ -71377,7 +72692,7 @@ export type UpdateWorldConventionMyBoothResponse = {
 };
 
 export type UpdateWorldConventionStatusRequest = {
-  status: "live" | "cancelled" | "open" | "ended";
+  status: "live" | "open" | "cancelled" | "ended";
 };
 
 export type UpdateWorldConventionStatusResponse = {
@@ -71498,7 +72813,7 @@ export type UpdateWorldExperienceGalleryRequest = {
 };
 
 export type UpdateWorldExperienceGalleryRoleItem = {
-  status: "pending" | "rejected" | "approved";
+  status: "pending" | "approved" | "rejected";
   position: number;
   reviewNote?: string | null;
   bytes: number;
@@ -71889,7 +73204,7 @@ export type UpdateWorldRoomHolderGateResponseGate = {
 export type UpdateWorldSpaceRequest = {
   name?: string;
   about?: string;
-  membership?: "open" | "request" | "invite";
+  membership?: "request" | "open" | "invite";
 };
 
 export type UpdateWorldSpaceResponse = {
@@ -72081,7 +73396,7 @@ export type WorkflowResponseData = {
 };
 
 export type WorkflowResponseDataIssues = {
-  level: "warning" | "error";
+  level: "error" | "warning";
   code: string;
   message: string;
   nodeId?: string | null;
@@ -72103,7 +73418,7 @@ export type WorkflowResponseDataWorkflow = {
   createdAt: string;
   updatedAt: string;
   lastRunAt?: string | null;
-  lastRunStatus?: "cancelled" | "failed" | "queued" | "running" | "waiting" | "succeeded" | null;
+  lastRunStatus?: "running" | "cancelled" | "failed" | "queued" | "waiting" | "succeeded" | null;
   /** Derived for list views: the trigger types and the node types in order. */
   triggerTypes: string[];
   nodeTypes: string[];
@@ -73073,7 +74388,7 @@ export interface ApiOperations {
     path: "/v1/analytics/dashboard";
     pathParams: never;
     query: {
-      range?: "custom" | "7d" | "30d" | "90d" | "1y";
+      range?: "custom" | "7d" | "30d" | "1y" | "90d";
       startDate?: string;
       endDate?: string;
       labels?: string;
@@ -77064,7 +78379,7 @@ export interface ApiOperations {
     query: {
       kind?: "item" | "decor" | "interactive" | "card" | "game";
       format?: "wearable" | "model" | "decor" | "interactive" | "card" | "classic_game" | "card_game";
-      status?: "draft" | "live" | "paused" | "in_review" | "changes_requested" | "rejected" | "retired";
+      status?: "draft" | "live" | "paused" | "rejected" | "in_review" | "changes_requested" | "retired";
       collection?: string;
       q?: string;
     };
@@ -80074,7 +81389,7 @@ export interface ApiOperations {
     pathParams: never;
     query: {
       /** open = pending + approved (default), all, or one status. */
-      status?: "all" | "expired" | "pending" | "cancelled" | "open" | "failed" | "applied" | "rejected" | "approved";
+      status?: "all" | "expired" | "pending" | "open" | "cancelled" | "failed" | "approved" | "rejected" | "applied";
       page?: number;
       pageSize?: number;
     };
@@ -81191,7 +82506,7 @@ export interface ApiOperations {
     path: "/v1/inventory/stock-counts";
     pathParams: never;
     query: {
-      status?: "cancelled" | "open" | "applied" | "reviewing";
+      status?: "open" | "cancelled" | "applied" | "reviewing";
       limit?: number;
     };
     body: never;
@@ -81881,7 +83196,7 @@ export interface ApiOperations {
     query: {
       limit?: number;
       before?: string;
-      source?: "api" | "workflow" | "mcp" | "grid" | "editor" | "bulk_edit" | "ai_improve" | "repricer" | "restore" | "revert";
+      source?: "api" | "workflow" | "mcp" | "editor" | "bulk_edit" | "grid" | "ai_improve" | "repricer" | "restore" | "revert";
     };
     body: never;
     response: ListListingChangeSetsResponse;
@@ -83967,7 +85282,7 @@ export interface ApiOperations {
       q?: string;
       platform?: string;
       status?: "paused" | "running" | "other" | "ended";
-      sort?: "name" | "sales" | "listings" | "platform";
+      sort?: "platform" | "name" | "sales" | "listings";
       /** Attribution window for sales while promoted, in days. */
       days?: number;
       refresh?: "0" | "1" | "true" | "false";
@@ -86253,6 +87568,421 @@ export interface ApiOperations {
     body: CreatePolicyReturnReceivedRequest;
     response: CreatePolicyReturnReceivedResponse;
   };
+  /** Change an alert rule, or switch it off with `active: false`. The whole rule is re-validated. */
+  updatePriceAlertRule: {
+    method: 'PATCH';
+    path: "/v1/price-alert-rules/{ruleId}";
+    pathParams: {
+      ruleId: string;
+    };
+    query: never;
+    body: UpdatePriceAlertRuleRequest;
+    response: ListPriceWatchRulesItem;
+  };
+  /** Delete an alert rule. */
+  deletePriceAlertRule: {
+    method: 'DELETE';
+    path: "/v1/price-alert-rules/{ruleId}";
+    pathParams: {
+      ruleId: string;
+    };
+    query: never;
+    body: never;
+    response: OkResponse;
+  };
+  /** Compare up to 4 products: best-retail series on one shared day axis plus current / lowest / average. */
+  getPriceCompare: {
+    method: 'GET';
+    path: "/v1/price-compare";
+    pathParams: never;
+    query: {
+      /** Comma list of product uuids, at most 4. */
+      ids: string;
+      days?: number;
+    };
+    body: never;
+    response: GetPriceCompareResponse;
+  };
+  /** Deals feed: products whose retail price just dropped against the prior window average. */
+  listPriceDeals: {
+    method: 'GET';
+    path: "/v1/price-deals";
+    pathParams: never;
+    query: {
+      /** Default 10. */
+      minDropPct?: number;
+      minPriceCents?: number;
+      maxPriceCents?: number;
+      /** Text in the title or model. */
+      category?: string;
+      brand?: string;
+      /** Platform id or host, e.g. walmart. */
+      store?: string;
+      inStockOnly?: boolean;
+      sort?: "dropPct" | "dropCents" | "lowestEver" | "newest";
+      window?: "24h" | "7d" | "30d";
+      /** Default 24. */
+      limit?: number;
+      cursor?: string;
+    };
+    body: never;
+    response: ListPriceDealsResponse;
+  };
+  /** Price history of one item: retail, resale asking and resale sold series with stats. */
+  getPriceHistory: {
+    method: 'GET';
+    path: "/v1/price-history";
+    pathParams: never;
+    query: {
+      key?: string;
+      productId?: string;
+      /** 7, 30, 90, 180, 365, 730 or 1095 (all history). Default 90. */
+      days?: number;
+      variant?: string;
+      /** new, open_box, refurb, used, graded or unknown. */
+      condition?: string;
+      /** Comma list: sources,insights,reseller,signals,ownSold. */
+      include?: string;
+      /**
+       * The extension's title/brand FALLBACK: only honoured when `key` resolves to no product and no `productId` is
+       * given. Identifier tokens are extracted from the title (never a title comparison) to find the product.
+       */
+      hintTitle?: string;
+      hintBrand?: string;
+    };
+    body: never;
+    response: GetPriceHistoryResponse;
+  };
+  /** Search and rank brands seen on store list pages. */
+  listPriceHistoryBrands: {
+    method: 'GET';
+    path: "/v1/price-history/brands";
+    pathParams: never;
+    query: {
+      /** Brand name contains (case-insensitive). */
+      q?: string;
+      /** Marketplace id, e.g. amazon or walmart. */
+      source?: string;
+      /** Default products. */
+      sort?: "products" | "avg_price" | "name";
+      /** Default 25. */
+      limit?: number;
+    };
+    body: never;
+    response: ListPriceHistoryBrandsResponse;
+  };
+  /** One brand: products with current price, price distribution, stores, rating, product-count trend. */
+  getPriceHistoryBrand: {
+    method: 'GET';
+    path: "/v1/price-history/brands/{key}";
+    pathParams: {
+      /** Brand key from the brands list (brandKey). */
+      key: string;
+    };
+    query: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source?: string;
+      /** Window in days. Default 90 (list-page rows are kept 90 days). */
+      days?: 30 | 90 | 180 | 365;
+      /** Products returned. Default 30. */
+      limit?: number;
+    };
+    body: never;
+    response: GetPriceHistoryBrandResponse;
+  };
+  /** The category tree per store, with the ranked lists (bestsellers, new_releases, movers) seen per node. */
+  getPriceHistoryCategory: {
+    method: 'GET';
+    path: "/v1/price-history/categories";
+    pathParams: never;
+    query: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source?: string;
+    };
+    body: never;
+    response: GetPriceHistoryCategoryResponse;
+  };
+  /** Latest best-sellers / new-releases / movers snapshot of a category, with position changes. */
+  getPriceHistoryCategoryByKey: {
+    method: 'GET';
+    path: "/v1/price-history/categories/{source}/{key}";
+    pathParams: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source: string;
+      /** Category key (categoryKey). */
+      key: string;
+    };
+    query: {
+      /** Which ranked list. Default bestsellers. */
+      kind?: "bestsellers" | "new_releases" | "movers" | "most_wished";
+    };
+    body: never;
+    response: GetPriceHistoryCategoryByKeyResponse;
+  };
+  /** A product's position history in every best-seller / new-release / movers list it appeared in. */
+  getPriceHistoryCategoryRank: {
+    method: 'GET';
+    path: "/v1/price-history/category-ranks";
+    pathParams: never;
+    query: {
+      /** Crossly price product id. */
+      productId: string;
+      /** Window in days. Default 90 (list-page rows are kept 90 days). */
+      days?: 30 | 90 | 180 | 365;
+    };
+    body: never;
+    response: GetPriceHistoryCategoryRankResponse;
+  };
+  /** Typed price series, metric series and Keepa-style stats for one product. */
+  getPriceHistoryDepth: {
+    method: 'GET';
+    path: "/v1/price-history/depth";
+    pathParams: never;
+    query: {
+      /** Crossly price product id (from price-products / price-deals). */
+      productId: string;
+      /** Window in days (1095 = all). Default 90. */
+      days?: 7 | 30 | 90 | 180 | 365 | 730 | 1095;
+    };
+    body: never;
+    response: GetPriceHistoryDepthResponse;
+  };
+  /** Canonical product facts merged across stores, with the source of each field. */
+  getPriceHistoryFact: {
+    method: 'GET';
+    path: "/v1/price-history/facts";
+    pathParams: never;
+    query: {
+      /** Crossly price product id (from price-products / price-deals). */
+      productId: string;
+    };
+    body: never;
+    response: GetPriceHistoryFactResponse;
+  };
+  /** A listing-ready draft for a barcode, brand + MPN or store product link. */
+  getPriceHistoryFactLookup: {
+    method: 'GET';
+    path: "/v1/price-history/facts/lookup";
+    pathParams: never;
+    query: {
+      /** UPC / EAN / GTIN barcode (8, 12, 13 or 14 digits). */
+      gtin?: string;
+      /** Manufacturer part number. Needs `brand`. */
+      mpn?: string;
+      /** Brand name, only together with `mpn`. */
+      brand?: string;
+      /** An https product page link of a supported store. */
+      url?: string;
+    };
+    body: never;
+    response: GetPriceHistoryFactLookupResponse;
+  };
+  /** Current offers for a product: sellers by condition and fulfilment, buy box flagged. */
+  getPriceHistoryOffer: {
+    method: 'GET';
+    path: "/v1/price-history/offers";
+    pathParams: never;
+    query: {
+      /** Crossly price product id (from price-products / price-deals). */
+      productId: string;
+      /** Include per-offer price history. */
+      history?: boolean;
+    };
+    body: never;
+    response: GetPriceHistoryOfferResponse;
+  };
+  /** A public marketplace seller: name, rating and how many products it offers. */
+  getPriceHistorySeller: {
+    method: 'GET';
+    path: "/v1/price-history/sellers/{source}/{key}";
+    pathParams: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source: string;
+      /** The seller key from an offer (sellerKey). */
+      key: string;
+    };
+    query: never;
+    body: never;
+    response: GetPriceHistorySellerResponse;
+  };
+  /** Where a seller offers products: current price, first and last seen. Paged. */
+  listPriceHistorySellerProducts: {
+    method: 'GET';
+    path: "/v1/price-history/sellers/{source}/{key}/products";
+    pathParams: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source: string;
+      /** The seller key from an offer (sellerKey). */
+      key: string;
+    };
+    query: {
+      /** Default 25. */
+      limit?: number;
+      cursor?: string;
+      /** Hide offers no longer seen. */
+      activeOnly?: boolean;
+    };
+    body: never;
+    response: ListPriceHistorySellerProductsResponse;
+  };
+  /** A seller storefront: latest catalog snapshot, product-count and rating history. */
+  getPriceHistorySellerStorefront: {
+    method: 'GET';
+    path: "/v1/price-history/sellers/{source}/{key}/storefront";
+    pathParams: {
+      /** Marketplace id, e.g. amazon or walmart. */
+      source: string;
+      /** The seller key (sellerKey). */
+      key: string;
+    };
+    query: {
+      /** Products returned. Default 50. */
+      limit?: number;
+    };
+    body: never;
+    response: GetPriceHistorySellerStorefrontResponse;
+  };
+  /** Your price watch lists (up to 20) with the ids of the watches in each. */
+  listPriceLists: {
+    method: 'GET';
+    path: "/v1/price-lists";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListPriceListsResponse;
+  };
+  /** Create a watch list (a named group of your watches). */
+  createPriceList: {
+    method: 'POST';
+    path: "/v1/price-lists";
+    pathParams: never;
+    query: never;
+    body: CreatePriceListRequest;
+    response: ListPriceListsItem;
+  };
+  /** Export your watchlist as CSV: current price, target, 30-day low and more per watch. */
+  getPriceListExport: {
+    method: 'GET';
+    path: "/v1/price-lists/export";
+    pathParams: never;
+    query: {
+      listId?: string;
+    };
+    body: never;
+    response: GetPriceListExportResponse;
+  };
+  /** Export the depth data of your watched products as CSV or NDJSON. */
+  getPriceListExportDepth: {
+    method: 'GET';
+    path: "/v1/price-lists/export-depth";
+    pathParams: never;
+    query: {
+      /** Default csv. */
+      format?: "csv" | "ndjson";
+      /** Export only this list (404 when it is not yours). */
+      listId?: string;
+      /** Window in days. Default 90. */
+      days?: 7 | 30 | 90 | 180 | 365 | 730 | 1095;
+    };
+    body: never;
+    response: GetPriceListExportDepthResponse;
+  };
+  /** Watch many items at once from pasted barcodes, product keys or store links (up to 100). */
+  createPriceListImport: {
+    method: 'POST';
+    path: "/v1/price-lists/import";
+    pathParams: never;
+    query: never;
+    body: CreatePriceListImportRequest;
+    response: CreatePriceListImportResponse;
+  };
+  /** Rename a watch list. */
+  updatePriceList: {
+    method: 'PATCH';
+    path: "/v1/price-lists/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePriceListRequest;
+    response: OkResponse;
+  };
+  /** Delete a watch list (its watches stay watched). */
+  deletePriceList: {
+    method: 'DELETE';
+    path: "/v1/price-lists/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: OkResponse;
+  };
+  /** Put watches in a list. */
+  createPriceListWatch: {
+    method: 'POST';
+    path: "/v1/price-lists/{id}/watches";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePriceListWatchRequest;
+    response: CreatePriceListWatchResponse;
+  };
+  /** Take a watch out of a list. */
+  deletePriceListWatch: {
+    method: 'DELETE';
+    path: "/v1/price-lists/{id}/watches/{watchId}";
+    pathParams: {
+      id: string;
+      watchId: string;
+    };
+    query: never;
+    body: never;
+    response: OkResponse;
+  };
+  /** Open "is this the same item?" suggestions for products on your watchlist, awaiting your decision. */
+  listPriceMatches: {
+    method: 'GET';
+    path: "/v1/price-matches";
+    pathParams: never;
+    query: {
+      /** Default 50. */
+      limit?: number;
+    };
+    body: never;
+    response: ListPriceMatchesResponse;
+  };
+  /** Answer a "same item?" suggestion: confirm merges the two products' histories, reject drops it. */
+  createPriceMatch: {
+    method: 'POST';
+    path: "/v1/price-matches/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: CreatePriceMatchRequest;
+    response: OkResponse;
+  };
+  /** Product finder: search the shared price catalog by title, brand, model or barcode. */
+  listPriceProducts: {
+    method: 'GET';
+    path: "/v1/price-products";
+    pathParams: never;
+    query: {
+      q?: string;
+      brand?: string;
+      minPrice?: number;
+      maxPrice?: number;
+      store?: string;
+      sort?: "relevance" | "priceAsc" | "priceDesc" | "dropPct" | "newest";
+      /** Default 24. */
+      limit?: number;
+      cursor?: string;
+    };
+    body: never;
+    response: ListPriceDealsResponse;
+  };
   /** List the seller's per-channel price rules. */
   listPriceRules: {
     method: 'GET';
@@ -86303,6 +88033,79 @@ export interface ApiOperations {
     query: never;
     body: never;
     response: OkResponse;
+  };
+  /** Price field catalog: what is tracked per store. */
+  listPriceStoreFields: {
+    method: 'GET';
+    path: "/v1/price-store-fields";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: ListPriceStoreFieldsResponse;
+  };
+  /** Your price watchlist (up to 200 items) with the current price, 30-day average, lows and rule count. */
+  listPriceWatches: {
+    method: 'GET';
+    path: "/v1/price-watches";
+    pathParams: never;
+    query: {
+      sort?: "recent" | "drop";
+    };
+    body: never;
+    response: ListPriceWatchesResponse;
+  };
+  /** Watch an item: track its price and optionally set a target price and a note. */
+  createPriceWatch: {
+    method: 'POST';
+    path: "/v1/price-watches";
+    pathParams: never;
+    query: never;
+    body: CreatePriceWatchRequest;
+    response: CreatePriceWatchResponse;
+  };
+  /** Change a watch's target price and/or note (null clears one). */
+  updatePriceWatch: {
+    method: 'PATCH';
+    path: "/v1/price-watches/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: UpdatePriceWatchRequest;
+    response: OkResponse;
+  };
+  /** Stop watching an item. Its alert rules go with it; the price history itself stays. */
+  deletePriceWatch: {
+    method: 'DELETE';
+    path: "/v1/price-watches/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: OkResponse;
+  };
+  /** The alert rules on one of your price watches (up to 5 per watch). */
+  listPriceWatchRules: {
+    method: 'GET';
+    path: "/v1/price-watches/{id}/rules";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: ListPriceWatchRulesResponse;
+  };
+  /** Add an alert rule to a watch (price at or below / above, % drop, back in stock, out of stock, profit). */
+  createPriceWatchRule: {
+    method: 'POST';
+    path: "/v1/price-watches/{id}/rules";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: ListPriceWatchRulesItem;
   };
   /** Selling options: own-price match (Crossly sells your items at your own lower price for the same item on another marketplace; dollar-priced copies only) and layaway (buyers may put items on layaway). Both on by default. */
   getPricingSetting: {
@@ -90206,7 +92009,7 @@ export interface ApiOperations {
       q?: string;
       /** REVIEW_SOURCES, or all. */
       source?: "all" | "ebay" | "etsy" | "crossly";
-      rating?: "all" | "1" | "2" | "3" | "4" | "5";
+      rating?: "5" | "1" | "3" | "2" | "4" | "all";
       /** needs = no reply yet; replied = has one. */
       reply?: "all" | "replied" | "needs";
       /** shown = on the showcase; hidden = taken off it; featured = pinned. */
@@ -91650,7 +93453,7 @@ export interface ApiOperations {
     query: {
       store?: string;
       status?: "all" | "expired" | "pending" | "accepted" | "revoked";
-      sort?: "email" | "expires" | "newest" | "oldest";
+      sort?: "expires" | "email" | "newest" | "oldest";
       q?: string;
       page?: number;
       pageSize?: number;
@@ -91888,7 +93691,7 @@ export interface ApiOperations {
       q?: string;
       kind?: "image" | "model" | "script" | "package" | "sound" | "animation" | "plugin";
       price?: "free" | "all" | "paid";
-      sort?: "price" | "new" | "top_rated" | "popular";
+      sort?: "new" | "price" | "top_rated" | "popular";
       minRating?: number;
       cursor?: string;
       limit?: number;
@@ -93736,7 +95539,7 @@ export interface ApiOperations {
     path: "/v1/vault-markets/grading/orders";
     pathParams: never;
     query: {
-      status?: "draft" | "grading" | "cancelled" | "paid" | "received" | "graded" | "returned" | "shipped_to_grader";
+      status?: "graded" | "draft" | "grading" | "cancelled" | "paid" | "received" | "returned" | "shipped_to_grader";
       active?: "0" | "1" | "true" | "false";
       grader?: string;
       tier?: string;
@@ -99256,7 +101059,7 @@ export interface ApiOperations {
       chain?: "ethereum" | "base" | "polygon" | "arbitrum" | "optimism" | "solana";
       category?: "pfps" | "art" | "gaming" | "memberships" | "music" | "photography" | "sports-collectibles" | "physical-collectibles" | "virtual-worlds" | "domains";
       q?: string;
-      sort?: "name" | "new" | "hot" | "floor" | "volume";
+      sort?: "new" | "name" | "hot" | "floor" | "volume";
       listed?: boolean;
       verified?: boolean;
       /** Floor range in the chosen chain's native coin, e.g. 0.5 (ETH); ignored without a chain. */
@@ -100968,7 +102771,7 @@ export interface ApiOperations {
     path: "/v1/wholesale/invoices";
     pathParams: never;
     query: {
-      status?: "partial" | "open" | "void" | "paid" | "written_off" | "overdue" | "unpaid";
+      status?: "partial" | "void" | "open" | "paid" | "overdue" | "written_off" | "unpaid";
       buyerUserId?: string;
       limit?: number;
     };
@@ -106697,7 +108500,7 @@ export interface ApiOperations {
     query: {
       since?: number;
       serverId?: string;
-      level?: "info" | "error" | "warn";
+      level?: "error" | "warn" | "info";
       scope?: "all" | "test";
       limit?: number;
     };
@@ -107395,7 +109198,7 @@ export interface ApiOperations {
     pathParams: never;
     query: {
       q?: string;
-      status?: "active" | "all" | "draft" | "archived" | "private" | "unlisted" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
+      status?: "active" | "all" | "draft" | "archived" | "unlisted" | "private" | "public" | "in_review" | "changes_requested" | "friends" | "deleted";
       engine?: "all" | "world" | "classic";
       genre?: string;
       template?: string;
@@ -109321,11 +111124,47 @@ export interface ApiRoutes {
   "POST /v1/policy-presets/{id}/duplicate": ApiOperations["createPolicyPresetDuplicate"];
   "GET /v1/policy-returns": ApiOperations["listPolicyReturns"];
   "POST /v1/policy-returns/{id}/received": ApiOperations["createPolicyReturnReceived"];
+  "PATCH /v1/price-alert-rules/{ruleId}": ApiOperations["updatePriceAlertRule"];
+  "DELETE /v1/price-alert-rules/{ruleId}": ApiOperations["deletePriceAlertRule"];
+  "GET /v1/price-compare": ApiOperations["getPriceCompare"];
+  "GET /v1/price-deals": ApiOperations["listPriceDeals"];
+  "GET /v1/price-history": ApiOperations["getPriceHistory"];
+  "GET /v1/price-history/brands": ApiOperations["listPriceHistoryBrands"];
+  "GET /v1/price-history/brands/{key}": ApiOperations["getPriceHistoryBrand"];
+  "GET /v1/price-history/categories": ApiOperations["getPriceHistoryCategory"];
+  "GET /v1/price-history/categories/{source}/{key}": ApiOperations["getPriceHistoryCategoryByKey"];
+  "GET /v1/price-history/category-ranks": ApiOperations["getPriceHistoryCategoryRank"];
+  "GET /v1/price-history/depth": ApiOperations["getPriceHistoryDepth"];
+  "GET /v1/price-history/facts": ApiOperations["getPriceHistoryFact"];
+  "GET /v1/price-history/facts/lookup": ApiOperations["getPriceHistoryFactLookup"];
+  "GET /v1/price-history/offers": ApiOperations["getPriceHistoryOffer"];
+  "GET /v1/price-history/sellers/{source}/{key}": ApiOperations["getPriceHistorySeller"];
+  "GET /v1/price-history/sellers/{source}/{key}/products": ApiOperations["listPriceHistorySellerProducts"];
+  "GET /v1/price-history/sellers/{source}/{key}/storefront": ApiOperations["getPriceHistorySellerStorefront"];
+  "GET /v1/price-lists": ApiOperations["listPriceLists"];
+  "POST /v1/price-lists": ApiOperations["createPriceList"];
+  "GET /v1/price-lists/export": ApiOperations["getPriceListExport"];
+  "GET /v1/price-lists/export-depth": ApiOperations["getPriceListExportDepth"];
+  "POST /v1/price-lists/import": ApiOperations["createPriceListImport"];
+  "PATCH /v1/price-lists/{id}": ApiOperations["updatePriceList"];
+  "DELETE /v1/price-lists/{id}": ApiOperations["deletePriceList"];
+  "POST /v1/price-lists/{id}/watches": ApiOperations["createPriceListWatch"];
+  "DELETE /v1/price-lists/{id}/watches/{watchId}": ApiOperations["deletePriceListWatch"];
+  "GET /v1/price-matches": ApiOperations["listPriceMatches"];
+  "POST /v1/price-matches/{id}": ApiOperations["createPriceMatch"];
+  "GET /v1/price-products": ApiOperations["listPriceProducts"];
   "GET /v1/price-rules": ApiOperations["listPriceRules"];
   "PUT /v1/price-rules": ApiOperations["updatePriceRule"];
   "POST /v1/price-rules/preview": ApiOperations["createPriceRulePreview"];
   "PATCH /v1/price-rules/{id}": ApiOperations["updatePriceRuleById"];
   "DELETE /v1/price-rules/{id}": ApiOperations["deletePriceRule"];
+  "GET /v1/price-store-fields": ApiOperations["listPriceStoreFields"];
+  "GET /v1/price-watches": ApiOperations["listPriceWatches"];
+  "POST /v1/price-watches": ApiOperations["createPriceWatch"];
+  "PATCH /v1/price-watches/{id}": ApiOperations["updatePriceWatch"];
+  "DELETE /v1/price-watches/{id}": ApiOperations["deletePriceWatch"];
+  "GET /v1/price-watches/{id}/rules": ApiOperations["listPriceWatchRules"];
+  "POST /v1/price-watches/{id}/rules": ApiOperations["createPriceWatchRule"];
   "GET /v1/pricing/settings": ApiOperations["getPricingSetting"];
   "PUT /v1/pricing/settings": ApiOperations["updatePricingSetting"];
   "GET /v1/pricing/sold-comps": ApiOperations["getPricingSoldComp"];

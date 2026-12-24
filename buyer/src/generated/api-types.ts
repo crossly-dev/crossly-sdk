@@ -78,7 +78,7 @@ export type BuyerCompanyResponseDataMembers = {
   userId?: string | null;
   email?: string | null;
   name?: string | null;
-  role: "buyer" | "owner" | "viewer" | "accounts_payable";
+  role: "buyer" | "viewer" | "owner" | "accounts_payable";
   approvalLimitCents?: number | null;
   invited: boolean;
   joinedAt?: string | null;
@@ -86,7 +86,7 @@ export type BuyerCompanyResponseDataMembers = {
 
 export type BuyerCompanyResponseDataYou = {
   memberId: string;
-  role: "buyer" | "owner" | "viewer" | "accounts_payable";
+  role: "buyer" | "viewer" | "owner" | "accounts_payable";
   approvalLimitCents?: number | null;
 };
 
@@ -476,7 +476,7 @@ export type BuyerWholesaleOrderSheetResponseDataLines = {
   flags: BuyerWholesaleOrderSheetResponseDataLinesFlagsItem[];
 };
 
-export type BuyerWholesaleOrderSheetResponseDataLinesFlagsItem = "unavailable" | "out_of_stock" | "short_stock" | "price_hidden" | "needs_option";
+export type BuyerWholesaleOrderSheetResponseDataLinesFlagsItem = "out_of_stock" | "unavailable" | "short_stock" | "price_hidden" | "needs_option";
 
 export type BuyerWholesaleOrderSheetResponseDataLinesTerms = {
   moq: number;
@@ -680,7 +680,7 @@ export type CreateBuyerAgentSessionActResponseQuoteLayaway = {
 } | null;
 
 export type CreateBuyerAgentSessionActResponseQuotePriceCheck = {
-  verdict: "good" | "fair" | "high" | "great";
+  verdict: "great" | "fair" | "high" | "good";
   medianCents: number;
   lowCents: number;
   highCents: number;
@@ -1074,7 +1074,7 @@ export type CreateBuyerCatalogListingRentalQuoteResponse = {
 };
 
 export type CreateBuyerCatalogListingRentalQuoteResponseData = {
-  fulfilment: "ship" | "pickup";
+  fulfilment: "pickup" | "ship";
   shippingCents?: number | null;
   totalCents?: number | null;
   needsApproval: boolean;
@@ -1131,7 +1131,7 @@ export type CreateBuyerCatalogListingRentalRequest = {
   addressId?: string;
   /** 1129: buy the deposit down with the seller's damage waiver. */
   damageWaiver?: boolean;
-  fulfilment?: "ship" | "pickup";
+  fulfilment?: "pickup" | "ship";
   /** A discount code (track D validates it against the `rentals` scope). */
   code?: string | null;
 };
@@ -1186,13 +1186,13 @@ export type CreateBuyerCatalogListingVideoRequestResponse = {
 };
 
 export type CreateBuyerCatalogListingVideoRequestResponseData = {
+  status: string;
+  note?: string | null;
   id: string;
   createdAt: string;
-  status: string;
   videoUrl?: string | null;
   platformListingId: string;
   buyerUserId: string;
-  note?: string | null;
   sellerUserId: string;
   answeredAt?: string | null;
   sellerNote?: string | null;
@@ -1306,11 +1306,11 @@ export type CreateBuyerCompanyApprovalResponse = {
 };
 
 export type CreateBuyerCompanyApprovalResponseData = {
+  status: string;
+  note?: string | null;
   id: string;
   createdAt: string;
   expiresAt?: string | null;
-  status: string;
-  note?: string | null;
   amountCents: number;
   sellerUserId: string;
   poReference?: string | null;
@@ -1712,11 +1712,11 @@ export type CreateBuyerLockonConfirmResponseHudFacts = {
   label: string;
   value: string;
   /** `good` is a saving or a strong signal; `warn` is a reason to hesitate. */
-  tone?: "neutral" | "warn" | "good" | null;
+  tone?: "warn" | "neutral" | "good" | null;
 };
 
 export type CreateBuyerLockonConfirmResponseIdentifier = {
-  ns: "discogs" | "tcgplayer" | "gtin" | "style_code" | "lego_set" | "asin";
+  ns: "gtin" | "style_code" | "lego_set" | "tcgplayer" | "discogs" | "asin";
   value: string;
 } | null;
 
@@ -1801,7 +1801,7 @@ export type CreateBuyerMarketBidResponseData = {
 
 export type CreateBuyerMonitorRequest = {
   name: string;
-  kind: "new_listing" | "price_drop" | "back_in_stock";
+  kind: "back_in_stock" | "new_listing" | "price_drop";
   query?: CreateBuyerMonitorRequestQuery;
   delivery?: "webhook" | "poll";
   webhookUrl?: string;
@@ -1978,13 +1978,13 @@ export type CreateBuyerRegistryResponse = {
 };
 
 export type CreateBuyerRegistryResponseData = {
+  message?: string | null;
   id: string;
+  kind: string;
   createdAt: string;
   updatedAt: string;
   ownerUserId: string;
-  kind: string;
   token: string;
-  message?: string | null;
   wishlistId: string;
   eventDate?: string | null;
   shipAddressId?: string | null;
@@ -2218,12 +2218,12 @@ export type CreateBuyerWholesaleFreightRequestResponse = {
 };
 
 export type CreateBuyerWholesaleFreightRequestResponseData = {
+  status: string;
+  note?: string | null;
   id: string;
   createdAt: string;
   updatedAt: string;
-  status: string;
   buyerUserId: string;
-  note?: string | null;
   sellerUserId: string;
   lines: CreateBuyerWholesaleFreightRequestResponseDataLines[];
   shipTo?: { [key: string]: unknown } | null;
@@ -2291,7 +2291,7 @@ export type CreateBuyerWholesaleUploadValidateResponseDataLines = {
   fileLines: number[];
 };
 
-export type CreateBuyerWholesaleUploadValidateResponseDataLinesFlagsItem = "unavailable" | "out_of_stock" | "short_stock" | "price_hidden" | "needs_option";
+export type CreateBuyerWholesaleUploadValidateResponseDataLinesFlagsItem = "out_of_stock" | "unavailable" | "short_stock" | "price_hidden" | "needs_option";
 
 export type CreateBuyerWholesaleUploadValidateResponseDataUnmatched = {
   line: number;
@@ -2664,7 +2664,7 @@ export type GetBuyerCatalogListingPriceResponseDataLowestAnywhere = {
 } | null;
 
 export type GetBuyerCatalogListingPriceResponseDataPriceCheck = {
-  verdict: "good" | "fair" | "high" | "great";
+  verdict: "great" | "fair" | "high" | "good";
   medianCents: number;
   lowCents: number;
   highCents: number;
@@ -4607,7 +4607,7 @@ export type GetBuyerVaultMarketPredictionEventResponse = {
   eventId: string;
   expiryDay: string;
   seriesCode: string;
-  unit: "cents" | "points";
+  unit: "points" | "cents";
   venue: "self" | "partner" | "paper";
   playMoney: boolean;
   bucketSet: boolean;
@@ -5058,7 +5058,7 @@ export type GetBuyerVaultMarketShareSeryPerkResponseViewingDays = {
   capacity: number;
   guestsAllowed: number;
   placesLeft: number;
-  status: "cancelled" | "open" | "closed";
+  status: "open" | "cancelled" | "closed";
   note?: string | null;
   myBooking?: GetBuyerVaultMarketShareSeryPerkResponseViewingDaysMyBooking;
 };
@@ -5242,7 +5242,7 @@ export type GetBuyerVaultMarketShareSeryResponsePerksViewingDays = {
   capacity: number;
   guestsAllowed: number;
   placesLeft: number;
-  status: "cancelled" | "open" | "closed";
+  status: "open" | "cancelled" | "closed";
   note?: string | null;
   myBooking?: { [key: string]: unknown } | null;
 };
@@ -6319,7 +6319,7 @@ export type ListBuyerMonitorsItem = {
   webhookSecret?: string | null;
   id: string;
   name: string;
-  kind: "new_listing" | "price_drop" | "back_in_stock";
+  kind: "back_in_stock" | "new_listing" | "price_drop";
   delivery: "webhook" | "poll";
   webhookUrl?: string | null;
 };
@@ -7109,7 +7109,7 @@ export type ListBuyerVaultMarketPredictionMarketsItem = {
   strike?: number | null;
   strikeLow?: number | null;
   strikeHigh?: number | null;
-  unit: "cents" | "points";
+  unit: "points" | "cents";
   strikeLabel?: string | null;
   eventId: string;
   seriesId: string;
@@ -7540,7 +7540,7 @@ export type ListBuyerWishlistsResponse = {
 
 /** A barcode the client decoded on-device. The fast, free, exact path. */
 export type NsValue = {
-  ns: "discogs" | "tcgplayer" | "gtin" | "style_code" | "lego_set" | "asin";
+  ns: "gtin" | "style_code" | "lego_set" | "tcgplayer" | "discogs" | "asin";
   value: string;
 };
 
@@ -7829,7 +7829,7 @@ export interface ApiOperations {
        * caller enumerate every namespace we hold — a map of the catalogue's
        * provenance. Reusing the same list here keeps the two from drifting.
        */
-      ns: "discogs" | "tcgplayer" | "gtin" | "style_code" | "lego_set" | "asin";
+      ns: "gtin" | "style_code" | "lego_set" | "tcgplayer" | "discogs" | "asin";
       value: string;
       /** What the buyer is looking at, so "cheaper" means cheaper than THAT. */
       pagePriceCents?: number;

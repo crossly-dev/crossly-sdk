@@ -27,6 +27,15 @@ export type {
   BusinessVerification,
 } from './resources/branding.js';
 export type {
+  BuyerPrebook,
+  BuyerTradeDrop,
+  PrebookReservation,
+  PrebookStatus,
+  TradeDropAudience,
+  TradeDropKind,
+  TradeDropListing,
+} from './resources/buyer/trade-drops.js';
+export type {
   CanonicalCategory,
   CanonicalCategoryDetail,
   CategoryAspect,
@@ -102,13 +111,13 @@ export type {
   PostalLookup,
   UsGroup,
 } from './resources/geo-types.js';
-export type { ListingRowPrice, ListingRowPricing } from './resources/listing-pricing.js';
 export {
-  LISTINGS_SORT_FIELDS,
   type ListingRowAge,
+  LISTINGS_SORT_FIELDS,
   type ListingsListParams,
   type ListingsSortField,
 } from './resources/listing-list.js';
+export type { ListingRowPrice, ListingRowPricing } from './resources/listing-pricing.js';
 export type {
   LookbookAudience,
   LookbookCampaignCreate,
@@ -126,38 +135,21 @@ export { PolicyManagementResource } from './resources/policy-presets.js';
 export type {
   AdCampaignCreate,
   AdCampaignListingInput,
-  AdCampaignStatus,
   AdCampaignReportRow,
+  AdCampaignStatus,
   AdCampaignUpdate,
   AdCatalogReportRow,
+  AdDevice,
+  AdGoal,
   AdKeyword,
   AdKpis,
   AdPlacement,
   AdRange,
-  AdDevice,
-  AdGoal,
   AdsAutoTopUp,
   AdsHistoryKind,
   AdsReport,
   AdsSettingsUpdate,
 } from './resources/sponsored-ads.js';
-export type {
-  TradeDrop,
-  TradeDropCreate,
-  TradeDropReservation,
-  TradeDropReservationTotals,
-  TradeDropUpdate,
-  WholesaleReserve,
-} from './resources/wholesale.js';
-export type {
-  BuyerPrebook,
-  BuyerTradeDrop,
-  PrebookReservation,
-  PrebookStatus,
-  TradeDropAudience,
-  TradeDropKind,
-  TradeDropListing,
-} from './resources/buyer/trade-drops.js';
 export type {
   StorefrontDesign,
   StorefrontDesignUpdate,
@@ -192,55 +184,27 @@ export type {
   StorefrontTeamGrantInput,
   StorefrontTeamRevokeInput,
 } from './resources/storefronts.js';
+export type {
+  TradeDrop,
+  TradeDropCreate,
+  TradeDropReservation,
+  TradeDropReservationTotals,
+  TradeDropUpdate,
+  WholesaleReserve,
+} from './resources/wholesale.js';
 export type { JsonObject, Paginated, PaginationParams, Platform } from './types.js';
 // Analytics + Books payload mirrors (docs/ANALYTICS-API.md).
 export type {
-  AnalyticsInsight,
-  AnalyticsPage,
-  AnalyticsPeriod,
-  AnalyticsQueryParams,
-  BooksLine,
-  BooksPayload,
-  BooksPeriod,
-  BooksQueryParams,
-  CompareColumn,
-  ComparePayload,
-  CompareParams,
-  CreateExperimentInput,
-  DataEnvelope,
-  DataHealth,
-  Delta,
-  DeltaState,
-  ExpenseInput,
-  ExperimentArmResult,
-  ExperimentDetail,
-  ExperimentField,
-  ExperimentKind,
-  ExperimentMetric,
-  ExperimentListRow,
-  ExperimentSummary,
-  Form1099kInput,
-  InventoryAnalyticsParams,
-  InventoryAnalyticsPayload,
-  ItemAnalyticsPayload,
-  MarketplaceDetailPayload,
-  MarketplaceRow,
-  MarketplacesParams,
-  MarketplacesPayload,
-  MetricValue,
-  OffersParams,
-  OffersPayload,
-  OverviewPayload,
-  PerformanceParams,
-  PerformancePayload,
-  SegmentDetailPayload,
-  SegmentDim,
-  SegmentsParams,
-  SegmentsPayload,
-  SellThroughCohort,
-  StatResult,
-  TaxProfileInput,
-} from './types.js';
+  AnalyticsCompareResponse,
+  AnalyticsInventoryResponse,
+  AnalyticsItemResponse,
+  AnalyticsMarketplaceResponse,
+  AnalyticsMarketplacesResponse,
+  AnalyticsOverviewResponse,
+  AnalyticsPerformanceResponse,
+  AnalyticsSegmentResponse,
+  AnalyticsSegmentsResponse,
+} from './resources/account.js';
 export type {
   ExperimentDeclaration,
   ExperimentDeleted,
@@ -300,27 +264,19 @@ export type {
   ProgramUnit,
 } from './resources/hub-programs.js';
 export type {
-  AnalyticsCompareResponse,
-  AnalyticsInventoryResponse,
-  AnalyticsItemResponse,
-  AnalyticsMarketplaceResponse,
-  AnalyticsMarketplacesResponse,
-  AnalyticsOverviewResponse,
-  AnalyticsPerformanceResponse,
-  AnalyticsSegmentResponse,
-  AnalyticsSegmentsResponse,
-} from './resources/account.js';
-export type { VerifyOptions, WebhookEvent } from './webhooks.js';
-export { verifyWebhook, WebhookVerificationError } from './webhooks.js';
-export { ListingAdsResource } from './resources/listing-ads.js';
-export type {
   CreatePlatformAdCampaign,
   PlatformAdOpResult,
   PlatformAdProgramKind,
   PlatformListingAdStatus,
   UpdatePlatformAdCampaign,
 } from './resources/listing-ads.js';
-export { MarketplaceAdsResource } from './resources/marketplace-ads.js';
+export { ListingAdsResource } from './resources/listing-ads.js';
+export {
+  type ListingPublishReadiness,
+  ListingReadinessResource,
+  type PlatformPublishReadiness,
+  type PublishReadinessGap,
+} from './resources/listing-readiness.js';
 export type {
   CreateMarketplaceAdRule,
   MarketplaceAdCampaignRow,
@@ -338,7 +294,13 @@ export type {
   MarketplaceEnrolResult,
   UpdateMarketplaceAdRule,
 } from './resources/marketplace-ads.js';
-export { SellerProfileResource } from './resources/seller-profile.js';
+export { MarketplaceAdsResource } from './resources/marketplace-ads.js';
+export {
+  type MarketplaceFit,
+  type MarketplaceFitInput,
+  MarketplaceFitResource,
+  type MarketplaceFitRow,
+} from './resources/marketplace-fit.js';
 export type {
   MilestoneCelebrateInput,
   MilestoneCelebration,
@@ -353,38 +315,57 @@ export type {
   ProfileTimeframe,
   SellerProfileState,
 } from './resources/seller-profile.js';
-export {
-  type ListingPublishReadiness,
-  ListingReadinessResource,
-  type PlatformPublishReadiness,
-  type PublishReadinessGap,
-} from './resources/listing-readiness.js';
-export {
-  type MarketplaceFit,
-  type MarketplaceFitInput,
-  MarketplaceFitResource,
-  type MarketplaceFitRow,
-} from './resources/marketplace-fit.js';
+export { SellerProfileResource } from './resources/seller-profile.js';
+export type {
+  AnalyticsInsight,
+  AnalyticsPage,
+  AnalyticsPeriod,
+  AnalyticsQueryParams,
+  BooksLine,
+  BooksPayload,
+  BooksPeriod,
+  BooksQueryParams,
+  CompareColumn,
+  CompareParams,
+  ComparePayload,
+  CreateExperimentInput,
+  DataEnvelope,
+  DataHealth,
+  Delta,
+  DeltaState,
+  ExpenseInput,
+  ExperimentArmResult,
+  ExperimentDetail,
+  ExperimentField,
+  ExperimentKind,
+  ExperimentListRow,
+  ExperimentMetric,
+  ExperimentSummary,
+  Form1099kInput,
+  InventoryAnalyticsParams,
+  InventoryAnalyticsPayload,
+  ItemAnalyticsPayload,
+  MarketplaceDetailPayload,
+  MarketplaceRow,
+  MarketplacesParams,
+  MarketplacesPayload,
+  MetricValue,
+  OffersParams,
+  OffersPayload,
+  OverviewPayload,
+  PerformanceParams,
+  PerformancePayload,
+  SegmentDetailPayload,
+  SegmentDim,
+  SegmentsParams,
+  SegmentsPayload,
+  SellThroughCohort,
+  StatResult,
+  TaxProfileInput,
+} from './types.js';
+export type { VerifyOptions, WebhookEvent } from './webhooks.js';
+export { verifyWebhook, WebhookVerificationError } from './webhooks.js';
 // The Crossly Slack app (Settings › Integrations › Slack).
-export type {
-  SlackChannel,
-  SlackInstallation,
-  SlackNotifyKey,
-  SlackNotifySettings,
-  SlackSettingsInput,
-  SlackStatus,
-} from './resources/slack-app.js';
-export { SlackAppResource } from './resources/slack-app.js';
-export type {
-  SentryAlertAction,
-  SentryInstallation,
-  SentryIssueLink,
-  SentryLinksQuery,
-  SentryRecordType,
-  SentryStatus,
-} from './resources/sentry.js';
-export { SentryResource } from './resources/sentry.js';
-export { PartnerResource } from './resources/partner.js';
 export type {
   PartnerConnectSession,
   PartnerConnectSessionStatus,
@@ -396,3 +377,77 @@ export type {
   PartnerUsage,
   PartnerWebhook,
 } from './resources/partner.js';
+export { PartnerResource } from './resources/partner.js';
+export type {
+  PriceCompare,
+  PriceCompareProduct,
+  PriceDealRow,
+  PriceDealsList,
+  PriceDealSort,
+  PriceDealsParams,
+  PriceDealWindow,
+  PriceFinderSort,
+  PriceProductsParams,
+  PriceStoreCapabilities,
+  PriceStoreFields,
+  PriceStoreFieldsList,
+} from './resources/price-deals.js';
+export type {
+  PriceDepth,
+  PriceDepthDays,
+  PriceDepthExport,
+  PriceListingDraft,
+  PriceListingLookup,
+  PriceDepthMetricSeries,
+  PriceDepthStats,
+  PriceDepthTypedSeries,
+  PriceFactField,
+  PriceFacts,
+  PriceOffer,
+  PriceOffers,
+  PriceSellerProducts,
+  PriceSellerSummary,
+} from './resources/price-depth.js';
+export type {
+  PriceAlertRule,
+  PriceAlertRuleInput,
+  PriceAlertRuleKind,
+  PriceConditionClass,
+  PriceDayBucket,
+  PriceHistory,
+  PriceHistoryDays,
+  PriceHistoryInclude,
+  PriceHistoryQuery,
+  PriceKind,
+  PriceMatchCandidate,
+  PriceWatch,
+  PriceWatchCreated,
+  PriceWatchInput,
+} from './resources/price-history.js';
+export type {
+  PriceImportInput,
+  PriceImportLineResult,
+  PriceImportReason,
+  PriceImportResult,
+  PriceImportStatus,
+  PriceWatchExport,
+  PriceWatchList,
+} from './resources/price-lists.js';
+export type {
+  SentryAlertAction,
+  SentryInstallation,
+  SentryIssueLink,
+  SentryLinksQuery,
+  SentryRecordType,
+  SentryStatus,
+} from './resources/sentry.js';
+export { SentryResource } from './resources/sentry.js';
+export type {
+  SlackChannel,
+  SlackInstallation,
+  SlackNotifyKey,
+  SlackNotifySettings,
+  SlackSettingsInput,
+  SlackStatus,
+} from './resources/slack-app.js';
+export { SlackAppResource } from './resources/slack-app.js';
