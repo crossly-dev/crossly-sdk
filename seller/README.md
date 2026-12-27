@@ -1,16 +1,32 @@
-# @crossly/sdk
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">@crossly/sdk</h1>
+<p align="center">The official TypeScript SDK for the Crossly seller API: inventory, listings, crossposting, orders and automations.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-sdk.svg" alt="Official Crossly SDK" height="28"></a><br>
+  <a href="https://www.npmjs.com/package/@crossly/sdk"><img src="https://img.shields.io/npm/v/@crossly/sdk" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@crossly/sdk"><img src="https://img.shields.io/npm/dm/@crossly/sdk" alt="npm downloads"></a>
+  <a href="https://github.com/crossly-dev/crossly-sdk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-sdk" alt="License"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/api-sdk">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-Official TypeScript SDK for the [Crossly](https://crossly.net) public API.
-
-List once, sell on 15 marketplaces — Poshmark, eBay, Etsy, Mercari, Depop,
+[Crossly](https://crossly.net): list once, sell on 15 marketplaces - Poshmark, eBay, Etsy, Mercari, Depop,
 Grailed, Vinted, Whatnot, Shopify, Vestiaire, OfferUp, Facebook Marketplace,
 Amazon, Walmart, and counting.
+
+## Quick start
 
 ```bash
 npm install @crossly/sdk
 ```
 
-## Quick start
+Mint a Personal Access Token (see [Authentication](#authentication)), export it as `CROSSLY_PAT`, then:
 
 ```ts
 import { createClient } from '@crossly/sdk';
@@ -112,7 +128,7 @@ issuing refunds, sending offers).
 ```ts
 const key = crypto.randomUUID();
 await crossly.orders.refund(orderId, { amount: 25 }, { idempotencyKey: key });
-// Network blips? Hit it again with the same key — same response, no double-refund.
+// Network blips? Hit it again with the same key - same response, no double-refund.
 await crossly.orders.refund(orderId, { amount: 25 }, { idempotencyKey: key });
 ```
 
@@ -133,7 +149,7 @@ const crossly = createClient({ pat: '...', fetch });
 Before crossposting programmatically, discover what each platform needs:
 
 ```ts
-// One-shot — pick eBay's most likely category from a search phrase,
+// One-shot - pick eBay's most likely category from a search phrase,
 // then return the normalized field schema for that category.
 const preflight = await crossly.taxonomy.preflight('ebay', {
   searchQuery: 'vintage levi 501 denim jacket',
@@ -150,7 +166,7 @@ const aspects = await crossly.taxonomy.aspects('ebay', kids.children[0].id);
 
 ## Bulk actions
 
-Bulk endpoints accept up to 50k UUIDs and return instantly — the bulk
+Bulk endpoints accept up to 50k UUIDs and return instantly - the bulk
 coordinator worker streams the fan-out in the background, addressable by
 the `bulkJobId` in the response:
 
@@ -204,10 +220,26 @@ const recipe = await fetch(
 const { valid, results } = await crossly.automation.validateRecipe(recipe);
 if (!valid) throw new Error('Recipe rejected by catalog');
 
-// Install it — active immediately
+// Install it - active immediately
 await crossly.automation.importRecipes(recipe, { activate: true });
 ```
+
+## Help
+
+Questions or bugs: [support@crossly.net](mailto:support@crossly.net), [crossly.net/contact](https://crossly.net/contact), or open an issue in this repo.
 
 ## License
 
 MIT. Built and maintained by [Crossly](https://crossly.net).
+
+The seller SDK lives in `seller/` of [crossly-dev/crossly-sdk](https://github.com/crossly-dev/crossly-sdk); the shopper API has its own package, [`@crossly/buyer-sdk`](https://www.npmjs.com/package/@crossly/buyer-sdk).
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
