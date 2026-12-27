@@ -1,0 +1,5 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Crossly TypeScript SDK",
+  "description": "Typed TypeScript clients for the Crossly seller and buyer REST APIs (crosslisting, inventory, orders, webhooks). Node, Deno, Bun and browsers."
+}
