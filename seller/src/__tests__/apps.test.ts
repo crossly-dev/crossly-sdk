@@ -3,16 +3,21 @@
  * their own app's revenue-share earnings, the developer's own directory
  * PROFILE + listing toggle, and their stores' apps (spec DV1: mine, mineOne,
  * register, update, setStore). It is on the client, and it offers NO verb that
- * rotates a secret or deletes an app: that stays human-only in Settings › API
- * & developers.
+ * rotates a secret or deletes an app: that stays human-only in Settings › API & developers › OAuth apps.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { AppsResource, createClient } from '../index.js';
+
 import type { HttpClient } from '../client.js';
+import { AppsResource, createClient } from '../index.js';
 
 function makeSpy() {
   const calls: Array<{ method: string; path: string; query?: unknown }> = [];
-  const http = { request: vi.fn(async (opts) => { calls.push(opts); return {} as unknown; }) } as unknown as HttpClient;
+  const http = {
+    request: vi.fn(async (opts) => {
+      calls.push(opts);
+      return {} as unknown;
+    }),
+  } as unknown as HttpClient;
   return { http, calls };
 }
 

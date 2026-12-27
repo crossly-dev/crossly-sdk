@@ -57,7 +57,7 @@ const sales = await crossly.sales.list({ limit: 10 });
 ## Authentication
 
 Every request uses a Personal Access Token. Mint one at
-**[Settings → Personal Access Tokens](https://crossly.net/settings)**
+**[Settings → API & developers → Personal access tokens](https://crossly.net/settings/api/tokens)**
 in the Crossly web app, scope it to what your integration needs, and pass it
 to `createClient`. Tokens start with `crossly_pat_`.
 

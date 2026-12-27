@@ -235,7 +235,7 @@ export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncC
   accounts: AccountsResource;
   membership: MembershipResource;
   connectedApps: ConnectedAppsResource;
-  /** Public developer-app directory (list/get) + your app's rev-share earnings (earnings, apps:read). READ only — create/edit/secret stays human-only in Settings → Developers. */ apps: AppsResource;
+  /** Public developer-app directory (list/get) + your app's rev-share earnings (earnings, apps:read). READ only — create/edit/secret stays human-only in Settings → API & developers → OAuth apps. */ apps: AppsResource;
   automation: AutomationResource;
   workflows: WorkflowsResource;
   notifications: NotificationsResource;
