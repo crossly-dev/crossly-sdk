@@ -6,18 +6,12 @@ import type { HttpClient, IdempotencyOpts, StoreOpts } from './_shared.js';
 // marketplace per day (plus an Expense for the fees and labels, Refund Receipts and fee-refund Deposits, and an
 // optional COGS Journal Entry), against a clearing account the payouts are matched against. One company per store:
 // every call takes `storefrontId` (X-Storefront-Id), omitted = the default store. Connecting is a browser step: open
-// the `connectUrl()` URL; then review the mapping (`updateSettings`) and `start()`.
+// the `connectUrl()` URL; then review the mapping (`updateSettings`), then `start()`.
 
 export type QuickBooksSyncMode = 'summary' | 'per_order';
 export type QuickBooksClearingMode = 'single' | 'per_marketplace';
 export type QuickBooksAccountRole =
-  | 'sales'
-  | 'shippingIncome'
-  | 'fees'
-  | 'shippingExpense'
-  | 'clearing'
-  | 'cogs'
-  | 'inventoryAsset';
+  'sales' | 'shippingIncome' | 'fees' | 'shippingExpense' | 'clearing' | 'cogs' | 'inventoryAsset';
 export type QuickBooksDocKind = 'sales_receipt' | 'expense' | 'refund_receipt' | 'fee_refund' | 'journal_entry';
 export type QuickBooksDocStatus = 'pending' | 'posted' | 'failed' | 'deleted_in_qbo';
 
@@ -32,6 +26,23 @@ export interface QuickBooksSettings {
   accounts: Partial<Record<QuickBooksAccountRole, { id: string; name: string } | null>>;
   /** Companies outside the US: the tax code every line carries. */
   taxCodeId: string | null;
+  /** Posting is paused: nothing is posted until it is resumed. The connection and the history stay. */
+  paused: boolean;
+  /** Marketplaces (platform ids, e.g. "ebay") whose sales are never posted. */
+  excludedMarketplaces: string[];
+  // What is posted besides the sales themselves (all true by default). Each applies to documents posted from then on:
+  // a document already in QuickBooks keeps the choices it was posted with.
+  /** Marketplace fees (the Expense's fee line). */
+  postFees: boolean;
+  /** Shipping labels (the Expense's label line). */
+  postLabels: boolean;
+  /** Refund Receipts for refunds and cancellations. */
+  postRefunds: boolean;
+  /**
+   * The Deposit for the fee a marketplace gives back on a refund (Crossly's figure from the share
+   * refunded: marketplaces do not report it). Nothing to post while `postRefunds` is false.
+   */
+  postFeeCredits: boolean;
 }
 
 export interface QuickBooksSettingsPatch {
@@ -43,6 +54,18 @@ export interface QuickBooksSettingsPatch {
   /** Role → QuickBooks account id (null clears it). */
   accounts?: Partial<Record<QuickBooksAccountRole, string | null>>;
   taxCodeId?: string | null;
+  /** true pauses posting, false resumes it (the skipped days are posted then). */
+  paused?: boolean;
+  /** Platform ids whose sales are never posted: the full list each time ([] posts every marketplace). */
+  excludedMarketplaces?: string[];
+  /** false stops posting marketplace fees (documents posted from then on). */
+  postFees?: boolean;
+  /** false stops posting shipping labels. */
+  postLabels?: boolean;
+  /** false stops posting Refund Receipts for refunds and cancellations. */
+  postRefunds?: boolean;
+  /** false stops posting the fee a marketplace gives back on a refund. */
+  postFeeCredits?: boolean;
 }
 
 export interface QuickBooksStatus {
@@ -51,7 +74,13 @@ export interface QuickBooksStatus {
   environment: 'sandbox' | 'production';
   status: 'not_connected' | 'setup' | 'active' | 'revoked';
   storefrontId: string | null;
-  company: { realmId: string; name: string | null; country: string | null; homeCurrency: string | null; multiCurrency: boolean } | null;
+  company: {
+    realmId: string;
+    name: string | null;
+    country: string | null;
+    homeCurrency: string | null;
+    multiCurrency: boolean;
+  } | null;
   settings: QuickBooksSettings | null;
   connectedAt: string | null;
   refreshExpiresAt: string | null;
@@ -103,7 +132,11 @@ export class QuickBooksResource {
 
   /** Status: company, settings, last sync, failed and out-of-sync documents, the last error. */
   status(opts: StoreOpts = {}) {
-    return this.http.request<{ data: QuickBooksStatus }>({ method: 'GET', path: '/v1/integrations/quickbooks', storefrontId: opts.storefrontId });
+    return this.http.request<{ data: QuickBooksStatus }>({
+      method: 'GET',
+      path: '/v1/integrations/quickbooks',
+      storefrontId: opts.storefrontId,
+    });
   }
 
   /** Intuit's consent URL to open in a browser. */
@@ -133,7 +166,11 @@ export class QuickBooksResource {
     });
   }
 
-  /** Change the mode, start date, time zone, clearing, COGS, the account mapping or the tax code. */
+  /**
+   * Change the mode, start date, time zone, clearing, COGS, the account mapping or the tax code, pause or resume
+   * posting (`paused`), choose the marketplaces that are not posted (`excludedMarketplaces`), or choose what posts
+   * with the sales (`postFees`, `postLabels`, `postRefunds`, `postFeeCredits`).
+   */
   updateSettings(patch: QuickBooksSettingsPatch, opts: StoreOpts = {}) {
     return this.http.request<{ data: QuickBooksStatus }>({
       method: 'PATCH',
