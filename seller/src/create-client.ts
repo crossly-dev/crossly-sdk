@@ -195,6 +195,7 @@ import { CreatorStudioResource } from './resources/creator-exports.js';
 import { CrmResource } from './resources/crm.js';
 import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
 import { DiscordResource } from './resources/discord.js';
+import { AsanaResource } from './resources/asana.js';
 import { LinearResource } from './resources/linear.js';
 import { ListingAdsResource } from './resources/listing-ads.js';
 import { ListingPhotosResource } from './resources/listing-photos.js';
@@ -232,6 +233,8 @@ export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncC
   storeSetup: StoreSetupResource;
   /** Settings › Integrations › Linear: connection, team picks, filed issues, create an issue from a record. */
   linear: LinearResource;
+  /** Settings › Integrations › Asana: connection, destination picks, event toggles, opt-in switches, linked tasks. */
+  asana: AsanaResource;
   accounts: AccountsResource;
   membership: MembershipResource;
   connectedApps: ConnectedAppsResource;
@@ -547,6 +550,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     hubPrograms: new HubProgramsResource(http),
     storeSetup: new StoreSetupResource(http),
     linear: new LinearResource(http),
+    asana: new AsanaResource(http),
     accounts: new AccountsResource(http),
     membership: new MembershipResource(http),
     connectedApps: new ConnectedAppsResource(http),

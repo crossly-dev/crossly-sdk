@@ -862,7 +862,7 @@ export type CreateAutomationRuleImportRequestOneOfTrigger = {
 };
 
 export type CreateAutomationRuleImportResponse = {
-  created: ListIntegrationQuickbookTaxCodesItem[];
+  created: IdNameItem[];
   errors: CreateAutomationRuleImportResponseErrors[];
 };
 
@@ -19685,6 +19685,11 @@ export type DeleteFundingMemberResponseDataMembers = {
   updatedAt: string;
 };
 
+export type DeleteIntegrationAsanaResponse = {
+  disconnected: boolean;
+  revokedAtAsana: boolean;
+};
+
 export type DeleteIntegrationLinearResponse = {
   disconnected: boolean;
   revokedAtLinear: boolean;
@@ -25438,7 +25443,7 @@ export type GetEventPolicyResponseData = {
   matrix: GetEventPolicyResponseDataMatrix[];
   rules: GetEventPolicyResponseDataRules[];
   platforms: GetEventPolicyResponseDataPlatforms[];
-  apps: ListIntegrationQuickbookTaxCodesItem[];
+  apps: IdNameItem[];
 };
 
 export type GetEventPolicyResponseDataMatrix = {
@@ -26436,6 +26441,57 @@ export type GetInboxSettingResponseSettingsAutoAssignRules = {
   /** A conversation label; null = any. */
   label?: string | null;
   assigneeUserId: string;
+};
+
+export type GetIntegrationAsanaResponse = {
+  settingsUrl: string;
+  configured: boolean;
+  storefrontId: string;
+  connection?: GetIntegrationAsanaResponseConnection;
+  /** The events Crossly can create a task for, for the toggles. */
+  eventRules: GetIntegrationAsanaResponseEventRules[];
+  /** The Redirect URL registered on the Asana app (shown to operators; not secret). */
+  callbackUrl: string;
+};
+
+export type GetIntegrationAsanaResponseConnection = {
+  id: string;
+  status: string;
+  /** The Asana account that connected: tasks and comments appear as this person. */
+  accountName?: string | null;
+  workspace?: IdName;
+  project?: IdName;
+  section?: IdName;
+  events: GetIntegrationAsanaResponseConnectionEvents;
+  /** Opt-in: completing an order task in Asana marks the order shipped in Crossly. */
+  completeMarksShipped: boolean;
+  /** Opt-in: a task added to the project in Asana becomes an unlisted item in Crossly. */
+  tasksCreateDrafts: boolean;
+  /** Whether Asana can reach Crossly for this project (completed tasks, added tasks). */
+  webhookActive: boolean;
+  scopes: string[];
+  openTasks: number;
+  lastTaskAt?: string | null;
+  lastError?: string | null;
+  connectedAt: string;
+  updatedAt: string;
+} | null;
+
+export type GetIntegrationAsanaResponseConnectionEvents = {
+  sold_out: boolean;
+  order_cancelled: boolean;
+  low_stock: boolean;
+  return_requested: boolean;
+  new_order: boolean;
+};
+
+export type GetIntegrationAsanaResponseEventRules = {
+  key: "sold_out" | "order_cancelled" | "low_stock" | "return_requested" | "new_order";
+  label: string;
+  description: string;
+  /** The Crossly events (shared/events/catalog.ts keys) behind it. */
+  events: string[];
+  defaultOn: boolean;
 };
 
 export type GetIntegrationLinearResponse = {
@@ -32420,7 +32476,7 @@ export type GetSourceSyncLocationResponse = {
   /** 'shop' (Lightspeed R-Series), 'outlet' (X-Series) or 'location' (Square): what the seller calls it. */
   label: "location" | "shop" | "outlet";
   selectedId?: string | null;
-  locations: ListIntegrationQuickbookTaxCodesItem[];
+  locations: IdNameItem[];
 };
 
 export type GetSourcingReceiptResponse = {
@@ -48931,6 +48987,11 @@ export type IdName = {
   name: string;
 } | null;
 
+export type IdNameItem = {
+  id: string;
+  name: string;
+};
+
 export type IdResponse = {
   id: string;
 };
@@ -49013,6 +49074,15 @@ export type IntegrationResponse3 = {
 
 export type IntegrationResponse3Data = {
   disconnected: boolean;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type IntegrationResponse4 = {
+  /** The rows. */
+  data: IdNameItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
 };
 
 export type InventoryItemIdReason = {
@@ -50851,7 +50921,7 @@ export type ListConnectionHealthItem = {
   /** Why it ends (CONNECTION_LIFETIMES note), when the platform has a typical lifetime. */
   lifetimeNote?: string | null;
   workflows: ListConnectionHealthItemWorkflows[];
-  rules: ListIntegrationQuickbookTaxCodesItem[];
+  rules: IdNameItem[];
   /** Live listings here whose item is also live elsewhere: a sale elsewhere needs this account to delist them. */
   listingsAtRisk: number;
 };
@@ -53369,6 +53439,30 @@ export type ListInsightByPlatformResponse = {
   meta?: { [key: string]: unknown };
 };
 
+export type ListIntegrationAsanaTasksItem = {
+  id: string;
+  /** An AsanaEventKey, or `task_added` for a task that came from Asana. */
+  eventKey: string;
+  recordType?: string | null;
+  recordId?: string | null;
+  state: string;
+  title: string;
+  asanaTaskId?: string | null;
+  url?: string | null;
+  occurrences: number;
+  createdAt: string;
+  resolvedAt?: string | null;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListIntegrationAsanaTasksResponse = {
+  /** The rows. */
+  data: ListIntegrationAsanaTasksItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
 export type ListIntegrationLinearIssuesItem = {
   id: string;
   eventKey: string;
@@ -53485,20 +53579,6 @@ export type ListIntegrationQuickbookDocsItem = {
 export type ListIntegrationQuickbookDocsResponse = {
   /** The rows. */
   data: ListIntegrationQuickbookDocsItem[];
-  pagination?: Pagination;
-  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
-  meta?: { [key: string]: unknown };
-};
-
-export type ListIntegrationQuickbookTaxCodesItem = {
-  id: string;
-  name: string;
-};
-
-/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
-export type ListIntegrationQuickbookTaxCodesResponse = {
-  /** The rows. */
-  data: ListIntegrationQuickbookTaxCodesItem[];
   pagination?: Pagination;
   /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
   meta?: { [key: string]: unknown };
@@ -56084,13 +56164,7 @@ export type ListOrdersItem = {
    * the partial index is built CONCURRENTLY in 1613.
    */
   assigneeMemberId?: string | null;
-  /**
-   * 1864 — when the order last ENTERED the ship queue (status needs_fulfillment): the insert for an order created
-   * there (the column default), and again whenever a later write moves it back in. The order of
-   * GET /v1/orders?sort=needsFulfillmentAt, which the MCP event crossly.order.needs_shipping reads. Written only
-   * by the orders write choke point (api-orders services/orders/ship-queue-stamp.ts). NULL on rows older than 1864.
-   * created_at cannot serve: it is the marketplace's order date when known, and no status change moves it.
-   */
+  /** 1864: when the order last ENTERED the ship queue (api-orders services/orders/ship-queue-stamp.ts has the rule). */
   needsFulfillmentAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -59417,7 +59491,7 @@ export type ListToolboxMineResponse = {
 
 export type ListToolboxSalesItem = {
   purchaseId: string;
-  asset: ListIntegrationQuickbookTaxCodesItem;
+  asset: IdNameItem;
   grossCents: number;
   netCents: number;
   authorCents: number;
@@ -69884,7 +69958,7 @@ export type UpdateDeviceRequest = {
 };
 
 export type UpdateDeviceResponse = {
-  data: ListIntegrationQuickbookTaxCodesItem;
+  data: IdNameItem;
 };
 
 export type UpdateDeviceSettingRequest = {
@@ -70178,6 +70252,52 @@ export type UpdateInboxSettingRequestAutoAssignRules = {
   id?: string;
   platform?: string | null;
   label?: string | null;
+};
+
+export type UpdateIntegrationAsanaRequest = {
+  /** The workspace the project is picked from (null clears the project and section too). */
+  workspaceId?: string | null;
+  /** The project tasks go to (null stops automatic tasks and removes the webhook). */
+  projectId?: string | null;
+  sectionId?: string | null;
+  events?: UpdateIntegrationAsanaRequestEvents;
+  completeMarksShipped?: boolean;
+  tasksCreateDrafts?: boolean;
+};
+
+export type UpdateIntegrationAsanaRequestEvents = {
+  sold_out?: boolean;
+  order_cancelled?: boolean;
+  low_stock?: boolean;
+  return_requested?: boolean;
+  new_order?: boolean;
+};
+
+export type UpdateIntegrationAsanaResponse = {
+  connection: UpdateIntegrationAsanaResponseConnection;
+};
+
+export type UpdateIntegrationAsanaResponseConnection = {
+  id: string;
+  status: string;
+  /** The Asana account that connected: tasks and comments appear as this person. */
+  accountName?: string | null;
+  workspace?: IdName;
+  project?: IdName;
+  section?: IdName;
+  events: GetIntegrationAsanaResponseConnectionEvents;
+  /** Opt-in: completing an order task in Asana marks the order shipped in Crossly. */
+  completeMarksShipped: boolean;
+  /** Opt-in: a task added to the project in Asana becomes an unlisted item in Crossly. */
+  tasksCreateDrafts: boolean;
+  /** Whether Asana can reach Crossly for this project (completed tasks, added tasks). */
+  webhookActive: boolean;
+  scopes: string[];
+  openTasks: number;
+  lastTaskAt?: string | null;
+  lastError?: string | null;
+  connectedAt: string;
+  updatedAt: string;
 };
 
 export type UpdateIntegrationLinearRequest = {
@@ -81922,6 +82042,78 @@ export interface ApiOperations {
     body: never;
     response: GetIntegrationResponse;
   };
+  /** The store's Asana connection: account, workspace, project, section, event toggles, the two opt-in switches and status (never a token). `configured` is false when this deployment has no Asana app. */
+  getIntegrationAsana: {
+    method: 'GET';
+    path: "/v1/integrations/asana";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetIntegrationAsanaResponse;
+  };
+  /** Set the workspace, the project tasks go to (`projectId`, null stops automatic tasks) and an optional section, which store events create a task (`events`), and the two opt-in switches: `completeMarksShipped` (completing an order task in Asana marks the order shipped) and `tasksCreateDrafts` (a task added in Asana becomes an unlisted item). */
+  updateIntegrationAsana: {
+    method: 'PATCH';
+    path: "/v1/integrations/asana";
+    pathParams: never;
+    query: never;
+    body: UpdateIntegrationAsanaRequest;
+    response: UpdateIntegrationAsanaResponse;
+  };
+  /** Disconnect Asana from the store: its webhook is deleted, the token is revoked at Asana and deleted from Crossly. */
+  deleteIntegrationAsana: {
+    method: 'DELETE';
+    path: "/v1/integrations/asana";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: DeleteIntegrationAsanaResponse;
+  };
+  /** An Asana project's sections, for `sectionId`. */
+  listIntegrationAsanaProjectSections: {
+    method: 'GET';
+    path: "/v1/integrations/asana/projects/{projectId}/sections";
+    pathParams: {
+      projectId: string;
+    };
+    query: never;
+    body: never;
+    response: IntegrationResponse4;
+  };
+  /** Asana tasks linked to the store (newest first): tasks Crossly created for store events, and tasks added in Asana that became items. Filter by `recordType` + `recordId`, or `state`. */
+  listIntegrationAsanaTasks: {
+    method: 'GET';
+    path: "/v1/integrations/asana/tasks";
+    pathParams: never;
+    query: {
+      recordType?: "order" | "inventory_item";
+      recordId?: string;
+      state?: "open" | "resolved";
+      limit?: number;
+    };
+    body: never;
+    response: ListIntegrationAsanaTasksResponse;
+  };
+  /** Workspaces the connected Asana account can see, for `workspaceId`. */
+  listIntegrationAsanaWorkspaces: {
+    method: 'GET';
+    path: "/v1/integrations/asana/workspaces";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: IntegrationResponse4;
+  };
+  /** An Asana workspace's projects that are not archived, for `projectId`. */
+  listIntegrationAsanaWorkspaceProjects: {
+    method: 'GET';
+    path: "/v1/integrations/asana/workspaces/{workspaceId}/projects";
+    pathParams: {
+      workspaceId: string;
+    };
+    query: never;
+    body: never;
+    response: IntegrationResponse4;
+  };
   /** The store's Linear connection: workspace, team, project, labels, event toggles and status (never a token). `configured` is false when this deployment has no Linear app. */
   getIntegrationLinear: {
     method: 'GET';
@@ -82001,7 +82193,7 @@ export interface ApiOperations {
     };
     query: never;
     body: never;
-    response: ListIntegrationQuickbookTaxCodesResponse;
+    response: IntegrationResponse4;
   };
   /** The store's Notion sync: workspace, parent page, the Crossly databases, last sync, rows per database, the last error. */
   getIntegrationNotion: {
@@ -82169,7 +82361,7 @@ export interface ApiOperations {
     pathParams: never;
     query: never;
     body: never;
-    response: ListIntegrationQuickbookTaxCodesResponse;
+    response: IntegrationResponse4;
   };
   /** The store's Sentry integration: configured, install link, linked org and status. */
   getIntegrationSentry: {
@@ -110741,6 +110933,13 @@ export interface ApiRoutes {
   "POST /v1/inbox/{id}/send-offer": ApiOperations["createInboxSendOffer"];
   "GET /v1/insights/by-platform": ApiOperations["listInsightByPlatform"];
   "GET /v1/integrations": ApiOperations["getIntegration"];
+  "GET /v1/integrations/asana": ApiOperations["getIntegrationAsana"];
+  "PATCH /v1/integrations/asana": ApiOperations["updateIntegrationAsana"];
+  "DELETE /v1/integrations/asana": ApiOperations["deleteIntegrationAsana"];
+  "GET /v1/integrations/asana/projects/{projectId}/sections": ApiOperations["listIntegrationAsanaProjectSections"];
+  "GET /v1/integrations/asana/tasks": ApiOperations["listIntegrationAsanaTasks"];
+  "GET /v1/integrations/asana/workspaces": ApiOperations["listIntegrationAsanaWorkspaces"];
+  "GET /v1/integrations/asana/workspaces/{workspaceId}/projects": ApiOperations["listIntegrationAsanaWorkspaceProjects"];
   "GET /v1/integrations/linear": ApiOperations["getIntegrationLinear"];
   "PATCH /v1/integrations/linear": ApiOperations["updateIntegrationLinear"];
   "DELETE /v1/integrations/linear": ApiOperations["deleteIntegrationLinear"];

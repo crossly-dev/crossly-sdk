@@ -634,6 +634,7 @@ export {
   type PrintInventoryLabelsResult,
 } from './resources/inventory-labels.js';
 export * from './resources/linear.js';
+export * from './resources/asana.js';
 export type {
   PhotoCleanupJob,
   PhotoCleanupOp,
