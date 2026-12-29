@@ -227,6 +227,7 @@ export const OPERATIONS = {
   createBulkBatchItem: { method: 'POST', path: "/v1/bulk-batches/{id}/items", pathParams: ["id"], query: [], body: true, args: 'body' },
   createBulkBatchItemBulk: { method: 'POST', path: "/v1/bulk-batches/{id}/items/bulk", pathParams: ["id"], query: [], body: true, args: 'body' },
   createBulkBatchPublish: { method: 'POST', path: "/v1/bulk-batches/{id}/publish", pathParams: ["id"], query: [], body: true, args: 'body' },
+  getBulkJob: { method: 'GET', path: "/v1/bulk-jobs/{id}", pathParams: ["id"], query: [], body: false, args: 'query' },
   listCalendar: { method: 'GET', path: "/v1/calendar", pathParams: [], query: ["from","to","kinds"], body: false, args: 'query' },
   listCatalogMatches: { method: 'GET', path: "/v1/catalog-matches", pathParams: [], query: ["limit","before"], body: false, args: 'query' },
   createCatalogMatchConfirm: { method: 'POST', path: "/v1/catalog-matches/{id}/confirm", pathParams: ["id"], query: [], body: false, args: 'body' },

@@ -4731,7 +4731,7 @@ export type CreateIntegrationQuickbookStartResponseData = {
   /** One sanitized line, never upstream text. */
   lastError?: string | null;
   lastErrorAt?: string | null;
-  /** Documents that failed to post (they retry on the next sync). */
+  /** Documents that failed to post (retried by the next syncs, up to 10 times, then they wait for Post again). */
   failedCount: number;
   /** Documents deleted or voided in QuickBooks after Crossly posted them (out of sync until posted again). */
   outOfSyncCount: number;
@@ -4766,6 +4766,26 @@ export type CreateIntegrationQuickbookStartResponseDataSettings = {
   accounts: CreateIntegrationQuickbookStartResponseDataSettingsAccounts;
   /** Companies outside the US: the tax code every line carries (an exempt / out-of-scope code). Null in the US. */
   taxCodeId?: string | null;
+  /** Posting is paused: nothing is assigned or posted until the seller resumes. The connection and the history stay. */
+  paused: boolean;
+  /**
+   * Marketplaces (platform ids) whose sales are never posted, for a seller whose books already get them another way.
+   * A marketplace taken off this list later is posted from the start date on.
+   */
+  excludedMarketplaces: string[];
+  /**
+   * What is posted besides the sales themselves. Each applies to documents posted from then on: a document already in
+   * QuickBooks keeps the choices it was posted with.
+   *   postFees        marketplace fees (the Expense's fee line)
+   *   postLabels      shipping labels (the Expense's label line)
+   *   postRefunds     Refund Receipts for refunds and cancellations
+   *   postFeeCredits  the Deposit for the fee a marketplace gives back on a refund (Crossly's figure from the
+   *                   share refunded, capped at the fee posted: marketplaces do not report it)
+   */
+  postFees: boolean;
+  postLabels: boolean;
+  postRefunds: boolean;
+  postFeeCredits: boolean;
 } | null;
 
 /** Role → account. Null = not chosen yet (the role's default is made or found on connect). */
@@ -23067,6 +23087,24 @@ export type GetBulkBatchResponseSkus = {
   imageUrl?: string | null;
 };
 
+export type GetBulkJobResponse = {
+  data: GetBulkJobResponseData;
+};
+
+export type GetBulkJobResponseData = {
+  id: string;
+  type: string;
+  status: string;
+  totalItems: number;
+  completedItems: number;
+  failedItems: number;
+  /** The latest item failure, already in seller-readable words (markItemFailed sanitizes it). */
+  lastError?: string | null;
+  createdAt: string;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+};
+
 export type GetCatalogLookupResponse = {
   data: GetCatalogLookupResponseData;
   meta: GetCatalogLookupResponseMeta;
@@ -26480,7 +26518,7 @@ export type GetIntegrationQuickbookResponseData = {
   /** One sanitized line, never upstream text. */
   lastError?: string | null;
   lastErrorAt?: string | null;
-  /** Documents that failed to post (they retry on the next sync). */
+  /** Documents that failed to post (retried by the next syncs, up to 10 times, then they wait for Post again). */
   failedCount: number;
   /** Documents deleted or voided in QuickBooks after Crossly posted them (out of sync until posted again). */
   outOfSyncCount: number;
@@ -26498,6 +26536,26 @@ export type GetIntegrationQuickbookResponseDataSettings = {
   accounts: GetIntegrationQuickbookResponseDataSettingsAccounts;
   /** Companies outside the US: the tax code every line carries (an exempt / out-of-scope code). Null in the US. */
   taxCodeId?: string | null;
+  /** Posting is paused: nothing is assigned or posted until the seller resumes. The connection and the history stay. */
+  paused: boolean;
+  /**
+   * Marketplaces (platform ids) whose sales are never posted, for a seller whose books already get them another way.
+   * A marketplace taken off this list later is posted from the start date on.
+   */
+  excludedMarketplaces: string[];
+  /**
+   * What is posted besides the sales themselves. Each applies to documents posted from then on: a document already in
+   * QuickBooks keeps the choices it was posted with.
+   *   postFees        marketplace fees (the Expense's fee line)
+   *   postLabels      shipping labels (the Expense's label line)
+   *   postRefunds     Refund Receipts for refunds and cancellations
+   *   postFeeCredits  the Deposit for the fee a marketplace gives back on a refund (Crossly's figure from the
+   *                   share refunded, capped at the fee posted: marketplaces do not report it)
+   */
+  postFees: boolean;
+  postLabels: boolean;
+  postRefunds: boolean;
+  postFeeCredits: boolean;
 } | null;
 
 /** Role → account. Null = not chosen yet (the role's default is made or found on connect). */
@@ -26568,6 +26626,8 @@ export type GetIntegrationSlackResponseInstallations = {
   channelId?: string | null;
   channelName?: string | null;
   notify: GetIntegrationSlackResponseInstallationsNotify;
+  /** Workspace members may run the read commands and see the Home summary without connecting an account. */
+  memberCommands: boolean;
   status: "active" | "revoked";
   installedAt: string;
   installedBy?: string | null;
@@ -70119,6 +70179,12 @@ export type UpdateIntegrationQuickbookSettingRequest = {
   postCogs?: boolean;
   accounts?: UpdateIntegrationQuickbookSettingRequestAccounts;
   taxCodeId?: string | null;
+  paused?: boolean;
+  postFees?: boolean;
+  postLabels?: boolean;
+  postRefunds?: boolean;
+  postFeeCredits?: boolean;
+  excludedMarketplaces?: string[];
 };
 
 export type UpdateIntegrationQuickbookSettingRequestAccounts = {
@@ -70134,6 +70200,7 @@ export type UpdateIntegrationQuickbookSettingRequestAccounts = {
 export type UpdateIntegrationSlackRequest = {
   channelId?: string | null;
   notify?: { [key: string]: unknown };
+  memberCommands?: boolean;
 };
 
 export type UpdateIntegrationSlackResponse = {
@@ -76389,6 +76456,17 @@ export interface ApiOperations {
     body: CreateBulkBatchPublishRequest;
     response: CreateBulkBatchPublishResponse;
   };
+  /** Get one bulk job (progress of a bulk action). */
+  getBulkJob: {
+    method: 'GET';
+    path: "/v1/bulk-jobs/{id}";
+    pathParams: {
+      id: string;
+    };
+    query: never;
+    body: never;
+    response: GetBulkJobResponse;
+  };
   /** Your store calendar: scheduled listings, drops, live shows, sales, events, rentals, workflow runs, vacation, tax deadlines and goal period ends. */
   listCalendar: {
     method: 'GET';
@@ -82000,7 +82078,7 @@ export interface ApiOperations {
     body: never;
     response: CreateIntegrationQuickbookDocRepostResponse;
   };
-  /** Change the sync settings: summary or per-order mode, start date, time zone, clearing account mode, COGS posting, the account mapping (role → QuickBooks account id) and the tax code. */
+  /** Change the sync settings: summary or per-order mode, start date, time zone, clearing account mode, COGS posting, the account mapping (role → QuickBooks account id), the tax code, pause, the marketplaces left out, and what is posted (fees, labels, refunds, fee credits). */
   updateIntegrationQuickbookSetting: {
     method: 'PATCH';
     path: "/v1/integrations/quickbooks/settings";
@@ -110063,6 +110141,7 @@ export interface ApiRoutes {
   "POST /v1/bulk-batches/{id}/items": ApiOperations["createBulkBatchItem"];
   "POST /v1/bulk-batches/{id}/items/bulk": ApiOperations["createBulkBatchItemBulk"];
   "POST /v1/bulk-batches/{id}/publish": ApiOperations["createBulkBatchPublish"];
+  "GET /v1/bulk-jobs/{id}": ApiOperations["getBulkJob"];
   "GET /v1/calendar": ApiOperations["listCalendar"];
   "GET /v1/catalog-matches": ApiOperations["listCatalogMatches"];
   "POST /v1/catalog-matches/{id}/confirm": ApiOperations["createCatalogMatchConfirm"];

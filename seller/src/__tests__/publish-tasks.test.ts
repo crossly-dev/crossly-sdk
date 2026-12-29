@@ -28,6 +28,9 @@ describe('PublishTasksResource', () => {
       idempotencyKey: 'idem-1',
     });
     expect(calls[2]).toMatchObject({ method: 'POST', path: '/v1/listings/publish-tasks/task%201/discard' });
+
+    await r.getBulkJob('job 1');
+    expect(calls[3]).toMatchObject({ method: 'GET', path: '/v1/bulk-jobs/job%201' });
   });
 
   it('is on the client as publishTasks', () => {

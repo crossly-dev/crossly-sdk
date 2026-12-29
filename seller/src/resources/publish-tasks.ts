@@ -50,6 +50,18 @@ export class PublishTasksResource {
     });
   }
 
+  /**
+   * Progress of one bulk job: the `bulkJobId` a retry (or any bulk listing action) answered with.
+   * `{ data: { id, type, status, totalItems, completedItems, failedItems, lastError, createdAt, startedAt,
+   * finishedAt } }`; `status` is `queued`, `running`, `completed`, `failed` or `partial`. 404 when it is not yours.
+   */
+  getBulkJob(bulkJobId: string) {
+    return this.http.request<JsonObject>({
+      method: 'GET',
+      path: `/v1/bulk-jobs/${encodeURIComponent(bulkJobId)}`,
+    });
+  }
+
   /** Take a failed task off the queue without sending anything. 409 when it is not failed any more. */
   discard(taskId: string, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
