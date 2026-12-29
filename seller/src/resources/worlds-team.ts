@@ -183,7 +183,11 @@ const e = encodeURIComponent;
 
 /** The realtime co-editing URL for a place (offer subprotocol `crossly-realtime.studio.v1`). */
 export function studioRealtimeUrl(apiBase: string, placeId: string): string {
-  return `${apiBase.replace(/^http/, 'ws').replace(/\/+$/, '')}/api/v1/realtime/studio/${e(placeId)}`;
+  // Trailing slashes are cut with a loop, not /\/+$/: that pattern backtracks quadratically on a long run of
+  // slashes that does not end the string, and apiBase is caller input.
+  let end = apiBase.length;
+  while (end > 0 && apiBase.charCodeAt(end - 1) === 47) end--;
+  return `${apiBase.slice(0, end).replace(/^http/, 'ws')}/api/v1/realtime/studio/${e(placeId)}`;
 }
 
 export class WorldsTeamResource {

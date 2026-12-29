@@ -1,5 +1,11 @@
 # @crossly/sdk
 
+## 0.3.13
+
+_2026-12-29_
+
+- `studioRealtimeUrl` strips trailing slashes from the API base without a backtracking regular expression.
+
 ## 0.3.12
 
 _2026-12-29_
