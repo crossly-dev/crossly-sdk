@@ -8,6 +8,9 @@
   <a href="https://www.npmjs.com/package/@crossly/sdk"><img src="https://img.shields.io/npm/v/@crossly/sdk?label=%40crossly%2Fsdk" alt="npm @crossly/sdk"></a>
   <a href="https://www.npmjs.com/package/@crossly/buyer-sdk"><img src="https://img.shields.io/npm/v/@crossly/buyer-sdk?label=%40crossly%2Fbuyer-sdk" alt="npm @crossly/buyer-sdk"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-sdk" alt="License"></a>
+  <a href="https://github.com/crossly-dev/crossly-sdk/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-sdk/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/crossly-dev/crossly-sdk"><img src="https://api.securityscorecards.dev/projects/github.com/crossly-dev/crossly-sdk/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/18991"><img src="https://www.bestpractices.dev/projects/18991/badge" alt="OpenSSF Best Practices"></a>
 </p>
 <p align="center">
   <a href="https://crossly.net/docs">Docs</a> ·
@@ -71,6 +74,23 @@ Each folder has its own README with setup and examples. Docs: https://crossly.ne
 - **Buyer SDK:** a buyer OAuth token with `buyer:*` scopes (an Atlas access token). A seller Personal Access Token is refused at construction.
 
 Both need Node 18+, a modern browser, Deno or Bun.
+
+## Running the tests
+
+Each package has its own test suite ([Vitest](https://vitest.dev)). From a clone of this repo, with Node 22:
+
+```bash
+cd seller        # or: cd buyer
+npm install
+npm run build
+npm test
+```
+
+The [CI workflow](.github/workflows/ci.yml) runs these steps for every package on each push and pull request, and prints a coverage summary. New features and bug fixes come with tests: see [Contributing](https://github.com/crossly-dev/.github/blob/main/CONTRIBUTING.md#tests).
+
+## Releases
+
+Every version is on the [releases page](https://github.com/crossly-dev/crossly-sdk/releases) with what changed in it, and in each package's changelog ([seller](seller/CHANGELOG.md), [buyer](buyer/CHANGELOG.md)).
 
 ## Links
 
