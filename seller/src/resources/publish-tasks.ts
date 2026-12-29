@@ -14,6 +14,10 @@ export interface PublishTaskListParams {
   platform?: string;
   /** Narrow to one listing. */
   listingId?: string;
+  /** `failedAt` (with `state: 'failed'`): by the time each task failed, newest first. Default: by planning time. */
+  order?: 'createdAt' | 'failedAt';
+  /** With `order: 'failedAt'`: only tasks that failed at or after this ISO 8601 time. */
+  failedSince?: string;
 }
 
 export interface PublishTaskRetryBody {

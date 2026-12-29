@@ -28907,6 +28907,10 @@ export type GetOrderResponse = {
   /** 'exact' (the marketplace's charged fee) | 'estimated'. */
   feeSource?: string | null;
   detailsPending: boolean;
+  /** The title of the listing that sold. null = no listing is linked, or it has no title. */
+  itemTitle?: string | null;
+  /** The first photo of the listing that sold (a URL). null = no listing is linked, or it has no photo. */
+  itemImageUrl?: string | null;
   lineItems: GetOrderResponseLineItems[];
   status: string;
   id: string;
@@ -28984,6 +28988,7 @@ export type GetOrderResponse = {
   buyerEmail?: string | null;
   fulfillmentMethod: string;
   platformConfirmedAt?: string | null;
+  needsFulfillmentAt?: string | null;
   deletedAt?: string | null;
 };
 
@@ -54271,6 +54276,8 @@ export type ListListingPublishTasksItem = {
   failure?: ListListingPublishTasksItemFailure;
   /** The bulk job a retry queued, when this task was retried. */
   retryBulkJobId?: string | null;
+  /** When the task failed (ISO 8601); null when it has not failed, or failed before this was recorded. */
+  failedAt?: string | null;
 };
 
 export type ListListingPublishTasksItemFailure = {
@@ -54279,6 +54286,11 @@ export type ListListingPublishTasksItemFailure = {
   advice?: string | null;
   /** The stored, already-sanitized error text. */
   message: string;
+  /**
+   * Why it failed as one short machine word (shared activity-log failureReasonCode: plan_limit, reconnect_required,
+   * rate_limited, invalid_details, unreachable… or unknown). Safe where the marketplace's own text must not go.
+   */
+  reason?: string | null;
 } | null;
 
 /** What was sent; null when the path did not record it. */
@@ -55563,6 +55575,37 @@ export type ListNotificationIntegrationsResponse = {
   meta?: { [key: string]: unknown };
 };
 
+export type ListOfferReceivedItem = {
+  id: string;
+  /** The marketplace id the offer was made on. */
+  platform: string;
+  /** The Crossly listing it is on; null until the listing is known. */
+  listingId?: string | null;
+  /** The listing's title; null when the listing is not known. */
+  title?: string | null;
+  /** What the buyer offered, in cents. */
+  offerCents: number;
+  /** The seller's counter, in cents, once there is one. */
+  counterCents?: number | null;
+  /** open | accepted | declined | expired | countered, as last read from the marketplace. */
+  status: string;
+  /** When the buyer made it on the marketplace. */
+  receivedAt: string;
+  /** The marketplace's deadline for an answer, when it gives one. */
+  expiresAt?: string | null;
+  /** When Crossly recorded it: the order of this list. */
+  createdAt: string;
+};
+
+/** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
+export type ListOfferReceivedResponse = {
+  /** The rows. */
+  data: ListOfferReceivedItem[];
+  pagination?: Pagination;
+  /** Endpoint-specific extras that are NOT pagination — e.g. `pendingCents`, `basis`. Omitted when empty. */
+  meta?: { [key: string]: unknown };
+};
+
 export type ListOfferRuleActivityItem = {
   runId: string;
   ruleSetId: string;
@@ -55857,6 +55900,10 @@ export type ListOrdersItem = {
   /** 'exact' (the marketplace's charged fee) | 'estimated'. */
   feeSource?: string | null;
   detailsPending: boolean;
+  /** The title of the listing that sold. null = no listing is linked, or it has no title. */
+  itemTitle?: string | null;
+  /** The first photo of the listing that sold (a URL). null = no listing is linked, or it has no photo. */
+  itemImageUrl?: string | null;
   lineItems?: GetOrderResponseLineItems[] | null;
   id: string;
   userId: string;
@@ -56037,6 +56084,14 @@ export type ListOrdersItem = {
    * the partial index is built CONCURRENTLY in 1613.
    */
   assigneeMemberId?: string | null;
+  /**
+   * 1864 — when the order last ENTERED the ship queue (status needs_fulfillment): the insert for an order created
+   * there (the column default), and again whenever a later write moves it back in. The order of
+   * GET /v1/orders?sort=needsFulfillmentAt, which the MCP event crossly.order.needs_shipping reads. Written only
+   * by the orders write choke point (api-orders services/orders/ship-queue-stamp.ts). NULL on rows older than 1864.
+   * created_at cannot serve: it is the marketplace's order date when known, and no status change moves it.
+   */
+  needsFulfillmentAt?: string | null;
   createdAt: string;
   updatedAt: string;
   /**
@@ -57457,6 +57512,7 @@ export type ListReturnsResponse = {
 };
 
 export type ListSalesItem = {
+  itemTitle?: string | null;
   clientReferenceId?: string | null;
   listingDashboardUrl?: string | null;
   appShare?: GetOrderResponseAppShare;
@@ -70759,6 +70815,7 @@ export type UpdateOrderResponse = {
   buyerEmail?: string | null;
   fulfillmentMethod: string;
   platformConfirmedAt?: string | null;
+  needsFulfillmentAt?: string | null;
   deletedAt?: string | null;
 };
 
@@ -83627,6 +83684,10 @@ export interface ApiOperations {
       cursor?: string;
       platform?: string;
       listingId?: string;
+      /** `failedAt` (with state=failed): by the time each task failed, newest first. Default: by planning time. */
+      order?: "createdAt" | "failedAt";
+      /** With order=failedAt: only tasks that failed at or after this ISO 8601 time. */
+      failedSince?: string;
     };
     body: never;
     response: ListListingPublishTasksResponse;
@@ -86099,6 +86160,22 @@ export interface ApiOperations {
     body: never;
     response: GetOfferResponse;
   };
+  /** List the offers buyers made on your listings, on every marketplace, newest recorded first. */
+  listOfferReceived: {
+    method: 'GET';
+    path: "/v1/offers/received";
+    pathParams: never;
+    query: {
+      page?: number;
+      limit?: number;
+      /** Only offers of this marketplace id (ebay, poshmark…). */
+      platform?: string;
+      /** Only offers Crossly recorded at or after this time (ISO 8601). */
+      createdSince?: string;
+    };
+    body: never;
+    response: ListOfferReceivedResponse;
+  };
   /** Accept, decline, or counter a buyer offer on a Crossly marketplace listing. The response carries floorCents and floorSource (listing | item | break_even | null): your floor for that listing, null for a bundle. */
   createOfferRespond: {
     method: 'POST';
@@ -86131,6 +86208,10 @@ export interface ApiOperations {
       orderNumber?: string;
       /** Only orders created or changed at or after this time (ISO 8601): poll with the time of your last call to catch new orders and status/tracking changes. */
       updatedSince?: string;
+      /** createdAt (default): newest order first. needsFulfillmentAt: by when the order last entered the ship queue (status needs_fulfillment), newest first, orders with no such time last. Use it with status=needs_fulfillment to follow what newly needs shipping: an order created there, and an order a later change moved back in (a voided label, a layaway paid in full). */
+      sort?: "createdAt" | "needsFulfillmentAt";
+      /** Only orders that entered the ship queue (needsFulfillmentAt) at or after this time (ISO 8601). */
+      needsFulfillmentSince?: string;
       /** Work assignment: 'me' (your own seat), 'none' (unassigned), 'any' (assigned to someone) or a team member id. */
       assignee?: string;
       /** Only rows whose listing carries this clientReferenceId of yours (your own item id, set on POST or PATCH /v1/listings). */
@@ -89652,6 +89733,10 @@ export interface ApiOperations {
       limit?: number;
       /** Only rows whose listing carries this clientReferenceId of yours (your own item id, set on POST or PATCH /v1/listings). */
       clientReferenceId?: string;
+      /** Only sales of this marketplace id (ebay, etsy…). */
+      platform?: string;
+      /** Only sales recorded (detectedAt) at or after this time (ISO 8601): poll with the detectedAt of the newest sale you have seen. */
+      since?: string;
     };
     body: never;
     response: ListSalesResponse;
@@ -111057,6 +111142,7 @@ export interface ApiRoutes {
   "DELETE /v1/offer-rules/{id}": ApiOperations["deleteOfferRule"];
   "POST /v1/offer-rules/{id}/copy": ApiOperations["createOfferRuleCopy"];
   "GET /v1/offers": ApiOperations["getOffer"];
+  "GET /v1/offers/received": ApiOperations["listOfferReceived"];
   "POST /v1/offers/{id}/respond": ApiOperations["createOfferRespond"];
   "GET /v1/orders": ApiOperations["listOrders"];
   "PATCH /v1/orders/assignee": ApiOperations["updateOrderAssignee"];

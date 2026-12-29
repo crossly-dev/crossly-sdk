@@ -90,6 +90,12 @@ export type OrderRecord = JsonObject & {
   sku: string | null;
   quantity: number;
   lineItems: OrderLineItem[];
+  /** The title of the listing that sold; null when no listing is linked to the order, or it has no title. */
+  itemTitle?: string | null;
+  /** The first photo of the listing that sold (a URL); null when no listing is linked, or it has no photo. */
+  itemImageUrl?: string | null;
+  /** When the order last entered the ship queue (status needs_fulfillment), ISO 8601; null before the field existed. */
+  needsFulfillmentAt?: string | null;
   /** The business channel that sold it: retail, wholesale, auction, live, world or pos. */
   channel: 'retail' | 'wholesale' | 'auction' | 'live' | 'world' | 'pos' | string;
   /** The buyer's purchase-order number. */
@@ -138,6 +144,13 @@ export type OrderListFilters = {
   channel?: 'retail' | 'wholesale' | 'auction' | 'live' | 'world' | 'pos';
   /** Work assignment: 'me', 'none', 'any' or a team member id (see `workAssignment`). */
   assignee?: string;
+  /**
+   * `needsFulfillmentAt`: by when the order last entered the ship queue, newest first (with
+   * `status: 'needs_fulfillment'`, what newly needs shipping). Default `createdAt`.
+   */
+  sort?: 'createdAt' | 'needsFulfillmentAt';
+  /** Only orders that entered the ship queue at or after this time (ISO 8601). */
+  needsFulfillmentSince?: string;
 };
 
 /** Why a return came back, as a code (`reasonCode` on a return record). `reason` stays free text. */

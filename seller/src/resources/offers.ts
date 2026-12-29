@@ -64,6 +64,23 @@ export type OfferRespond = CreateOfferRespondRequest;
 // are standalone and a buyer can build one covering several listings at once,
 // which a conversation-scoped, single-listing shape cannot express.
 
+/** One row of `GET /v1/offers/received`. Amounts are cents; times are ISO 8601. */
+export interface ReceivedOffer {
+  id: string;
+  /** The marketplace id the offer was made on. */
+  platform: string;
+  listingId: string | null;
+  title: string | null;
+  offerCents: number;
+  counterCents: number | null;
+  /** open | accepted | declined | expired | countered. */
+  status: string;
+  receivedAt: string;
+  expiresAt: string | null;
+  /** When Crossly recorded the offer: the order of the list. */
+  createdAt: string;
+}
+
 export class OffersResource {
   constructor(private http: HttpClient) {}
 
@@ -75,6 +92,20 @@ export class OffersResource {
     return this.http.request<JsonObject>({
       method: 'GET',
       path: '/v1/offers',
+      query: params,
+    });
+  }
+
+  /**
+   * Every offer a buyer made on your listings, on ANY marketplace, newest recorded first: id, platform, listingId,
+   * title, offerCents, counterCents, status, receivedAt, expiresAt, createdAt. Ordered by `createdAt` (when Crossly
+   * recorded the offer), then id: pass the `createdAt` of the newest row you have seen as `createdSince` to read what
+   * is new. Envelope: `{ data, pagination }`. Scope `inbox:read`.
+   */
+  received(params: { page?: number; limit?: number; platform?: string; createdSince?: string } = {}) {
+    return this.http.request<JsonObject & { data: ReceivedOffer[] }>({
+      method: 'GET',
+      path: '/v1/offers/received',
       query: params,
     });
   }

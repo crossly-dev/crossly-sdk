@@ -579,6 +579,10 @@ export class OrdersResource {
 
 export class SalesResource {
   constructor(private http: HttpClient) {}
+  /**
+   * Sales, newest first by `detectedAt` (when Crossly recorded the sale), then by id. `platform` narrows to one
+   * marketplace; `since` (ISO 8601) to sales recorded at or after that time. Each row carries `itemTitle`.
+   */
   list(params: PaginationParams & { platform?: Platform; since?: string } = {}) {
     return this.http.request<JsonObject & { data: SaleRecord[] }>({
       method: 'GET',
