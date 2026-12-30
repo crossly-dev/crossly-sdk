@@ -51,6 +51,13 @@ export interface CustomerStats {
   messagesCount: number;
   offersCount: number;
   repeatBuyer: boolean;
+  /**
+   * The ISO 4217 currency `totalSpent` and `avgOrderValue` are in: your store currency, each order converted at
+   * the rate of its own day. Optional in the type (older servers); always sent by the API.
+   */
+  currency?: string;
+  /** Priced orders left out of `totalSpent` because their currency has no exchange rate. Normally 0. */
+  unconvertedSales?: number;
 }
 
 export interface CustomerBestRating {
@@ -64,7 +71,12 @@ export interface CustomerListRow {
   normalizedHandle: string;
   platforms: string[];
   totalOrders: number;
+  /** In `currency` (your store currency), each order converted at the rate of its own day. */
   totalSpent: number;
+  /** The ISO 4217 currency `totalSpent` is in. Optional in the type (older servers); always sent by the API. */
+  currency?: string;
+  /** This buyer's priced orders left out of `totalSpent` because their currency has no exchange rate. */
+  unconvertedSales?: number;
   lastOrderAt: string | null;
   firstOrderAt: string | null;
   avatarUrl: string | null;
@@ -77,7 +89,13 @@ export interface CustomerDetail {
   normalizedHandle: string;
   platforms: string[];
   totalOrders: number;
+  /** In `currency` (your store currency), each order converted at the rate of its own day. */
   totalSpent: number;
+  /** The ISO 4217 currency `totalSpent` and the `stats` money are in. Not the currency of any one order. */
+  currency?: string;
+  /** Priced orders left out of `totalSpent` because their currency has no exchange rate. Normally 0. */
+  unconvertedSales?: number;
+  /** The 50 most recent orders. Each carries its own `currency` (ISO 4217, never null): `salePrice` is in it. */
   orders: Array<Record<string, unknown>>;
   contact: Record<string, unknown>;
   profiles: BuyerProfile[];
@@ -107,12 +125,26 @@ export interface BuyerPanel {
   known: boolean;
   platforms: string[];
   totalOrders: number;
+  /** In `currency` (your store currency), each order converted at the rate of its own day. */
   totalSpent: number;
+  /** The ISO 4217 currency `totalSpent` is in. Not the currency of `lastOrder` or of an open offer. */
+  currency?: string;
+  /** Priced orders left out of `totalSpent` because their currency has no exchange rate. Normally 0. */
+  unconvertedSales?: number;
   firstOrderAt: string | null;
   lastOrderAt: string | null;
   returnsCount: number;
   disputesCount: number;
-  lastOrder: { id: string; platform: string; title: string | null; salePrice: string | null; status: string; createdAt: string } | null;
+  /** `currency`: the order's own, the one `salePrice` is in. */
+  lastOrder: {
+    id: string;
+    platform: string;
+    title: string | null;
+    salePrice: string | null;
+    currency?: string;
+    status: string;
+    createdAt: string;
+  } | null;
   avatarUrl: string | null;
   displayName: string | null;
   bestRating: { value: number; count: number | null; platform: string } | null;
@@ -132,6 +164,8 @@ export interface BuyerPanel {
     platform: string;
     amountCents: number;
     counterCents: number | null;
+    /** The ISO 4217 currency both amounts are in: the listing's on that marketplace. */
+    currency?: string;
     status: 'open' | 'countered';
     listingId: string | null;
     receivedAt: string;

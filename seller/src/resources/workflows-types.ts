@@ -417,6 +417,11 @@ export type WaitingItem =
         oldPriceCents: number | null;
         newPriceCents: number | null;
         floorCents: number | null;
+        /**
+         * What the three amounts (and `proposed.fromCents` / `toCents`) are in: the currency of the price that
+         * marketplace listing showed, recorded with the proposal. Null for one from before this was recorded.
+         */
+        currency?: string | null;
         ruleId: string | null;
       };
     })

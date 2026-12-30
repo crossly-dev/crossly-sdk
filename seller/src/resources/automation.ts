@@ -106,7 +106,10 @@ export class AutomationResource {
   /**
    * Every decision a reprice rule made — applied, held at a floor, or
    * `approval: 'pending'` for a rule with `requireApproval`. `pending: true`
-   * lists only those waiting.
+   * lists only those waiting. Each event carries `currency`: what its
+   * `oldPriceCents`, `newPriceCents` and `floorCents` are in (the currency of
+   * the price that marketplace listing showed), or null for an event from
+   * before this was recorded.
    */
   listRepriceEvents(params: { pending?: boolean; listingId?: string; limit?: number } = {}) {
     return this.http.request<JsonObject>({
@@ -199,6 +202,8 @@ export interface RepricingAssignment {
   strategyLabel: string;
   params: Record<string, unknown>;
   floorCents: number | null;
+  /** What `floorCents` is in: your store currency. Null when the assignment has no floor. */
+  floorCurrency?: string | null;
   breakEvenFloor: boolean;
   approvalMode: 'auto' | 'ask';
   checkEveryHours: number;
@@ -212,6 +217,11 @@ export interface RepricingAssignment {
     platform: string | null;
     oldPriceCents: number | null;
     newPriceCents: number | null;
+    /**
+     * What both prices are in: the currency of the price that marketplace listing showed, recorded with the change.
+     * Null for a change from before this was recorded. Not your store currency.
+     */
+    currency?: string | null;
     at: string;
   } | null;
   waiting: number;

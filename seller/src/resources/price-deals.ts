@@ -72,12 +72,28 @@ export interface PriceCompareProduct {
   averageCents: number | null;
   /** Aligned with the reply `days`. */
   values: Array<number | null>;
+  /** The one currency this product's figures and `values` are in (ISO 4217). Absent = US dollars. */
+  currency?: string;
+  /**
+   * Only when the compared products are in more than one currency: this product's line in the reply's
+   * `chartCurrency`, aligned with `days`. Absent on such a reply = no rate today; chart it apart, in its own currency.
+   */
+  chartSeries?: Array<number | null>;
+  /** On a mixed reply: true = `chartSeries` is `values` times `rate`; false = no rate today, no `chartSeries`. */
+  converted?: boolean;
+  /** Today's factor from this product's currency into `chartCurrency` (with `converted: true`). */
+  rate?: number;
 }
 
 export interface PriceCompare {
   days: string[];
   windowDays: number;
   products: PriceCompareProduct[];
+  /**
+   * The currency of one shared chart axis: the products' own when they share one, else the currency every
+   * `chartSeries` was converted into at today's rate. Never draw two currencies on one axis.
+   */
+  chartCurrency?: string;
 }
 
 /** What one store adapter tracks (GET /v1/price-store-fields). */

@@ -52,6 +52,11 @@ export class ListingsResource {
       /** The same floor under the names offer responses use (floorCents = grossCents, floorSource = origin). */
       floorCents: number | null;
       floorSource: 'listing' | 'item' | 'break_even' | null;
+      /**
+       * What `grossCents` and `floorCents` are in: the currency of the listing on that platform. With no exchange
+       * rate into it the floor comes back in your store currency, and this says so.
+       */
+      currency?: string;
     }>({
       method: 'GET',
       path: `/v1/listings/${encodeURIComponent(id)}/offer-floor`,

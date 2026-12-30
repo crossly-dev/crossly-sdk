@@ -686,6 +686,12 @@ export type CreateApprovalDecideResponseDataOneOf1Reprice = {
   oldPriceCents?: number | null;
   newPriceCents?: number | null;
   floorCents?: number | null;
+  /**
+   * What the three amounts (and `proposed.fromCents` / `toCents`) are in: the currency of the price that marketplace
+   * copy showed, recorded on the proposal when it was made. Null for a proposal from before events recorded it: a
+   * client prints those as it did before.
+   */
+  currency?: string | null;
   ruleId?: string | null;
 };
 
@@ -5389,6 +5395,11 @@ export type CreateListingBulkAutomationResponseDataRows = {
   percentOff?: number | null;
   /** offer_likers: the offer price; price_drop: the new price (cents, on the listing's own price). */
   priceCents?: number | null;
+  /**
+   * What `priceCents` is in: the currency of the price the first marketplace copy acted on shows (its own, else the
+   * listing's). ISO 4217, upper case. Absent on an older api = US dollars, as clients printed it before.
+   */
+  priceCurrency?: string | null;
 };
 
 export type CreateListingBulkAutomationResponseDataRuns = {
@@ -5960,6 +5971,8 @@ export type CreateListingByIdResponseItems = {
   effectiveTags: string[];
   platformListings: { [key: string]: unknown }[];
   condition?: string | null;
+  /** ISO display currency for `price` (GBP for a UK-eBay store). NULL = USD. */
+  currency?: string | null;
   tags: string[];
   description?: string | null;
   status: string;
@@ -5970,8 +5983,6 @@ export type CreateListingByIdResponseItems = {
   createdAt: string;
   updatedAt: string;
   userId: string;
-  /** ISO display currency for `price` (GBP for a UK-eBay store). NULL = USD. */
-  currency?: string | null;
   /**
    * The store this listing belongs to (STORE-SCOPE-PLAN D7, migration 1342): stamped at write time from the
    * request store, the connection's home store or the default store. NULL = not stamped yet, which belongs to
@@ -8996,6 +9007,8 @@ export type CreateOrderCancelResponse = {
 export type CreateOrderCancelResponseRefund = {
   id?: string | null;
   amount: number;
+  /** ISO 4217, upper case: what `amount` and `totalRefunded` are in (the order's sale currency). */
+  currency?: string | null;
   totalRefunded?: number | null;
   status?: string | null;
   rewardsReturned?: boolean | null;
@@ -9310,6 +9323,7 @@ export type CreateOrderPlatformLabelQuoteResponse = {
   meta?: { [key: string]: unknown } | null;
   presentation?: { [key: string]: unknown } | null;
   trace_id?: string | null;
+  currency?: string | null;
 };
 
 export type CreateOrderPrintQueuePrintRequest = {
@@ -9407,6 +9421,7 @@ export type CreateOrderRefundByIdRequestLineItems = {
 };
 
 export type CreateOrderRefundByIdResponse = {
+  currency: string;
   totalRefunded: number;
   remaining?: number | null;
   replayed: boolean;
@@ -9440,6 +9455,7 @@ export type CreateOrderRefundResolveRequest = {
 export type CreateOrderRefundResponse = {
   refundId: string;
   amount: number;
+  currency: string;
   id: string;
   totalRefunded: number;
   remaining?: number | null;
@@ -10730,7 +10746,26 @@ export type CreateRentalShippedRequest = {
 };
 
 export type CreateRepriceEventSkipResponse = {
-  data: ListRepriceEventsItem;
+  data: CreateRepriceEventSkipResponseData;
+};
+
+export type CreateRepriceEventSkipResponseData = {
+  id: string;
+  platform?: string | null;
+  ruleId?: string | null;
+  createdAt: string;
+  userId: string;
+  listingId?: string | null;
+  platformListingId?: string | null;
+  reason: string;
+  floorCents?: number | null;
+  decidedAt?: string | null;
+  strategy: string;
+  newPriceCents?: number | null;
+  approval?: string | null;
+  oldPriceCents?: number | null;
+  changed: boolean;
+  floorWasNet: boolean;
 };
 
 export type CreateRepricingAssignmentRequest = {
@@ -11216,6 +11251,12 @@ export type CreateSourcingLinkResponse = {
  */
 export type CreateSourcingLinkResponseEconomics = {
   condition: "new" | "open_box" | "refurb" | "used" | "graded" | "unknown" | "any";
+  /**
+   * The ISO 4217 currency of EVERY amount in this reply (medians, fees, net, profit, cost, shipping, max buy,
+   * break-even): US dollars, the only price points economics reads. The cost and shipping a caller sends are read
+   * in it. Optional in the type (a reply cached from an older api has none): absent = what the client printed before.
+   */
+  currency?: string | null;
   active: CreateSourcingLinkResponseEconomicsActive;
   target: CreateSourcingLinkResponseEconomicsTarget;
   verdict?: "great" | "fair" | "high" | null;
@@ -15612,6 +15653,7 @@ export type CreateWeb3OrderResponse = {
 };
 
 export type CreateWeb3OrderResponseOrder = {
+  currency: string;
   marketplace: string;
   status: "expired" | "open" | "cancelled" | "filled" | "invalid";
   id: string;
@@ -15619,7 +15661,6 @@ export type CreateWeb3OrderResponseOrder = {
   createdAt: string;
   updatedAt: string;
   userId?: string | null;
-  currency: string;
   storefrontId?: string | null;
   quantity: number;
   inventoryItemId?: string | null;
@@ -20480,7 +20521,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@1345": { [key: string]: unknown };
+  "__@asyncIterator@1351": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
@@ -24589,7 +24630,12 @@ export type GetCustomerResolveResponse = {
   known: boolean;
   platforms: string[];
   totalOrders: number;
+  /** In `currency`: every order converted into the store currency at its own day's rate. */
   totalSpent: number;
+  /** The store currency `totalSpent` is in (docs/CURRENCY.md). Not the currency of `lastOrder` or of an offer. */
+  currency: string;
+  /** Priced orders left out of `totalSpent` because their currency has no exchange rate. Normally 0. */
+  unconvertedSales: number;
   firstOrderAt?: string | null;
   lastOrderAt?: string | null;
   returnsCount: number;
@@ -24622,6 +24668,8 @@ export type GetCustomerResolveResponseLastOrder = {
   platform: string;
   title?: string | null;
   salePrice?: string | null;
+  /** The order's own currency (its sale's): ISO 4217, upper case, never null. */
+  currency: string;
   status: string;
   createdAt: string;
 } | null;
@@ -24641,6 +24689,8 @@ export type GetCustomerResolveResponseOpenOffers = {
   platform: string;
   amountCents: number;
   counterCents?: number | null;
+  /** The currency both amounts are in: the listing's on that marketplace (offerCurrencySql), USD when unknown. */
+  currency: string;
   status: "open" | "countered";
   listingId?: string | null;
   receivedAt: string;
@@ -24652,6 +24702,8 @@ export type GetCustomerResponse = {
   platforms: string[];
   totalOrders: number;
   totalSpent: number;
+  currency: string;
+  unconvertedSales: number;
   orders: GetCustomerResponseOrders[];
   contact: GetCustomerResponseContact;
   profiles: GetCustomerResponseProfiles[];
@@ -24679,6 +24731,7 @@ export type GetCustomerResponseContactAddress = {
 } | null;
 
 export type GetCustomerResponseOrders = {
+  currency: string;
   id: string;
   platform: string;
   platformOrderId?: string | null;
@@ -24738,6 +24791,13 @@ export type GetCustomerResponseStats = {
   /** Distinct marketplace offers this buyer handle sent. */
   offersCount: number;
   repeatBuyer: boolean;
+  /**
+   * The store currency `totalSpent` and `avgOrderValue` are in: each order converted at its own day's rate
+   * (docs/CURRENCY.md). Sent by the customer detail and the buyer panel; absent on an older api.
+   */
+  currency?: string | null;
+  /** Priced orders left out of `totalSpent` because their currency has no exchange rate. Normally 0. */
+  unconvertedSales?: number | null;
 };
 
 export type GetDaoProposalTallyResponse = {
@@ -27185,6 +27245,7 @@ export type GetInventoryResponse = {
 };
 
 export type GetInventoryResponsePlatformListings = {
+  currency?: string | null;
   origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   status: string;
   id: string;
@@ -27192,7 +27253,6 @@ export type GetInventoryResponsePlatformListings = {
   userId: string;
   accountSlot: number;
   marketplaceId?: string | null;
-  currency?: string | null;
   storefrontId?: string | null;
   platformConnectionId?: string | null;
   views: number;
@@ -27458,10 +27518,10 @@ export type GetInventoryValueHistoryResponseData = {
 };
 
 export type GetInventoryValueHistoryResponseDataPoints = {
+  currency?: string | null;
   id: string;
   createdAt: string;
   userId: string;
-  currency?: string | null;
   costCents: number;
   snapshotDate: string;
   itemCount: number;
@@ -27722,6 +27782,7 @@ export type GetListingResponse = {
   dashboardUrl: string;
   platformListings: GetListingResponsePlatformListings[];
   condition?: string | null;
+  currency?: string | null;
   tags: string[];
   description?: string | null;
   status: string;
@@ -27732,7 +27793,6 @@ export type GetListingResponse = {
   createdAt: string;
   updatedAt: string;
   userId: string;
-  currency?: string | null;
   storefrontId?: string | null;
   source: string;
   images?: string[] | null;
@@ -27794,6 +27854,7 @@ export type GetListingResponse = {
 };
 
 export type GetListingResponsePlatformListings = {
+  currency?: string | null;
   origin: "unknown" | "published" | "imported" | "external_stub" | "app_linked";
   status: string;
   id: string;
@@ -27801,7 +27862,6 @@ export type GetListingResponsePlatformListings = {
   userId: string;
   accountSlot: number;
   marketplaceId?: string | null;
-  currency?: string | null;
   storefrontId?: string | null;
   platformConnectionId?: string | null;
   views: number;
@@ -30051,6 +30111,12 @@ export type GetPriceCompareResponse = {
   days: string[];
   windowDays: number;
   products: GetPriceCompareResponseProducts[];
+  /**
+   * The currency of the chart's shared axis. The products' own when they all share one; else the store currency of
+   * the caller (the first product's when nothing converts into it), every `chartSeries` being converted into it at
+   * TODAY's rate. `currentCents` / `lowestCents` / `averageCents` / `values` always stay in each product's own.
+   */
+  chartCurrency?: string | null;
 };
 
 export type GetPriceCompareResponseProducts = {
@@ -30063,6 +30129,24 @@ export type GetPriceCompareResponseProducts = {
   averageCents?: number | null;
   /** Aligned with `days`: the best retail price per day, carried forward, null before the first read. */
   values: (number | null)[];
+  /**
+   * The ONE currency this product's figures and `values` are in (its history's own, ISO 4217). Compared products
+   * need not share a currency: a client labels each line with its own and does not rank across two.
+   */
+  currency?: string | null;
+  /**
+   * Only when the compared products are in more than one currency. This product's line for the ONE shared chart
+   * axis, in the reply's `chartCurrency` and aligned with `days`. Present = draw it on the shared axis. Absent on a
+   * mixed reply = there is no rate from this product's currency today: draw it apart, on an axis of its own currency.
+   */
+  chartSeries?: (number | null)[] | null;
+  /**
+   * Only on a mixed reply, on a product whose currency is not `chartCurrency`: true = `chartSeries` is `values`
+   * multiplied by `rate`; false = no rate today, no `chartSeries`.
+   */
+  converted?: boolean | null;
+  /** Today's factor from this product's currency into `chartCurrency` (with `converted: true`). */
+  rate?: number | null;
 };
 
 export type GetPriceHistoryBrandResponse = {
@@ -30535,6 +30619,15 @@ export type GetPriceHistoryResponse = {
   brand?: string | null;
   model?: string | null;
   imageUrl?: string | null;
+  /**
+   * The ONE currency every amount of this reply is in (series, stats, best, bySource, listPrice, insights, windows):
+   * ISO 4217, upper case. Points are banked in the currency of the page they were seen on; a reply reads only the
+   * points of this one. It is the currency the request named, else that of the product's most recent point.
+   * Optional in the type (older servers and fixtures); always sent. `reseller` and `ownSold` name their own.
+   */
+  currency?: string | null;
+  /** Currencies that also have points in the window and are NOT in this reply, most recent first. Usually empty. */
+  otherCurrencies?: string[] | null;
   series: GetPriceHistoryResponseSeries;
   stats: GetPriceHistoryResponseStats;
   /** Variants (`size:10|color:black`) present in the window. Optional so older clients keep compiling. */
@@ -30758,6 +30851,13 @@ export type GetPriceHistoryResponsePrediction = {
 
 /** include=reseller; null = include asked, not enough data to say anything. */
 export type GetPriceHistoryResponseReseller = {
+  /**
+   * The ISO 4217 currency of the sold, asking, best and max-buy figures: US dollars (economics reads dollar price
+   * points only). Optional in the type (an older api sends none): absent = what the client printed before.
+   * `retailCents` is the current DOLLAR retail price (the lowest fresh store among dollar points), so it and
+   * `premiumVsRetail` are in this currency too, whatever currency the series of the reply is in.
+   */
+  currency?: string | null;
   asOf: string;
   retailCents?: number | null;
   soldMedianCents?: number | null;
@@ -32176,10 +32276,17 @@ export type GetReturnBackToSellingResponse = {
   condition?: string | null;
   /** The order's sale price, in cents; null when unknown. */
   valueCents?: number | null;
+  /**
+   * The same value in US dollar cents, which is what the grading threshold is measured in: the sale price converted
+   * at the sale day's rate. null = it cannot be converted (no rate), and grading is not offered. Left out, the value
+   * is read as dollars already (a caller that only has dollar sales).
+   */
+  valueUsdCents?: number | null;
   restockPrompt?: GetReturnBackToSellingResponseRestockPrompt;
   /** Marketplaces the listing is live on now. */
   livePlatforms: string[];
   returnId: string;
+  currency: string;
 };
 
 export type GetReturnBackToSellingResponseChoicesItem = "condition" | "relist" | "wholesale" | "grade" | "rent";
@@ -32198,6 +32305,11 @@ export type GetReturnRefundQuoteResponse = {
   policy: GetReturnRefundQuoteResponsePolicy;
   /** Refund-on-receipt already refunded this return. */
   refundIssuedAt?: string | null;
+  /**
+   * The currency every cents figure of the quote is in (the cap, what is refunded, the fee, the refund, the policy
+   * fee): the order's sale currency, upper-case ISO 4217, USD when the sale names none (docs/CURRENCY.md).
+   */
+  currency: string;
   /** The most the order can ever refund (cents); null while the sale's price is unknown. */
   capCents?: number | null;
   /** Refunded already, by any path (cents). */
@@ -32219,6 +32331,7 @@ export type GetReturnRefundQuoteResponsePolicy = {
 };
 
 export type GetReturnResponse = {
+  currency: string;
   status: string;
   id: string;
   createdAt: string;
@@ -34495,6 +34608,7 @@ export type GetStorefrontOnboardingResponseSteps = {
 };
 
 export type GetStorefrontOnboardingResponseStorefront = {
+  currency?: string | null;
   status: "draft" | "live" | "paused" | "archived";
   id: string;
   name: string;
@@ -34505,7 +34619,6 @@ export type GetStorefrontOnboardingResponseStorefront = {
   slug: string;
   nameAuto: boolean;
   onboardedAt?: string | null;
-  currency?: string | null;
 } | null;
 
 export type GetStorefrontPolicyResponse = {
@@ -51071,6 +51184,7 @@ export type ListCompWatchlistRecentItem = {
   listing_url?: string | null;
   scraped_at: string;
   sold_at_approx?: string | null;
+  currency: string;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -51095,6 +51209,7 @@ export type ListCompWatchlistsItem = {
   maxPrice?: string | null;
   lastMatchedAt?: string | null;
   lastScrapedAt?: string | null;
+  currency: string;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -52222,6 +52337,10 @@ export type ListCustomersItem = {
   platforms: string[];
   totalOrders: number;
   totalSpent: number;
+  /** The store currency `totalSpent` was converted into. Only when the caller asked for a converted total. */
+  currency?: string | null;
+  /** This buyer's priced orders left out of `totalSpent` because their currency has no exchange rate. */
+  unconvertedSales?: number | null;
   avatarUrl?: string | null;
   displayName?: string | null;
   bestRating?: GetCustomerResolveResponseBestRating;
@@ -54799,6 +54918,7 @@ export type ListListingsItem = {
   pricing: ListListingsItemPricing;
   dashboardUrl: string;
   condition?: string | null;
+  currency?: string | null;
   tags: string[];
   description?: string | null;
   status: string;
@@ -54809,7 +54929,6 @@ export type ListListingsItem = {
   createdAt: string;
   updatedAt: string;
   userId: string;
-  currency?: string | null;
   storefrontId?: string | null;
   source: string;
   images?: string[] | null;
@@ -56172,6 +56291,7 @@ export type ListOrderPickupsResponse = {
 };
 
 export type ListOrderRefundsItem = {
+  currency: string;
   id: string;
   orderId: string;
   amount: number;
@@ -56791,6 +56911,11 @@ export type ListPriceDealsItem = {
   watched: boolean;
   /** The seller's watch id when watched (a Track toggle needs it to untrack). */
   watchId?: string | null;
+  /**
+   * The ONE currency currentCents, previousCents and dropCents are in (ISO 4217, upper case): the product's most
+   * recent point's. A drop is never measured across two currencies. Absent only when the product has no point.
+   */
+  currency?: string | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -57014,6 +57139,13 @@ export type ListPriceWatchesItem = {
   /** An https store URL from price_product_sources, for the "open store" link. */
   retailSourceUrl?: string | null;
   ruleCount: number;
+  /**
+   * The ONE currency every price of this row is in (current, resale, averages, lowest): the product's most recent
+   * point's, ISO 4217 upper case. A product's points are never mixed across currencies. `targetPriceCents` is the
+   * seller's own threshold and is compared with prices in this currency. Absent while the product has no point, and
+   * on an older api (clients then print US dollars, as before).
+   */
+  currency?: string | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -57746,6 +57878,7 @@ export type ListRepriceEventsItem = {
   oldPriceCents?: number | null;
   changed: boolean;
   floorWasNet: boolean;
+  currency?: string | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -57766,6 +57899,11 @@ export type ListRepricingAssignmentsItem = {
   strategyLabel: string;
   params: { [key: string]: unknown };
   floorCents?: number | null;
+  /**
+   * What `floorCents` is in: the seller's store currency (the floor is typed in it and converted into each copy's
+   * price currency when the rule runs). Null when the assignment has no floor.
+   */
+  floorCurrency?: string | null;
   breakEvenFloor: boolean;
   approvalMode: "auto" | "ask";
   checkEveryHours: number;
@@ -57781,13 +57919,18 @@ export type ListRepricingAssignmentsItem = {
   updatedAt: string;
 };
 
-/** The newest price this assignment changed. */
+/**
+ * The newest price this assignment changed. `currency`: what both prices are in, the currency of the price that
+ * marketplace copy showed, as the event recorded it; null for a move from before events recorded it (a client
+ * prints those as it did before). Never the store currency.
+ */
 export type ListRepricingAssignmentsItemLastMove = {
   eventId: string;
   listingId?: string | null;
   platform?: string | null;
   oldPriceCents?: number | null;
   newPriceCents?: number | null;
+  currency?: string | null;
   at: string;
 } | null;
 
@@ -59204,6 +59347,7 @@ export type ListStorefrontTeamAccessResponse = {
 };
 
 export type ListStorefrontsItem = {
+  currency?: string | null;
   status: "draft" | "live" | "paused" | "archived";
   id: string;
   name: string;
@@ -59214,7 +59358,6 @@ export type ListStorefrontsItem = {
   slug: string;
   nameAuto: boolean;
   onboardedAt?: string | null;
-  currency?: string | null;
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -88311,6 +88454,8 @@ export interface ApiOperations {
        */
       hintTitle?: string;
       hintBrand?: string;
+      /** The currency of the page the chart is drawn on: the reply is read in it. Omitted = the most recent point's. */
+      currency?: string;
     };
     body: never;
     response: GetPriceHistoryResponse;

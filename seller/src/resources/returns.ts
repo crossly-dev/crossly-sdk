@@ -21,6 +21,13 @@ export interface ReturnBackToSelling {
   downgrades: string[];
   /** The order's sale price, in cents. */
   valueCents: number | null;
+  /**
+   * `valueCents` in US dollar cents at the sale day's rate: what the "$100 or more" grading threshold is measured
+   * on. null when the currency has no exchange rate (grading is then not offered). Optional for older servers.
+   */
+  valueUsdCents?: number | null;
+  /** The currency of `valueCents`: the order's sale currency (ISO 4217, upper case). Optional for older servers. */
+  currency?: string;
   /** The pending restock prompt: the marketplaces one republish puts it back on. */
   restockPrompt: { id: string; platforms: string[] } | null;
   livePlatforms: string[];
@@ -30,7 +37,11 @@ export interface ReturnBackToSelling {
 export class ReturnsResource {
   constructor(private http: HttpClient) {}
 
-  /** `assignee`: work assignment, 'me', 'none', 'any' or a team member id (see `workAssignment`). */
+  /**
+   * `assignee`: work assignment, 'me', 'none', 'any' or a team member id (see `workAssignment`). Each record carries
+   * `currency`: the currency of its `refundAmount` and `restockingFeeCents`, its order's sale currency (ISO 4217,
+   * upper case, never null). `returnLabelCostCents` is US dollars.
+   */
   list(params: PaginationParams & { status?: string; assignee?: string } = {}) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/returns', query: params });
   }
@@ -44,8 +55,8 @@ export class ReturnsResource {
   }
   /**
    * Accept a return request: a prepaid return label + a linked return record,
-   * and optionally a refund now (`refund.amount` in dollars; needs orders:refund).
-   * Without one, the rest is refunded when the return is delivered.
+   * and optionally a refund now (`refund.amount` in the order's currency; needs orders:refund). The `refund` that
+   * comes back names its `currency`. Without one, the rest is refunded when the return is delivered.
    */
   accept(id: string, body: { refund?: { amount?: number; reason?: string } } = {}, opts: IdempotencyOpts = {}) {
     return this.http.request<ReturnRequest & { labelUrl: string | null; refund: JsonObject | null }>({
@@ -64,12 +75,14 @@ export class ReturnsResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
+  /** One return record, with `currency` (its order's sale currency) for `refundAmount` and `restockingFeeCents`. */
   get(id: string) {
     return this.http.request<JsonObject>({ method: 'GET', path: `/v1/returns/${encodeURIComponent(id)}` });
   }
   /**
    * Open a return on an order. `restockingFeeCents` omitted = the store return policy's fee; `refundOnReceipt`
    * refunds through the order's marketplace when the return label shows it delivered, or when you inspect it.
+   * The record that comes back names its `currency` (the order's sale currency), like `get`.
    */
   create(body: ReturnCreateInput, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
@@ -79,7 +92,10 @@ export class ReturnsResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
-  /** Move the return on, or change its reason, notes, restocking fee or refund-on-receipt. */
+  /**
+   * Move the return on, or change its reason, notes, restocking fee or refund-on-receipt. The record that comes back
+   * names its `currency` (the order's sale currency), like `get`.
+   */
   update(id: string, body: ReturnUpdateInput | JsonObject, opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
       method: 'PATCH',

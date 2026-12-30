@@ -155,7 +155,7 @@ export class OrdersResource {
       jobId?: string;
       error?: string;
       /** Crossly-marketplace orders: the refund the cancel made (needs orders:refund). */
-      refund?: { id?: string; amount: number; totalRefunded?: number; status?: string };
+      refund?: { id?: string; amount: number; currency?: string; totalRefunded?: number; status?: string };
     }>({
       method: 'POST',
       path: `/v1/orders/${encodeURIComponent(id)}/cancel`,
@@ -212,6 +212,7 @@ export class OrdersResource {
     },
     opts: IdempotencyOpts = {},
   ) {
+    // `currency` (on OrderRefund) is also what `totalRefunded` and `remaining` are in.
     return this.http.request<OrderRefund & { totalRefunded: number; remaining: number | null; replayed: boolean }>({
       method: 'POST',
       path: `/v1/orders/${encodeURIComponent(id)}/refunds`,

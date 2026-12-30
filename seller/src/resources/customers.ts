@@ -14,9 +14,14 @@ import type {
 
 export class CustomersResource {
   constructor(private http: HttpClient) {}
-  /** Rows carry `avatarUrl`, `displayName` and `bestRating` alongside the totals. */
+  /**
+   * Rows carry `avatarUrl`, `displayName` and `bestRating` alongside the totals. `totalSpent` is in your store
+   * currency (each row's `currency`, repeated in `meta.currency` with the page's `meta.unconvertedSales`).
+   */
   list(params: PaginationParams & { search?: string } = {}) {
-    return this.http.request<{ data: CustomerListRow[] } & JsonObject>({
+    return this.http.request<
+      { data: CustomerListRow[]; meta?: { currency?: string; unconvertedSales?: number } } & JsonObject
+    >({
       method: 'GET',
       path: '/v1/customers',
       query: params,
@@ -97,6 +102,10 @@ export class CustomersResource {
       idempotencyKey: opts.idempotencyKey,
     });
   }
+  /**
+   * A CSV of the named customers. `total_spent` is in the store currency (each sale converted at its own day's
+   * rate); the last column, `currency`, names it.
+   */
   bulkExport(handles: string[], opts: IdempotencyOpts = {}) {
     return this.http.request<JsonObject>({
       method: 'POST',

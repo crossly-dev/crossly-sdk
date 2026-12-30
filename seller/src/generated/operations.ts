@@ -1303,7 +1303,7 @@ export const OPERATIONS = {
   deletePriceAlertRule: { method: 'DELETE', path: "/v1/price-alert-rules/{ruleId}", pathParams: ["ruleId"], query: [], body: false, args: 'query' },
   getPriceCompare: { method: 'GET', path: "/v1/price-compare", pathParams: [], query: ["ids","days"], body: false, args: 'query' },
   listPriceDeals: { method: 'GET', path: "/v1/price-deals", pathParams: [], query: ["minDropPct","minPriceCents","maxPriceCents","category","brand","store","inStockOnly","sort","window","limit","cursor"], body: false, args: 'query' },
-  getPriceHistory: { method: 'GET', path: "/v1/price-history", pathParams: [], query: ["key","productId","days","variant","condition","include","hintTitle","hintBrand"], body: false, args: 'query' },
+  getPriceHistory: { method: 'GET', path: "/v1/price-history", pathParams: [], query: ["key","productId","days","variant","condition","include","hintTitle","hintBrand","currency"], body: false, args: 'query' },
   listPriceHistoryBrands: { method: 'GET', path: "/v1/price-history/brands", pathParams: [], query: ["q","source","sort","limit"], body: false, args: 'query' },
   getPriceHistoryBrand: { method: 'GET', path: "/v1/price-history/brands/{key}", pathParams: ["key"], query: ["source","days","limit"], body: false, args: 'query' },
   getPriceHistoryCategory: { method: 'GET', path: "/v1/price-history/categories", pathParams: [], query: ["source"], body: false, args: 'query' },

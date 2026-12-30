@@ -28,6 +28,8 @@ export interface OrderRefund {
   id: string;
   orderId: string;
   amount: number;
+  /** ISO 4217, upper case: the order's sale currency, which `amount` is in. Absent from an older api. */
+  currency?: string;
   full: boolean;
   reason: string | null;
   lineItems: Array<{ orderId?: string; quantity: number; amount?: number }> | null;

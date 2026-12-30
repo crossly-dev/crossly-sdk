@@ -203,6 +203,11 @@ export interface ReturnRefundQuote {
   /** The fee the store return policy would set. */
   policy: { percent: number; cents: number };
   refundIssuedAt: string | null;
+  /**
+   * The currency every cents figure here is in: the order's sale currency (ISO 4217, upper case; USD when the sale
+   * names none). Always sent by the API; optional for older servers.
+   */
+  currency?: string;
 }
 
 /** POST /v1/returns/{id}/label and …/label/send. */
