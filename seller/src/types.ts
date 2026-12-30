@@ -101,10 +101,23 @@ export interface AnalyticsPeriod {
   granularity: 'day' | 'week' | 'month';
   compare: { from: string; to: string } | null;
 }
+/**
+ * What every analytics and books response says about its totals: the store currency all of its summed amounts are
+ * in (each sale converted at the exchange rate of its own day), and how many completed sales those sums leave out
+ * because their currency has no exchange rate. The API always sends both.
+ */
+export interface MoneyTotals {
+  /** ISO 4217, upper-case. */
+  currency: string;
+  unconvertedSales: number;
+}
 export interface DataHealth {
   detailsPendingSales: number;
   costMissingSoldUnits: number;
   estimatedFeeSales: number;
+  /** Completed sales in no total: their currency has no exchange rate into the store currency. */
+  unconvertedSales: number;
+  /** @deprecated The same number as `unconvertedSales`. It counted every non-USD sale before totals were converted. */
   nonUsdSales: number;
   statsCoverage: { platform: string; semantics: 'lifetime' | 'rolling7d' | 'rolling30d' | 'clicks' | 'none'; listings: number }[];
 }
@@ -148,7 +161,7 @@ export interface AnalyticsPage {
   total: number;
 }
 
-export interface OverviewPayload {
+export interface OverviewPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   kpis: Record<
     | 'netSales' | 'netProfit' | 'unitsSold' | 'asp' | 'marginRate' | 'sellThroughRate' | 'medianDaysToSell'
@@ -197,7 +210,7 @@ export interface PerformanceParams extends AnalyticsQueryParams {
   size?: 25 | 50 | 100;
   minDays?: number;
 }
-export interface PerformancePayload {
+export interface PerformancePayload extends MoneyTotals {
   period: AnalyticsPeriod;
   /**
    * One row per listing: channels, views, favorites, offers, conversations, units, net sales/profit, margin,
@@ -213,7 +226,7 @@ export interface PerformancePayload {
 }
 
 /** The item deep-dive: listing, inventory, channels, timeline, engagement, price, comps, money, offers, experiments. */
-export interface ItemAnalyticsPayload {
+export interface ItemAnalyticsPayload extends MoneyTotals {
   listing: JsonObject;
   inventory: JsonObject[];
   channels: JsonObject[];
@@ -280,7 +293,7 @@ export interface CompareColumn {
   netProfitCents: number | null;
   viewsPerDay: number | null;
 }
-export interface ComparePayload {
+export interface ComparePayload extends MoneyTotals {
   columns: CompareColumn[];
   curves: { listingId: string; points: { x: number | string; views: number | null; favorites: number | null }[] }[];
   differences: { field: string; values: (string | number | null)[] }[];
@@ -308,7 +321,7 @@ export interface MarketplacesParams extends AnalyticsQueryParams {
     | 'favoriteRate' | 'platform' | 'activeListings' | 'staleListings';
   dir?: 'asc' | 'desc';
 }
-export interface MarketplacesPayload {
+export interface MarketplacesPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   rows: MarketplaceRow[];
   headToHead: JsonObject | null;
@@ -317,7 +330,7 @@ export interface MarketplacesPayload {
   /** The period's returns by order platform, sold listing's main category and reason, most first (top 50). */
   returnReasons: { platform: string; category: string | null; reason: string | null; returns: number }[];
 }
-export interface MarketplaceDetailPayload {
+export interface MarketplaceDetailPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   platform: string;
   row: MarketplaceRow;
@@ -343,7 +356,7 @@ export interface OffersParams extends AnalyticsQueryParams {
   platform?: string;
 }
 /** Analytics > Offers. Converted = an accepted or countered offer followed by a completed sale within 14 days. */
-export interface OffersPayload {
+export interface OffersPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   platform: string | null;
   /** offers, offersSent, offerAcceptRate, avgOfferPctOfAsk, offerConvertRate, offerGrossSales, offerNetProfit, offerDiscountGiven. */
@@ -372,7 +385,7 @@ export interface SegmentsParams extends AnalyticsQueryParams {
   minN?: number;
   q?: string;
 }
-export interface SegmentsPayload {
+export interface SegmentsPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   dim: SegmentDim;
   rows: JsonObject[];
@@ -380,7 +393,7 @@ export interface SegmentsPayload {
   health: DataHealth;
   insights: AnalyticsInsight[];
 }
-export interface SegmentDetailPayload {
+export interface SegmentDetailPayload extends MoneyTotals {
   period: AnalyticsPeriod;
   dim: SegmentDim;
   key: string;
@@ -397,7 +410,7 @@ export interface SegmentDetailPayload {
 export interface InventoryAnalyticsParams extends AnalyticsQueryParams {
   maturity?: 30 | 60 | 90;
 }
-export interface InventoryAnalyticsPayload {
+export interface InventoryAnalyticsPayload extends MoneyTotals {
   aging: JsonObject;
   worst: JsonObject[];
   shelf: { points: JsonObject[]; since: string | null };
@@ -495,7 +508,7 @@ export interface BooksLine {
   cents: number;
   drill: { kind: 'sales' | 'expenses' | 'mileage' | 'shipping'; filter: Record<string, string> } | null;
 }
-export interface BooksPayload {
+export interface BooksPayload extends MoneyTotals {
   year: number;
   /** The local year of the seller's earliest visible sale (archived included); null with no sales. */
   firstSaleYear: number | null;

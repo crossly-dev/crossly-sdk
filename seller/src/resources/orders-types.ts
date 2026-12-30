@@ -69,7 +69,8 @@ export interface OrderLineItem {
 
 /**
  * `GET /v1/orders` / `GET /v1/orders/:id` rows: the order's own columns (loose JSON) plus its sale, typed, exactly as
- * `order.created` sent it. Money is DOLLARS as numbers. `detailsPending: true` (price and buyer not loaded yet), an
+ * `order.created` sent it. Money is a number in major units of the order's own `currency` (dollars for a US
+ * marketplace, pounds for eBay UK): never add amounts across orders without converting. `detailsPending: true` (price and buyer not loaded yet), an
  * order with no sale, or a sale with no listing has null money and `lineItems: []`.
  */
 export type OrderRecord = JsonObject & {
@@ -79,6 +80,11 @@ export type OrderRecord = JsonObject & {
    */
   orderNumber?: string | null;
   appShare: AppShare | null;
+  /**
+   * ISO 4217, upper-case, never null: the currency every amount of this order is in (the sale's own; USD when the
+   * marketplace gave none). Totals converted into your store currency: `analytics.summary()`.
+   */
+  currency: string;
   salePrice: number | null;
   platformFee: number | null;
   taxCollected: number | null;

@@ -37,7 +37,13 @@ export type AnalyticsOffersResponse = DataEnvelope<OffersPayload>;
 
 /**
  * Seller analytics (`analytics:read`). The overhaul's pages (docs/ANALYTICS-API.md §9) are `overview` ... `offers` and `experiments`,
- * each `{ data: <payload> }` in integer cents and 0-1 rates; `summary` / `byPlatform` / `timeseries` are in dollars, as before.
+ * each `{ data: <payload> }` in integer cents and 0-1 rates; `summary` / `byPlatform` / `timeseries` are in major units, as before.
+ *
+ * Currency: every summed amount is in your STORE currency, named by the response's `currency` (ISO 4217). A sale made
+ * in another currency is converted at the exchange rate of its own day; `unconvertedSales` counts the sales a response
+ * leaves out because their currency has no exchange rate (normally 0). A per-row `netProfit` (`items`, the dashboard
+ * lists) is in the store currency too, with `netProfitCurrency` beside it: it subtracts a label bought in US dollars
+ * and a cost entered in the store currency from a price in the marketplace currency.
  */
 export class AnalyticsResource {
   /** Listing A/B experiments (`analytics:write` to create, edit, stop, declare or delete). */
@@ -94,12 +100,18 @@ export class AnalyticsResource {
   offers(params: AnalyticsQueryParams & { platform?: string } = {}) {
     return this.http.request<AnalyticsOffersResponse>({ method: 'GET', path: '/v1/analytics/offers', query: csvQuery(params) });
   }
-  // ─── Rolling-window KPIs (same overview service; DOLLARS) ─────────────
-  /** Headline KPIs for the last N calendar days: sales, revenue (net sales) and fees in dollars, plus *Cents twins. */
+  // ─── Rolling-window KPIs (same overview service; major units of the store currency) ─────────────
+  /**
+   * Headline KPIs for the last N calendar days: sales, revenue (net sales) and fees in major units of `currency`
+   * (your store currency), plus *Cents twins, `currency` and `unconvertedSales`.
+   */
   summary(params: { days?: number; tz?: string } = {}) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/summary', query: params });
   }
-  /** Units, revenue (net sales) and fees in dollars, net profit, by platform, with each platform's `pendingDetailsCount`. */
+  /**
+   * Units, revenue (net sales), fees and net profit by platform in major units of `currency` (your store currency),
+   * with each platform's `pendingDetailsCount`.
+   */
   byPlatform(params: { days?: number; tz?: string } = {}) {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/analytics/by-platform', query: params });
   }

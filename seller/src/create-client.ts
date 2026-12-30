@@ -195,6 +195,7 @@ import { CreatorStudioResource } from './resources/creator-exports.js';
 import { CrmResource } from './resources/crm.js';
 import { CustomChannelsResource, CustomFieldsResource } from './resources/custom-data.js';
 import { DiscordResource } from './resources/discord.js';
+import { GlanceResource } from './resources/glance.js';
 import { AsanaResource } from './resources/asana.js';
 import { LinearResource } from './resources/linear.js';
 import { ListingAdsResource } from './resources/listing-ads.js';
@@ -455,6 +456,7 @@ export interface CrosslyClient extends CarnivalClient, StoreOpsClient, DataSyncC
   /** Branding: drops with full config (shop, World, live, featured), live controls, events (settings, check-in, messages) and the brand center. */ branding: BrandingResource;
   /** Bulk list batches: capture items (several photos each), identify via Crossly Market or Magic List, review, publish drafts or live (duplicate-aware). */ bulkBatches: BulkBatchesResource;
   devices: DevicesResource;
+  /** The glance for watches and widgets: 30-day net sales, orders to ship, unread, a short to-ship list. */ glance: GlanceResource;
   /** Seller profile sharing: what a public profile shares (stats, milestones, card images) and your profile's views and link previews. */ profileShare: ProfileShareResource;
   /** Net payout per platform — fees + shipping, and the inverse for floors. */ payout: PayoutResource;
   /** Listings sold as one product with options. Members stay STANDALONE
@@ -701,6 +703,7 @@ export function createClient(config: ClientConfig): CrosslyClient {
     branding: new BrandingResource(http),
     bulkBatches: new BulkBatchesResource(http),
     devices: new DevicesResource(http),
+    glance: new GlanceResource(http),
     profileShare: new ProfileShareResource(http),
     payout: new PayoutResource(http),
     variationGroups: new VariationGroupsResource(http),

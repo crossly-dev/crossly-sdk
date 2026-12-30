@@ -22,6 +22,8 @@ export interface Offer {
   status: OfferStatus;
   /** What the buyer offered for the WHOLE set. */
   amountCents: number;
+  /** ISO 4217, upper-case: the currency of the amounts. Crossly Shop offers are US dollars. */
+  currency: string;
   /**
    * Sum of the items' asking prices at the moment the offer was made.
    * Snapshotted, so it still reflects what the buyer responded to after the
@@ -64,7 +66,7 @@ export type OfferRespond = CreateOfferRespondRequest;
 // are standalone and a buyer can build one covering several listings at once,
 // which a conversation-scoped, single-listing shape cannot express.
 
-/** One row of `GET /v1/offers/received`. Amounts are cents; times are ISO 8601. */
+/** One row of `GET /v1/offers/received`. Amounts are cents of `currency`; times are ISO 8601. */
 export interface ReceivedOffer {
   id: string;
   /** The marketplace id the offer was made on. */
@@ -73,12 +75,30 @@ export interface ReceivedOffer {
   title: string | null;
   offerCents: number;
   counterCents: number | null;
+  /**
+   * ISO 4217, upper-case, never null: the currency offerCents and counterCents are in, i.e. the currency of the
+   * listing on that marketplace (USD when nothing says otherwise).
+   */
+  currency: string;
   /** open | accepted | declined | expired | countered. */
   status: string;
   receivedAt: string;
   expiresAt: string | null;
   /** When Crossly recorded the offer: the order of the list. */
   createdAt: string;
+  /**
+   * The buyer conversation the offer was made in: the id `comms.offer()` (POST /v1/inbox/{id}/offer) takes. Null when
+   * the offer names no conversation of yours.
+   */
+  conversationId: string | null;
+  /** For an offer on your own Crossly shop: the id `offers.respond()` takes (not this row's `id`). Null otherwise. */
+  crosslyOfferId: string | null;
+  /**
+   * How to answer it: `conversation` (with `conversationId`), `crossly_offer` (with `crosslyOfferId`), or `none` (not
+   * answerable through the API: answer it on the marketplace). Never match an offer to a conversation by listing or
+   * amount.
+   */
+  answerVia: 'conversation' | 'crossly_offer' | 'none';
 }
 
 export class OffersResource {
@@ -98,7 +118,8 @@ export class OffersResource {
 
   /**
    * Every offer a buyer made on your listings, on ANY marketplace, newest recorded first: id, platform, listingId,
-   * title, offerCents, counterCents, status, receivedAt, expiresAt, createdAt. Ordered by `createdAt` (when Crossly
+   * title, offerCents, counterCents, currency, status, receivedAt, expiresAt, createdAt, conversationId, crosslyOfferId, answerVia
+   * (which route answers it, and with which id). Ordered by `createdAt` (when Crossly
    * recorded the offer), then id: pass the `createdAt` of the newest row you have seen as `createdSince` to read what
    * is new. Envelope: `{ data, pagination }`. Scope `inbox:read`.
    */

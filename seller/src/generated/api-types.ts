@@ -586,6 +586,12 @@ export type CreateAnalyticGoalResponseData = {
   period: "week" | "month" | "quarter" | "year";
   /** In the metric's unit: cents, a count, or a fraction 0-1 for sell_through. */
   targetValue: number;
+  /**
+   * ISO 4217: the currency a money target (profit, revenue) was typed in, i.e. the store currency when the goal was
+   * set or its target last changed. Null for a goal that is not money, and for a money goal set before targets
+   * carried one (its target is read in the store currency as it is now).
+   */
+  targetCurrency?: string | null;
   /** The goal counts from this date; it repeats every period after. */
   startsOn: string;
   /** The IANA zone the periods are cut in (the seller's zone when the goal was set). */
@@ -4612,6 +4618,45 @@ export type CreateInboxConversationBulkResponse = {
 export type CreateInboxConversationOfferActionRequest = {
   action: "accept" | "decline" | "counter";
   counterAmount?: unknown;
+  currency?: string;
+};
+
+export type CreateInboxConversationOfferActionResponse = {
+  currency?: string | null;
+  conversation: CreateInboxConversationOfferActionResponseConversation;
+};
+
+export type CreateInboxConversationOfferActionResponseConversation = {
+  status: string;
+  id: string;
+  platform: string;
+  createdAt: string;
+  userId: string;
+  accountSlot: number;
+  source?: string | null;
+  labels: string[];
+  inventoryItemId?: string | null;
+  listingId?: string | null;
+  platformListingId?: string | null;
+  buyerUsername?: string | null;
+  orderId?: string | null;
+  platformConversationId: string;
+  buyerPlatformId?: string | null;
+  buyerAvatarUrl?: string | null;
+  buyerAvatarSourceUrl?: string | null;
+  subject?: string | null;
+  isRead: boolean;
+  isHidden: boolean;
+  hasOffer: boolean;
+  offerAmount?: string | null;
+  offerStatus?: string | null;
+  platformConversationUrl?: string | null;
+  lastMessageAt?: string | null;
+  supersededAt?: string | null;
+  isStarred: boolean;
+  assigneeUserId?: string | null;
+  snoozedUntil?: string | null;
+  firstUnansweredAt?: string | null;
 };
 
 export type CreateInboxConversationReportRequest = {
@@ -4637,9 +4682,11 @@ export type CreateInboxMessageTriageResponse = {
 export type CreateInboxOfferRequest = {
   action: "accept" | "decline" | "counter";
   counterAmount?: number;
+  currency?: string;
 };
 
 export type CreateInboxOfferResponse = {
+  currency?: string | null;
   jobId: string;
 };
 
@@ -4651,15 +4698,18 @@ export type CreateInboxReplyResponse = {
 
 export type CreateInboxSendOfferRequest = {
   amount: number;
+  /** Optional ISO 4217 code of the currency you are sending the amount in. It must be the listing's currency on that marketplace; another one is refused with currency_mismatch. Nothing is converted. */
+  currency?: string;
   /** Optional text sent with the offer; the marketplace shows it as a message of its own. */
   note?: string;
 };
 
 export type CreateInboxSendOfferResponse = {
+  message: CreateInboxSendOfferResponseMessage;
+  currency?: string | null;
   jobId: string;
   messageId: string;
   deliveryStatus?: "sending" | "sent" | "failed" | null;
-  message: CreateInboxSendOfferResponseMessage;
 };
 
 export type CreateInboxSendOfferResponseMessage = {
@@ -4691,6 +4741,12 @@ export type CreateInboxSendOfferResponseMessage = {
   automation?: "hash_harvest" | null;
   automationWorkflowId?: string | null;
   automationRunId?: string | null;
+};
+
+export type CreateIntegrationAsanaTestTaskResponse = {
+  /** Asana's own link to the task (`permalink_url`). */
+  permalinkUrl: string;
+  task: ListIntegrationAsanaTasksItem;
 };
 
 export type CreateIntegrationLinearIssueRequest = {
@@ -5046,6 +5102,7 @@ export type CreateInventoryMoveResponseData = {
 
 export type CreateInventoryRequest = {
   defaultTitle: string;
+  /** Accepts a number, or a string. */
   originalPrice?: unknown;
   brand?: string;
   size?: string;
@@ -5056,7 +5113,8 @@ export type CreateInventoryRequest = {
   gender?: string;
   itemType?: string;
   sizeSystem?: string;
-  condition?: string;
+  /** The item's condition: one of new, like_new, good, fair, poor, refurbished. It is what each marketplace's own condition is mapped from at publish. Older values are still accepted and stored as the condition they mean: new_with_tags = new, nwt = new, brand_new = new, new_without_tags = like_new, nwot = like_new, good_used = good, used = good, very_good = good. Anything else is a 400. */
+  condition?: "new" | "like_new" | "good" | "fair" | "poor" | "refurbished";
   color?: string[];
   category?: CreateInventoryRequestCategory;
   tags?: string[];
@@ -5066,7 +5124,6 @@ export type CreateInventoryRequest = {
   images?: string[];
   videoUrl?: string | null;
   notes?: string;
-  /** Where it sits: a free-text location, and the bin / shelf (0242). */
   warehouseLocation?: string;
   storageBin?: string;
   storageNote?: string;
@@ -5075,33 +5132,23 @@ export type CreateInventoryRequest = {
   dimensionLIn?: number;
   dimensionWIn?: number;
   dimensionHIn?: number;
-  /** What one unit costs you, in cents (the supplier's price): net profit's cost of goods. */
   costBasisCents?: number | null;
   supplier?: CreateInventoryRequestSupplier;
-  /**
-   * Reorder point ("Reorder at"): due a restock once available stock is at or below it; on.inventory.low_stock
-   * fires once per crossing. Par level ("Restock to"): the suggested order is par minus available. null clears.
-   */
   reorderPoint?: number | null;
   parLevel?: number | null;
-  /** Who the seller reorders from (free text; not `supplier`, the dropship source). */
   preferredSupplier?: string | null;
 };
 
-/** Deprecated and ignored: an inventory item has no category (it is a listing fact). Set it on the listing. */
+/** Deprecated, ignored: an inventory item has no category. Set category on the listing (POST /v1/listings). */
 export type CreateInventoryRequestCategory = {
   main?: string;
   sub?: string;
   sub2?: string;
 };
 
-/**
- * Where the item comes from (services/inventory-items/supplier.ts). Decides which marketplaces it may be
- * crossposted to; Crossly never orders from the supplier. null clears it.
- */
 export type CreateInventoryRequestSupplier = {
   name: string;
-  kind?: "wholesale" | "retailer";
+  kind?: "retailer" | "wholesale";
   productUrl?: string | null;
   productId?: string | null;
   sku?: string | null;
@@ -5550,6 +5597,31 @@ export type CreateListingBulkDelistPreviewResponseMarketplaces = {
   activeCount: number;
   accountStatus: "unknown" | "active" | "needs_reauth";
 };
+
+export type CreateListingBulkDelistRequest = {
+  listingIds: string[];
+  filters?: CreateListingBulkDelistRequestFilters;
+  /** End only these marketplaces' copies; omit to end every live copy. */
+  platforms?: CreateListingBulkDelistRequestPlatformsItem[];
+};
+
+export type CreateListingBulkDelistRequestFilters = {
+  listedMoreThanDays?: number;
+  noSaleDays?: number;
+  priceMin?: number;
+  priceMax?: number;
+  viewsLessThan?: number;
+  favoritesLessThan?: number;
+  quantityAvailableLessThanOrEqual?: number;
+  listedOnLessThan?: number;
+  listedOnAtLeast?: number;
+  brandContains?: string;
+  hasAnyLabels?: string[];
+  hasNoneLabels?: string[];
+  condition?: string;
+};
+
+export type CreateListingBulkDelistRequestPlatformsItem = "ebay" | "etsy" | "shopify" | "woocommerce" | "stockx" | "tiktok_shop" | "instagram_shop" | "google_shopping" | "reverb" | "bonanza" | "bigcommerce" | "wix" | "discogs" | "tcgplayer" | "manapool" | "cardmarket" | "bricklink" | "onbuy" | "allegro" | "trademe" | "kaufland" | "brickowl" | "square" | "godaddy" | "squarespace" | "amazon" | "walmart" | "poshmark" | "mercari" | "facebook" | "depop" | "grailed" | "vinted" | "whatnot" | "vestiaire" | "offerup" | "curtsy" | "poizon" | "alias" | "crossly" | "ebid" | "cardnexus" | "lightspeed_r" | "lightspeed_x" | "sellstream" | "linkyhub";
 
 export type CreateListingBulkDuplicateRequest = {
   ids: string[];
@@ -8592,8 +8664,10 @@ export type CreateNotifyActionResponse = {
 
 export type CreateOfferRespondRequest = {
   action: "accept" | "decline" | "counter";
-  /** Required when action is "counter". Your asking price for the set. */
+  /** Required when action is "counter". Your asking price for the set, in US dollar cents. */
   counterCents?: number;
+  /** Optional ISO 4217 code of the currency you are sending counterCents in. Crossly offers are USD; another currency is refused with currency_mismatch. Nothing is converted. */
+  currency?: string;
 };
 
 export type CreateOfferRespondResponse = {
@@ -20654,6 +20728,8 @@ export type GetAiStatusResponseOneOfCapabilities = {
 };
 
 export type GetAnalyticAutomationByWorkflowIdResponse = {
+  /** ISO 4217, upper-case: the store currency every attributed amount is in. Always sent. */
+  currency?: string | null;
   window: GetAnalyticAutomationByWorkflowIdResponseWindow;
   workflow: GetAnalyticAutomationByWorkflowIdResponseWorkflow;
   series: GetAnalyticAutomationByWorkflowIdResponseSeries[];
@@ -20720,6 +20796,8 @@ export type GetAnalyticAutomationByWorkflowIdResponseWorkflowTouchesByAction = {
 };
 
 export type GetAnalyticAutomationResponse = {
+  /** ISO 4217, upper-case: the store currency every attributed amount is in (docs/CURRENCY.md). Always sent. */
+  currency?: string | null;
   window: GetAnalyticAutomationByWorkflowIdResponseWindow;
   /** Every workflow with activity in the window, plus every non-archived workflow; best earners first. */
   workflows: GetAnalyticAutomationByWorkflowIdResponseWorkflow[];
@@ -20823,6 +20901,10 @@ export type GetAnalyticBookkeepingResponse = {
   pendingDetailsCount: number;
   /** The books timezone the year was cut in. */
   tz: string;
+  /** The books currency every amount above is in (the default store's); sales in others are converted. */
+  currency: string;
+  /** Completed sales of the year in no line above: no exchange rate for their currency. */
+  unconvertedSales: number;
 };
 
 export type GetAnalyticBookkeepingResponseAnnualTotals = {
@@ -20860,6 +20942,8 @@ export type GetAnalyticBookkeepingResponsePlatformBreakdown = {
 
 export type GetAnalyticByPlatformResponse = {
   days: number;
+  currency: string;
+  unconvertedSales: number;
   breakdown: GetAnalyticByPlatformResponseBreakdown[];
 };
 
@@ -20886,6 +20970,10 @@ export type GetAnalyticCompareResponseData = {
   differences: GetAnalyticCompareResponseDataDifferences[];
   tests: GetAnalyticCompareResponseDataTests[];
   experimentIds: string[];
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticCompareResponseDataColumns = {
@@ -20927,6 +21015,10 @@ export type GetAnalyticCompareResponseDataTests = {
 };
 
 export type GetAnalyticDashboardResponse = {
+  /** The store currency every total below is in; the two sale lists carry each sale's own `currency`. */
+  currency: string;
+  /** Completed sales in the period left out of every total: no exchange rate for their currency. */
+  unconvertedSales: number;
   revenue: GetAnalyticDashboardResponseRevenue;
   profit: GetAnalyticDashboardResponseRevenue;
   soldItemsCount: GetAnalyticDashboardResponseRevenue;
@@ -20979,6 +21071,8 @@ export type GetAnalyticDashboardResponseRecentSales = {
   saleId: string;
   platform: string;
   platformOrderId?: string | null;
+  currency: string;
+  netProfitCurrency: string;
   detailsPending: boolean;
   salePrice?: number | null;
   platformFee?: number | null;
@@ -21037,8 +21131,10 @@ export type GetAnalyticDashboardResponseSellThroughCohortPrev = {
 export type GetAnalyticDashboardResponseTop5ItemsByRevenue = {
   saleId: string;
   platform: string;
+  currency: string;
   salePrice?: number | null;
   netProfit?: number | null;
+  netProfitCurrency: string;
   revenue: number;
   itemTitle?: string | null;
   itemImage?: string | null;
@@ -21168,6 +21264,10 @@ export type GetAnalyticGoalProgressResponse = {
 export type GetAnalyticGoalProgressResponseData = {
   rows: GetAnalyticGoalProgressResponseDataRows[];
   asOf: string;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticGoalProgressResponseDataRows = {
@@ -21180,11 +21280,26 @@ export type GetAnalyticGoalProgressResponseDataRows = {
   expectedWeighted: number;
   /** `actual` carried to the end of the period at the weighted pace. */
   projected: number;
+  /**
+   * The target in `currency` (the store currency now), integer cents: equal to goal.targetValue unless the goal's
+   * targetCurrency is another currency, in which case it is converted at today's rate. Null when that conversion has
+   * no exchange rate: progress is then 0 with status as computed against no target, and the client shows the goal's
+   * own target and currency. Only on money goals.
+   */
+  targetInCurrency?: number | null;
   /** actual ÷ target, 0 or more (over 1 when exceeded). */
   progress: number;
   status: "ahead" | "on_pace" | "behind" | "achieved" | "upcoming";
   /** True when the day-of-week weights came from the seller's history (enough sales days); false = linear. */
   weighted: boolean;
+  /**
+   * ISO 4217, upper-case: the currency a cents goal (profit, revenue) is measured in, i.e. the goal's store currency
+   * NOW. Sales in other currencies are converted at their day's rate, and so is a target typed in another currency
+   * (goal.targetCurrency, at today's rate: targetInCurrency). Always sent.
+   */
+  currency?: string | null;
+  /** Completed sales of the period that `actual` leaves out: no exchange rate for their currency. Always sent. */
+  unconvertedSales?: number | null;
 };
 
 /** The current period, [from, to] inclusive local dates (from is the goal's start when it began mid-period). */
@@ -21215,6 +21330,10 @@ export type GetAnalyticInventoryResponseData = {
   velocity: GetAnalyticInventoryResponseDataVelocity;
   health: GetAnalyticInventoryResponseDataHealth;
   period: GetAnalyticInventoryResponseDataPeriod;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticInventoryResponseDataAging = {
@@ -21250,6 +21369,11 @@ export type GetAnalyticInventoryResponseDataHealth = {
   detailsPendingSales: number;
   costMissingSoldUnits: number;
   estimatedFeeSales: number;
+  /**
+   * Completed sales left out of every total because their currency has no exchange rate into the store currency
+   * (docs/CURRENCY.md). Every other sale is converted at the rate of its own day. Always sent by the api.
+   */
+  unconvertedSales?: number | null;
   nonUsdSales: number;
   statsCoverage: GetAnalyticInventoryResponseDataHealthStatsCoverage[];
 };
@@ -21321,6 +21445,7 @@ export type GetAnalyticItemResponse = {
   total: number;
   page: number;
   limit: number;
+  currency: string;
 };
 
 export type GetAnalyticItemResponseItems = {
@@ -21339,7 +21464,9 @@ export type GetAnalyticItemResponseItems = {
   platformFee?: number | null;
   shippingCost?: number | null;
   costOfGoods?: number | null;
+  currency: string;
   netProfit?: number | null;
+  netProfitCurrency: string;
   marginPct?: number | null;
   daysToSell?: number | null;
   detectedAt: string;
@@ -21362,6 +21489,10 @@ export type GetAnalyticMarketplaceByPlatformResponseData = {
   atRisk: GetAnalyticMarketplaceByPlatformResponseDataAtRisk[];
   heatmap: GetAnalyticMarketplaceByPlatformResponseDataHeatmap[];
   offers: GetAnalyticMarketplaceByPlatformResponseDataOffers;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticMarketplaceByPlatformResponseDataAtRisk = {
@@ -21483,6 +21614,10 @@ export type GetAnalyticMarketplaceResponseData = {
    * (api-orders returns/platform-return.ts); a return with none is `reason: null`.
    */
   returnReasons: GetAnalyticMarketplaceResponseDataReturnReasons[];
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticMarketplaceResponseDataHeadToHead = {
@@ -21583,6 +21718,10 @@ export type GetAnalyticOfferResponseData = {
   discountBands: GetAnalyticOfferResponseDataDiscountBands[];
   /** The band with the most net profit per offer among bands with at least OFFER_BAND_MIN_DECIDED decided offers. */
   bestBand?: "0-5%" | "5-10%" | "10-15%" | "15-20%" | "20-30%" | "30%+" | null;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticOfferResponseDataByPlatform = {
@@ -21726,6 +21865,10 @@ export type GetAnalyticOverviewResponseData = {
   sellThrough: GetAnalyticDashboardResponseSellThroughCohort;
   health: GetAnalyticInventoryResponseDataHealth;
   insights: GetAnalyticMarketplaceResponseDataInsights[];
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticOverviewResponseDataByPlatform = {
@@ -21793,6 +21936,10 @@ export type GetAnalyticPerformanceResponseData = {
   totals: GetAnalyticPerformanceResponseDataTotals;
   unlinkedSales: GetAnalyticPerformanceResponseDataUnlinkedSales;
   health: GetAnalyticInventoryResponseDataHealth;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticPerformanceResponseDataRows = {
@@ -21937,6 +22084,10 @@ export type GetAnalyticSegmentByKeyResponseData = {
   priceBands: GetAnalyticSegmentByKeyResponseDataPriceBands[];
   topItems: GetAnalyticMarketplaceByPlatformResponseDataTopItems[];
   unsold: GetAnalyticPerformanceResponseDataRows[];
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticSegmentByKeyResponseDataPriceBands = {
@@ -21988,6 +22139,10 @@ export type GetAnalyticSegmentResponseData = {
   other?: GetAnalyticSegmentResponseDataOther;
   health: GetAnalyticInventoryResponseDataHealth;
   insights: GetAnalyticMarketplaceResponseDataInsights[];
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetAnalyticSegmentResponseDataOther = {
@@ -22051,6 +22206,8 @@ export type GetAnalyticSegmentResponseDataRowsSellThrough = {
 
 export type GetAnalyticSummaryResponse = {
   days: number;
+  currency: string;
+  unconvertedSales: number;
   sales: number;
   revenue: number;
   fees: number;
@@ -22063,6 +22220,8 @@ export type GetAnalyticSummaryResponse = {
 
 export type GetAnalyticTimeseryResponse = {
   days: number;
+  currency: string;
+  unconvertedSales: number;
   granularity: "day" | "week" | "month";
   series: GetAnalyticTimeseryResponseSeries[];
 };
@@ -22639,6 +22798,10 @@ export type GetBookResponseData = {
   salesTax: GetBookResponseDataSalesTax;
   liabilities?: GetBookResponseDataLiabilities;
   health: GetBookResponseDataHealth;
+  /** ISO 4217, upper-case: the currency every summed amount in this response is in (the store currency). */
+  currency?: string | null;
+  /** Completed sales in the response's window that are in no total: no exchange rate for their currency. */
+  unconvertedSales?: number | null;
 };
 
 export type GetBookResponseDataByMarketplace = {
@@ -22723,6 +22886,11 @@ export type GetBookResponseDataHealth = {
   detailsPendingSales: number;
   costMissingSoldUnits: number;
   estimatedFeeSales: number;
+  /**
+   * Completed sales left out of every total because their currency has no exchange rate into the store currency
+   * (docs/CURRENCY.md). Every other sale is converted at the rate of its own day. Always sent by the api.
+   */
+  unconvertedSales?: number | null;
   nonUsdSales: number;
   statsCoverage: GetAnalyticInventoryResponseDataHealthStatsCoverage[];
   businessInfoMissing: boolean;
@@ -22848,6 +23016,13 @@ export type GetBookTransactionResponseData = {
   page: GetAnalyticExperimentResponseDataPage;
   range: GetBookExpenseResponseDataRange;
   totals: GetBookTransactionResponseDataTotals;
+  /**
+   * The books currency: `totals` and every row's cents are in it. A row sold in another currency also carries
+   * `currency` (its own), `native` (its figures in that currency) and `fxRate`.
+   */
+  currency: string;
+  /** Matching sales that are in no total: no exchange rate for their currency (`unconverted` on the row). */
+  unconvertedSales: number;
   rows: GetBookTransactionResponseDataRows[];
 };
 
@@ -22877,13 +23052,42 @@ export type GetBookTransactionResponseDataRows = {
   fullyRefunded: boolean;
   appShareCents: number;
   taxCollectedCents: number;
+  /** The SALE's own currency (upper-case ISO; USD when the sale has none). */
   currency: string;
   netCents: number;
   /** The store it sold in; null/absent = the default store (books/stores.ts storeIdOfSale). */
   storeId?: string | null;
+  /**
+   * Set only on a sale in another currency than the books: the currency every cents field above is in (the store's),
+   * the factor used (null when there is no rate), and the same lines in the sale's own currency.
+   */
+  storeCurrency?: string | null;
+  fxRate?: number | null;
+  native?: GetBookTransactionResponseDataRowsNative;
+  /** True when the sale could not be converted: it carries no money in the books currency and is in no total. */
+  unconverted?: boolean | null;
+  /**
+   * The factor from the sale's currency into US dollars on the sale's day, for the 1099-K comparison (a 1099-K is a
+   * US dollar form whatever the books currency). Set only on a sale that is not in USD; null when there is no rate.
+   * Read through usdCentsOf.
+   */
+  usdRate?: number | null;
 };
 
-/** Sums over every matching row, not just this page. */
+export type GetBookTransactionResponseDataRowsNative = {
+  grossCents: number;
+  refundedCents: number;
+  keptCents: number;
+  feeCents: number;
+  shippingCostCents: number;
+  shippingChargedCents: number;
+  cogsCents: number;
+  appShareCents: number;
+  taxCollectedCents: number;
+  netCents: number;
+} | null;
+
+/** Sums over every matching row, not just this page, in `currency`. */
 export type GetBookTransactionResponseDataTotals = {
   grossCents: number;
   refundedCents: number;
@@ -25883,6 +26087,63 @@ export type GetGenderResponse = {
   genders: string[];
 };
 
+export type GetGlanceResponse = {
+  /**
+   * ISO 4217, upper-case: the store currency `revenue` is in. Always present (also without analytics:read). An
+   * order in `orders` carries its own `currency`.
+   */
+  currency: string;
+  /**
+   * Sales of the revenue window that `revenue` leaves out because their currency has no exchange rate into the store
+   * currency. 0 in the normal case, and 0 without analytics:read (revenue is then null).
+   */
+  unconvertedSales: number;
+  revenue?: GetGlanceResponseRevenue;
+  /** Orders waiting to be shipped. null without orders:read. */
+  toShip?: number | null;
+  /** Unread conversations plus unread offers. null without inbox:read. */
+  unread?: number | null;
+  /** The newest orders waiting to be shipped. null without orders:read. */
+  orders?: GetGlanceResponseOrders[] | null;
+  /** When this answer was computed (ISO 8601). */
+  generatedAt: string;
+};
+
+export type GetGlanceResponseOrders = {
+  id: string;
+  /** Title of the listing that sold, at most TITLE_MAX characters. null when no listing is linked. */
+  title?: string | null;
+  sku?: string | null;
+  /** The sale price in integer cents of `currency`. null while the sale's details are pending. */
+  priceCents?: number | null;
+  /** ISO 4217, upper-case, never null: the currency priceCents is in (the order's own, which can differ per order). */
+  currency: string;
+  quantity: number;
+  /** Marketplace id (ebay, poshmark...). */
+  platform: string;
+  /** needs_fulfillment, label_purchased or late_shipment. */
+  status: string;
+  /** The buyer's name, else their marketplace username. */
+  buyer?: string | null;
+  /** "City, ST", else "City, Country". Never a street address. */
+  shipTo?: string | null;
+  /** The order number to show: the Crossly order number, else the marketplace's order id. */
+  reference?: string | null;
+  /** ISO 8601. */
+  createdAt: string;
+  /** ISO 8601 ship-by deadline; null when unknown. */
+  shipByAt?: string | null;
+};
+
+/**
+ * Net sales (gross minus refunds) of the last `days` calendar days, in integer cents of `currency`, every sale
+ * converted at the rate of its own day. null without analytics:read.
+ */
+export type GetGlanceResponseRevenue = {
+  days: number;
+  netSalesCents: number;
+} | null;
+
 export type GetGradingPriceBookResponse = {
   graders: GetGradingPriceBookResponseGraders[];
   /** Always 0: Crossly adds nothing to the grader's price. Kept so older apps and SDKs that read it still work. */
@@ -26383,7 +26644,7 @@ export type GetInboxCountResponseUnread = {
 };
 
 export type GetInboxResponse = {
-  messages: CreateInboxSendOfferResponseMessage[];
+  messages: GetInboxResponseMessagesItem[];
   listingId?: string | null;
   itemTitle?: string | null;
   itemThumbnail?: string | null;
@@ -26392,6 +26653,7 @@ export type GetInboxResponse = {
   itemPrice?: number | null;
   itemCurrency?: string | null;
   canSendOffer: boolean;
+  offerCurrency?: string | null;
   status: string;
   id: string;
   platform: string;
@@ -26420,6 +26682,38 @@ export type GetInboxResponse = {
   assigneeUserId?: string | null;
   snoozedUntil?: string | null;
   firstUnansweredAt?: string | null;
+};
+
+export type GetInboxResponseMessagesItem = {
+  body?: string | null;
+  id: string;
+  videoUrl?: string | null;
+  offerAmount?: string | null;
+  offerStatus?: "expired" | "pending" | "accepted" | "declined" | "voided" | null;
+  conversationId: string;
+  platformMessageId?: string | null;
+  sender: string;
+  authorUserId?: string | null;
+  attachments?: string[] | null;
+  sentAt: string;
+  syncedAt?: string | null;
+  aiIntent?: string | null;
+  aiUrgency?: string | null;
+  aiScamScore?: number | null;
+  aiSuggestedReply?: string | null;
+  aiTriagedAt?: string | null;
+  stickerId?: string | null;
+  gifUrl?: string | null;
+  videoThumbUrl?: string | null;
+  voiceUrl?: string | null;
+  voiceDurationSeconds?: number | null;
+  readAt?: string | null;
+  deliveryStatus?: "sending" | "sent" | "failed" | null;
+  deliveryError?: string | null;
+  automation?: "hash_harvest" | null;
+  automationWorkflowId?: string | null;
+  automationRunId?: string | null;
+  offerCurrency?: string;
 };
 
 export type GetInboxSettingResponse = {
@@ -27167,6 +27461,7 @@ export type GetInventoryValueHistoryResponseDataPoints = {
   id: string;
   createdAt: string;
   userId: string;
+  currency?: string | null;
   costCents: number;
   snapshotDate: string;
   itemCount: number;
@@ -27356,6 +27651,7 @@ export type GetListingManagementResponseData = {
 } | null;
 
 export type GetListingOfferFloorResponse = {
+  currency: string;
   /** The lowest gross price an offer may be accepted or countered at here, or null for none. */
   grossCents?: number | null;
   origin?: "listing" | "item" | "break_even" | null;
@@ -28606,6 +28902,7 @@ export type GetOfferResponseOffers = {
   id: string;
   status: string;
   amountCents: number;
+  currency: string;
   /** Asking total when the offer was made — what the buyer responded to. */
   listedTotalCents?: number | null;
   isBundle: boolean;
@@ -28951,6 +29248,11 @@ export type GetOrderResponse = {
   trade?: GetOrderResponseTrade;
   buyerCompany?: GetOrderResponseBuyerCompany;
   buyerAddress?: GetOrderResponseBuyerAddress;
+  /**
+   * ISO 4217, upper-case, never null: the currency every amount of the order is in (the sale's own; USD when the
+   * sale has none or the order has no sale row). docs/CURRENCY.md "API contract".
+   */
+  currency: string;
   shippingCharged?: number | null;
   /** The listing's SKU (order.created `sku`). */
   sku?: string | null;
@@ -34480,6 +34782,8 @@ export type GetTaxSalesTaxResponseTotals = {
 };
 
 export type GetTaxScheduleCResponse = {
+  /** The books currency every amount is in (docs/CURRENCY.md); absent on a report built by hand = USD. */
+  currency?: string | null;
   year: number;
   businessName?: string | null;
   ein?: string | null;
@@ -43365,15 +43669,15 @@ export type GetWebhookDeliveryResponse = {
   userId: string;
   deliveredAt?: string | null;
   lastError?: string | null;
-  attempts: number;
-  lastAttemptAt?: string | null;
   eventId: string;
+  attempts: number;
   responseBody?: string | null;
   webhookId: string;
   eventName: string;
   lastStatusCode?: number | null;
   durationMs?: number | null;
   redeliveryOf?: string | null;
+  lastAttemptAt?: string | null;
 };
 
 export type GetWebhookDeliveryResponseRequest = {
@@ -44601,8 +44905,8 @@ export type GetWorldContestMineResponseDataEntries = {
   id: string;
   createdAt: string;
   userId: string;
-  attempts: number;
   stripePaymentIntentId?: string | null;
+  attempts: number;
   contestId: string;
   bestScore?: number | null;
   bestAt?: string | null;
@@ -53380,6 +53684,7 @@ export type ListImportsResponse = {
 
 export type ListInboxItem = {
   canSendOffer: boolean;
+  offerCurrency?: string | null;
   status: string;
   id: string;
   platform: string;
@@ -53441,7 +53746,7 @@ export type ListInsightByPlatformResponse = {
 
 export type ListIntegrationAsanaTasksItem = {
   id: string;
-  /** An AsanaEventKey, or `task_added` for a task that came from Asana. */
+  /** An AsanaEventKey, `task_added` for a task that came from Asana, or `test_task` for a test task. */
   eventKey: string;
   recordType?: string | null;
   recordId?: string | null;
@@ -55667,6 +55972,11 @@ export type ListOfferReceivedItem = {
   offerCents: number;
   /** The seller's counter, in cents, once there is one. */
   counterCents?: number | null;
+  /**
+   * ISO 4217, upper-case, never null: the currency offerCents and counterCents are in. An offer is made on a
+   * marketplace listing, so it is that listing's currency there (the channel's own, else the listing's, else USD).
+   */
+  currency: string;
   /** open | accepted | declined | expired | countered, as last read from the marketplace. */
   status: string;
   /** When the buyer made it on the marketplace. */
@@ -55675,6 +55985,15 @@ export type ListOfferReceivedItem = {
   expiresAt?: string | null;
   /** When Crossly recorded it: the order of this list. */
   createdAt: string;
+  /**
+   * The buyer conversation the offer was made in (the id POST /v1/inbox/{conversationId}/offer takes); null when the
+   * offer names no conversation of the seller's (most marketplaces' offers are not made in a conversation).
+   */
+  conversationId?: string | null;
+  /** For an offer on the seller's Crossly shop: the id POST /v1/offers/{id}/respond takes. Null otherwise. */
+  crosslyOfferId?: string | null;
+  /** How to answer it: conversation | crossly_offer | none. */
+  answerVia: "none" | "conversation" | "crossly_offer";
 };
 
 /** The canonical collection envelope. The array is ALWAYS under `data`, never under the noun — so one accessor works for every list endpoint. */
@@ -55964,6 +56283,11 @@ export type ListOrdersItem = {
   trade?: GetOrderResponseTrade;
   buyerCompany?: GetOrderResponseBuyerCompany;
   buyerAddress?: GetOrderResponseBuyerAddress;
+  /**
+   * ISO 4217, upper-case, never null: the currency every amount of the order is in (the sale's own; USD when the
+   * sale has none or the order has no sale row). docs/CURRENCY.md "API contract".
+   */
+  currency?: string | null;
   shippingCharged?: number | null;
   /** The listing's SKU (order.created `sku`). */
   sku?: string | null;
@@ -57586,6 +57910,9 @@ export type ListReturnsResponse = {
 };
 
 export type ListSalesItem = {
+  currency: string;
+  netProfit?: string | null;
+  netProfitCurrency: string;
   itemTitle?: string | null;
   clientReferenceId?: string | null;
   listingDashboardUrl?: string | null;
@@ -57593,9 +57920,7 @@ export type ListSalesItem = {
   id: string;
   platform: string;
   userId: string;
-  currency?: string | null;
   storefrontId?: string | null;
-  netProfit?: string | null;
   shippingCost?: string | null;
   shippingCharged?: string | null;
   inventoryItemId?: string | null;
@@ -57607,6 +57932,7 @@ export type ListSalesItem = {
   deletedAt?: string | null;
   orderId?: string | null;
   salePrice?: string | null;
+  currencySource?: "store" | "platform" | "email" | "region" | null;
   platformFee?: string | null;
   taxCollected?: string | null;
   feeSource?: string | null;
@@ -70205,40 +70531,7 @@ export type UpdateInboxConversationRequest = {
 };
 
 export type UpdateInboxConversationResponse = {
-  conversation: UpdateInboxConversationResponseConversation;
-};
-
-export type UpdateInboxConversationResponseConversation = {
-  status: string;
-  id: string;
-  platform: string;
-  createdAt: string;
-  userId: string;
-  accountSlot: number;
-  source?: string | null;
-  labels: string[];
-  inventoryItemId?: string | null;
-  listingId?: string | null;
-  platformListingId?: string | null;
-  buyerUsername?: string | null;
-  orderId?: string | null;
-  platformConversationId: string;
-  buyerPlatformId?: string | null;
-  buyerAvatarUrl?: string | null;
-  buyerAvatarSourceUrl?: string | null;
-  subject?: string | null;
-  isRead: boolean;
-  isHidden: boolean;
-  hasOffer: boolean;
-  offerAmount?: string | null;
-  offerStatus?: string | null;
-  platformConversationUrl?: string | null;
-  lastMessageAt?: string | null;
-  supersededAt?: string | null;
-  isStarred: boolean;
-  assigneeUserId?: string | null;
-  snoozedUntil?: string | null;
-  firstUnansweredAt?: string | null;
+  conversation: CreateInboxConversationOfferActionResponseConversation;
 };
 
 export type UpdateInboxSettingRequest = {
@@ -70418,6 +70711,7 @@ export type UpdateInventoryKitResponseDataKit = {
 
 export type UpdateInventoryRequest = {
   defaultTitle?: string;
+  /** Accepts a number, or a string. */
   originalPrice?: unknown;
   brand?: string;
   size?: string;
@@ -70428,7 +70722,8 @@ export type UpdateInventoryRequest = {
   gender?: string;
   itemType?: string;
   sizeSystem?: string;
-  condition?: string;
+  /** The item's condition: one of new, like_new, good, fair, poor, refurbished. It is what each marketplace's own condition is mapped from at publish. Older values are still accepted and stored as the condition they mean: new_with_tags = new, nwt = new, brand_new = new, new_without_tags = like_new, nwot = like_new, good_used = good, used = good, very_good = good. Anything else is a 400. */
+  condition?: "new" | "like_new" | "good" | "fair" | "poor" | "refurbished";
   color?: string[];
   category?: CreateInventoryRequestCategory;
   tags?: string[];
@@ -70438,7 +70733,6 @@ export type UpdateInventoryRequest = {
   images?: string[];
   videoUrl?: string | null;
   notes?: string;
-  /** Where it sits: a free-text location, and the bin / shelf (0242). */
   warehouseLocation?: string;
   storageBin?: string;
   storageNote?: string;
@@ -70447,16 +70741,10 @@ export type UpdateInventoryRequest = {
   dimensionLIn?: number;
   dimensionWIn?: number;
   dimensionHIn?: number;
-  /** What one unit costs you, in cents (the supplier's price): net profit's cost of goods. */
   costBasisCents?: number | null;
   supplier?: CreateInventoryRequestSupplier;
-  /**
-   * Reorder point ("Reorder at"): due a restock once available stock is at or below it; on.inventory.low_stock
-   * fires once per crossing. Par level ("Restock to"): the suggested order is par minus available. null clears.
-   */
   reorderPoint?: number | null;
   parLevel?: number | null;
-  /** Who the seller reorders from (free text; not `supplier`, the dropship source). */
   preferredSupplier?: string | null;
 };
 
@@ -81385,6 +81673,20 @@ export interface ApiOperations {
     body: CreateGeoLocationCheckRequest;
     response: CreateGeoLocationCheckResponse;
   };
+  /** Glance: 30-day net sales, orders to ship, unread count and a short to-ship list (watches, widgets). */
+  getGlance: {
+    method: 'GET';
+    path: "/v1/glance";
+    pathParams: never;
+    query: {
+      /** How many to-ship orders to list, newest first. 0 = none (the numbers only). */
+      orders?: number;
+      /** IANA time zone for the revenue day boundaries. Default UTC. */
+      tz?: string;
+    };
+    body: never;
+    response: GetGlanceResponse;
+  };
   /** The grading price book: every grader, its services (per-card price, minimum cards, max declared value, turnaround) and add-ons, plus Crossly handling. The same data the dashboard prices from. */
   getGradingPriceBook: {
     method: 'GET';
@@ -81772,7 +82074,7 @@ export interface ApiOperations {
     body: never;
     response: ListImportsItem;
   };
-  /** List conversations. `filter` narrows to the rows GET /v1/inbox/counts counts; `assignee` (me | none | a user id) and `snoozed` to the team-triage views. Each row carries assigneeUserId, snoozedUntil and firstUnansweredAt (the needs-reply clock). */
+  /** List conversations. `filter` narrows to the rows GET /v1/inbox/counts counts; `assignee` (me | none | a user id) and `snoozed` to the team-triage views. Each row carries assigneeUserId, snoozedUntil and firstUnansweredAt (the needs-reply clock); offerAmount is in offerCurrency. */
   listInbox: {
     method: 'GET';
     path: "/v1/inbox";
@@ -81917,7 +82219,7 @@ export interface ApiOperations {
     body: never;
     response: GetInboxConversationMessageResponse;
   };
-  /** Accept / counter / decline an active offer on a conversation. */
+  /** Accept / counter / decline an active offer on a conversation. counterAmount is in the offer's currency (the listing's on that marketplace); the response names it in currency. */
   createInboxConversationOfferAction: {
     method: 'POST';
     path: "/v1/inbox/conversations/{id}/offer-action";
@@ -81926,7 +82228,7 @@ export interface ApiOperations {
     };
     query: never;
     body: CreateInboxConversationOfferActionRequest;
-    response: UpdateInboxConversationResponse;
+    response: CreateInboxConversationOfferActionResponse;
   };
   /** Report a conversation's buyer (or one of their messages, `messageId`) to Crossly's trust team. Any platform's thread can be reported; on a Crossly thread the buyer is the reported member, on a marketplace thread the trust team reads the thread. Nothing is sent to the buyer. */
   createInboxConversationReport: {
@@ -81977,7 +82279,7 @@ export interface ApiOperations {
     body: UpdateInboxSettingRequest;
     response: GetInboxSettingResponse;
   };
-  /** Get one conversation with its messages and the item it is about (itemTitle, itemThumbnail, itemPrice, itemCurrency, itemUrl on the platform, listingId in Crossly, crosslyListingSlug, canSendOffer). An offer made in the thread is a message with offerAmount + offerStatus. */
+  /** Get one conversation with its messages and the item it is about (itemTitle, itemThumbnail, itemPrice, itemCurrency, itemUrl on the platform, listingId in Crossly, crosslyListingSlug, canSendOffer). An offer made in the thread is a message with offerAmount + offerStatus, in offerCurrency. */
   getInbox: {
     method: 'GET';
     path: "/v1/inbox/{id}";
@@ -82021,7 +82323,7 @@ export interface ApiOperations {
     body: CreateInboxSendOfferRequest;
     response: CreateInboxSendOfferResponse;
   };
-  /** Platform velocity + margin insight (90-day window): units, net sales, median days to sell, ASP and net after the real marketplace fees. */
+  /** Platform velocity + margin insight (90-day window): units, net sales, median days to sell, ASP and net after the real marketplace fees. Amounts are in the store currency, named in the top-level currency; unconvertedSales counts sales left out for want of an exchange rate. */
   listInsightByPlatform: {
     method: 'GET';
     path: "/v1/insights/by-platform";
@@ -82093,6 +82395,15 @@ export interface ApiOperations {
     };
     body: never;
     response: ListIntegrationAsanaTasksResponse;
+  };
+  /** Create one sample task, named Crossly test task, in the store's chosen Asana project and section, to check the connection. It is about no order or item, and completing it changes nothing in Crossly. Returns `permalinkUrl` (the task in Asana) and the linked `task`. At most one a minute per store; 409 when Asana is not connected or no project is picked. */
+  createIntegrationAsanaTestTask: {
+    method: 'POST';
+    path: "/v1/integrations/asana/test-task";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: CreateIntegrationAsanaTestTaskResponse;
   };
   /** Workspaces the connected Asana account can see, for `workspaceId`. */
   listIntegrationAsanaWorkspaces: {
@@ -83449,7 +83760,7 @@ export interface ApiOperations {
     path: "/v1/listings/bulk-delist";
     pathParams: never;
     query: never;
-    body: CreateListingBulkDeleteRequest;
+    body: CreateListingBulkDelistRequest;
     response: CreateListingBulkDeleteResponse;
   };
   /** Preview which marketplaces a delist would touch */
@@ -83458,7 +83769,7 @@ export interface ApiOperations {
     path: "/v1/listings/bulk-delist-preview";
     pathParams: never;
     query: never;
-    body: CreateListingBulkDeleteRequest;
+    body: CreateListingBulkDelistRequest;
     response: CreateListingBulkDelistPreviewResponse;
   };
   /** One draft copy of each listing (1-100), titled like the original. A listing that cannot be copied is reported on its row; after a plan-limit refusal the rest are reported refused. */
@@ -84190,7 +84501,7 @@ export interface ApiOperations {
     body: never;
     response: GetListingManagementResponse;
   };
-  /** The lowest price an offer may be accepted or countered at for this listing on a platform: grossCents, origin (listing | item | break_even | null), text, and the same as floorCents + floorSource. */
+  /** The lowest price an offer may be accepted or countered at for this listing on a platform: grossCents, origin (listing | item | break_even | null), text, and the same as floorCents + floorSource. currency names what the amounts are in: the currency of the listing on that platform. */
   getListingOfferFloor: {
     method: 'GET';
     path: "/v1/listings/{id}/offer-floor";
@@ -102654,7 +102965,7 @@ export interface ApiOperations {
     body: never;
     response: ListWebhooksResponse;
   };
-  /** Register a webhook of any type (kind: json|slack|discord|teams|telegram|google_chat|mattermost|basecamp|zapier; default json). eventDelivery false = automation only (notify.* steps). Returns the signing secret once (json). */
+  /** Register a webhook of any type (kind: json|slack|discord|teams|telegram|google_chat|mattermost|basecamp|zapier; default json). eventDelivery false = automation only (notify.* steps). Returns the signing secret once (json): a retry with the same Idempotency-Key creates no second webhook and replays the response without the secret (idempotentReplay.omitted names it). */
   createWebhook: {
     method: 'POST';
     path: "/v1/webhooks";
@@ -110869,6 +111180,7 @@ export interface ApiRoutes {
   "GET /v1/games/results/mine": ApiOperations["listGameResultMine"];
   "GET /v1/genders": ApiOperations["getGender"];
   "POST /v1/geo/location-check": ApiOperations["createGeoLocationCheck"];
+  "GET /v1/glance": ApiOperations["getGlance"];
   "GET /v1/grading/price-book": ApiOperations["getGradingPriceBook"];
   "GET /v1/grading/rate-card": ApiOperations["listGradingRateCard"];
   "GET /v1/grading/runs": ApiOperations["listGradingRuns"];
@@ -110938,6 +111250,7 @@ export interface ApiRoutes {
   "DELETE /v1/integrations/asana": ApiOperations["deleteIntegrationAsana"];
   "GET /v1/integrations/asana/projects/{projectId}/sections": ApiOperations["listIntegrationAsanaProjectSections"];
   "GET /v1/integrations/asana/tasks": ApiOperations["listIntegrationAsanaTasks"];
+  "POST /v1/integrations/asana/test-task": ApiOperations["createIntegrationAsanaTestTask"];
   "GET /v1/integrations/asana/workspaces": ApiOperations["listIntegrationAsanaWorkspaces"];
   "GET /v1/integrations/asana/workspaces/{workspaceId}/projects": ApiOperations["listIntegrationAsanaWorkspaceProjects"];
   "GET /v1/integrations/linear": ApiOperations["getIntegrationLinear"];

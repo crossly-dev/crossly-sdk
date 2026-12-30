@@ -635,6 +635,7 @@ export {
 } from './resources/inventory-labels.js';
 export * from './resources/linear.js';
 export * from './resources/asana.js';
+export * from './resources/glance.js';
 export type {
   PhotoCleanupJob,
   PhotoCleanupOp,

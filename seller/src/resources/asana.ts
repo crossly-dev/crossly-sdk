@@ -8,6 +8,7 @@
  *   update(patch)                PATCH  /v1/integrations/asana                                      `integrations:write`
  *   disconnect()                 DELETE /v1/integrations/asana                                      `integrations:write`
  *   tasks(filter?)               GET    /v1/integrations/asana/tasks                                `integrations:read`
+ *   sendTestTask()               POST   /v1/integrations/asana/test-task                            `integrations:write`
  *
  * Connecting an account needs a person in a browser (Asana's consent screen): `status().settingsUrl` is the page.
  * Per store: `storefrontId`, else the client's store, else the default store. A token is never returned.
@@ -68,7 +69,7 @@ export interface AsanaStatus {
 
 export interface AsanaTask {
   id: string;
-  /** An AsanaEventKey, or `task_added` for a task that came from Asana. */
+  /** An AsanaEventKey, `task_added` for a task that came from Asana, or `test_task` for a test task. */
   eventKey: string;
   recordType: AsanaRecordType | null;
   recordId: string | null;
@@ -104,6 +105,11 @@ export type AsanaOptionList = { data: AsanaOption[] };
 export type AsanaConnectionResponse = { connection: AsanaConnection };
 export type AsanaDisconnectResponse = { disconnected: boolean; revokedAtAsana: boolean };
 export type AsanaTaskList = { data: AsanaTask[] };
+export type AsanaTestTaskResponse = {
+  /** The test task in Asana. */
+  permalinkUrl: string;
+  task: AsanaTask;
+};
 
 export class AsanaResource {
   constructor(private http: HttpClient) {}
@@ -172,6 +178,18 @@ export class AsanaResource {
       path: '/v1/integrations/asana/tasks',
       query,
       storefrontId,
+    });
+  }
+
+  /**
+   * Create one sample task ("Crossly test task") in the chosen project and section, to check the connection. It is
+   * about no order or item, and completing it changes nothing in Crossly. At most one a minute per store.
+   */
+  sendTestTask(opts: StoreOpts = {}) {
+    return this.http.request<AsanaTestTaskResponse>({
+      method: 'POST',
+      path: '/v1/integrations/asana/test-task',
+      storefrontId: opts.storefrontId,
     });
   }
 }
