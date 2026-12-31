@@ -1,5 +1,11 @@
 # @crossly/sdk
 
+## 0.3.16
+
+_2026-12-31_
+
+- Maintenance release: internal changes and dependency updates, with no change recorded for users of the package.
+
 ## 0.3.15
 
 _2026-12-30_

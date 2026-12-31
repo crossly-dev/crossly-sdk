@@ -38,6 +38,8 @@ import {
 } from './resources.js';
 import { VaultMarketsResource } from './vault-markets.js';
 import { HomeResource } from './home.js';
+import { PhoneWidgetResource } from './phone-widget.js';
+import { GlanceResource } from './glance.js';
 import { WholesaleResource } from './wholesale.js';
 import { WalletsResource } from './wallets.js';
 import { LoyaltyResource } from './loyalty.js';
@@ -90,6 +92,17 @@ export { PassportsResource } from './resources.js';
 export { VaultMarketsResource } from './vault-markets.js';
 export { HomeResource } from './home.js';
 export type { HomePet, HomePrivacy, HomeSettingsPatch, HomeTheme, PetKind } from './home.js';
+export { PhoneWidgetResource } from './phone-widget.js';
+export { GlanceResource } from './glance.js';
+export type { BuyerGlance, GlanceHeadline, GlanceOffer, GlanceOrder, GlanceOrderStage, GlanceParams, GlancePriceDrop } from './glance.js';
+export type {
+  PhoneWidgetSummary,
+  WidgetDeal,
+  WidgetDrop,
+  WidgetOrder,
+  WidgetOrderStage,
+  WidgetPriceDrop,
+} from './phone-widget.js';
 export { WholesaleResource } from './wholesale.js';
 export { WalletsResource } from './wallets.js';
 export type { WalletPerk } from './wallets.js';
@@ -200,6 +213,10 @@ export interface CrosslyBuyerClient {
   vaultMarkets: VaultMarketsResource;
   /** Your home in Crossly World: privacy, look, layout, co-builders, guestbook. Spends nothing. */
   home: HomeResource;
+  /** The glance the phone widgets show: orders on their way, watched items that got cheaper, deals, the next drop. Read only. */
+  phoneWidget: PhoneWidgetResource;
+  /** What a watch shows: orders on the way, offers waiting on you, price drops, unread messages, one headline. Read only. */
+  glance: GlanceResource;
   /** Wholesale buying: quotes (RFQ), order sheets, reorder, CSV/PO validation, the trade cart, suppliers, statement. Never charges. */
   wholesale: WholesaleResource;
   /** Product passports: verify an item by its tag's code, claim it as its new owner. */
@@ -328,6 +345,8 @@ export function createBuyerClient(config: BuyerClientConfig): CrosslyBuyerClient
     agent: new AgentResource(http),
     vaultMarkets: new VaultMarketsResource(http),
     home: new HomeResource(http),
+    phoneWidget: new PhoneWidgetResource(http),
+    glance: new GlanceResource(http),
     wholesale: new WholesaleResource(http),
     passports: new PassportsResource(http),
     wallets: new WalletsResource(http),

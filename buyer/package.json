@@ -1,6 +1,6 @@
 {
   "name": "@crossly/buyer-sdk",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Official TypeScript SDK for the Crossly Buyer API — carts, orders, wishlists, offers and cashback for shoppers.",
   "license": "MIT",
   "homepage": "https://crossly.net",
@@ -62,6 +62,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "f6eb7edde0dee93a19044bd9bfdaa2c3cc677ef5cc36724afb5a4f1553624ef0"
+    "sourceHash": "3df0fb9750e83424577986a91be56e62a7b6725d41bf885c20bf29b5e3f83853"
   }
 }

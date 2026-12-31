@@ -37522,8 +37522,8 @@ export type GetVaultMarketItemLocationResponseLocationsByStatus = {
   graded?: number | null;
   listed?: number | null;
   received?: number | null;
-  authenticated?: number | null;
   in_transit?: number | null;
+  authenticated?: number | null;
   shipping_out?: number | null;
 };
 
@@ -37543,7 +37543,7 @@ export type GetVaultMarketItemLocationResponseSellFromOptions = {
 export type GetVaultMarketItemLocationResponseUnits = {
   id: string;
   location: string;
-  status: "graded" | "listed" | "received" | "authenticated" | "in_transit" | "shipping_out";
+  status: "graded" | "listed" | "received" | "in_transit" | "authenticated" | "shipping_out";
 };
 
 export type GetVaultMarketJointByIdResponse = {
@@ -41493,7 +41493,7 @@ export type GetVaultMarketSupplyShipmentResponseItems = {
   name?: string | null;
   imageUrl?: string | null;
   declaredValueCents?: number | null;
-  status: "graded" | "listed" | "received" | "authenticated" | "in_transit" | "shipping_out";
+  status: "graded" | "listed" | "received" | "in_transit" | "authenticated" | "shipping_out";
   received: boolean;
   receivedAt?: string | null;
 };
@@ -56876,8 +56876,8 @@ export type ListPolicyReturnsItem = {
   purchaseId: string;
   feeCents: number;
   trackingCode?: string | null;
-  fit?: string | null;
   refundCents: number;
+  fit?: string | null;
   prepaidLabel: boolean;
   refundStoreCreditCents?: number | null;
 };
@@ -71278,7 +71278,7 @@ export type UpdateOrderRequest = {
   notes?: string;
   trackingNumber?: string;
   carrier?: string;
-  status?: "needs_fulfillment" | "completed" | "refunded" | "shipped" | "delivered" | "disputed" | "label_purchased" | "in_transit";
+  status?: "needs_fulfillment" | "completed" | "refunded" | "shipped" | "delivered" | "disputed" | "in_transit" | "label_purchased";
   /**
    * What the seller paid for postage they bought themselves (dollars), with
    * the tracking number it belongs to — or alone, to correct the cost on the

@@ -176,7 +176,7 @@ export class WishlistsResource extends BuyerWishlistsResource {
     return this.http.request<JsonObject>({ method: 'GET', path: '/v1/buyer/wishlists' });
   }
 
-  /** What is on one wishlist. Requires `buyer:wishlist:read`. */
+  /** What is on one wishlist; each item carries `priceAtAddCents`, its price when it was saved (null for older items). Requires `buyer:wishlist:read`. */
   items(id: string, params: PaginationParams = {}) {
     return this.http.request<JsonObject>({
       method: 'GET',

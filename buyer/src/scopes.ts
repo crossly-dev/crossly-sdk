@@ -57,6 +57,10 @@ export const SCOPE_BY_METHOD: Record<string, BuyerScope> = {
   'activity.report': 'buyer:activity:write',
   'activity.list': 'buyer:activity:read',
   'activity.preferences': 'buyer:activity:read',
+  // The phone widgets' glance (phone-widget.ts); watched items also need buyer:wishlist:read.
+  'phoneWidget.summary': 'buyer:orders:read',
+  // The watch glance (glance.ts): any one of orders / offers / wishlist / profile read; each section needs its own.
+  'glance.get': 'buyer:orders:read',
   // Your home in Crossly World (home.ts, spec WD8).
   'home.get': 'buyer:home:read',
   'home.placeable': 'buyer:home:read',

@@ -3219,6 +3219,76 @@ export type GetBuyerGiftFinderOptionResponseDataRecipients = {
   interests: { [key: string]: unknown }[];
 };
 
+export type GetBuyerGlanceResponse = {
+  generatedAt: string;
+  refreshAfterSeconds: number;
+  headline: GetBuyerGlanceResponseHeadline;
+  orders?: GetBuyerGlanceResponseOrders;
+  offers?: GetBuyerGlanceResponseOffers;
+  priceDrops?: GetBuyerGlanceResponsePriceDrops;
+  unreadMessages?: number | null;
+};
+
+export type GetBuyerGlanceResponseHeadline = {
+  kind: "none" | "price_drop" | "order_out_for_delivery" | "order_problem" | "offer_to_pay" | "offer_awaiting_you" | "order_delivered" | "order_on_the_way" | "unread_messages" | "order_processing";
+  /** English, ready to show, at most GLANCE_HEADLINE_TEXT_MAX. */
+  text: string;
+  title?: string | null;
+  count: number;
+  ref?: string | null;
+};
+
+export type GetBuyerGlanceResponseOffers = {
+  awaitingYou: number;
+  toPay: number;
+  items: GetBuyerGlanceResponseOffersItems[];
+} | null;
+
+export type GetBuyerGlanceResponseOffersItems = {
+  id: string;
+  kind: "awaiting_you" | "to_pay";
+  title: string;
+  itemCount: number;
+  amountCents: number;
+  listedCents?: number | null;
+  currency: string;
+  expiresAt: string;
+};
+
+export type GetBuyerGlanceResponseOrders = {
+  count: number;
+  items: GetBuyerGlanceResponseOrdersItems[];
+} | null;
+
+export type GetBuyerGlanceResponseOrdersItems = {
+  id: string;
+  reference: string;
+  title: string;
+  stage: "shipped" | "delivered" | "processing" | "in_transit" | "out_for_delivery" | "problem";
+  carrier?: string | null;
+  /** YYYY-MM-DD. */
+  eta?: string | null;
+  lastEvent?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+};
+
+export type GetBuyerGlanceResponsePriceDrops = {
+  count: number;
+  items: GetBuyerGlanceResponsePriceDropsItems[];
+} | null;
+
+export type GetBuyerGlanceResponsePriceDropsItems = {
+  slug: string;
+  title: string;
+  source: "wishlist" | "watchlist";
+  listName?: string | null;
+  wasCents: number;
+  nowCents: number;
+  dropCents: number;
+  currency: string;
+};
+
 export type GetBuyerGroupBuyShareLinkResponse = {
   data: GetBuyerGroupBuyShareLinkResponseData;
 };
@@ -5485,6 +5555,101 @@ export type GetBuyerWholesaleReorderResponseData = {
   subtotalCents: number;
 };
 
+export type GetBuyerWidgetSummaryResponse = {
+  data: GetBuyerWidgetSummaryResponseData;
+};
+
+export type GetBuyerWidgetSummaryResponseData = {
+  asOf: string;
+  /** Prices are US dollars in cents, as everywhere in the shop. */
+  currency: string;
+  orders: GetBuyerWidgetSummaryResponseDataOrders;
+  priceDrops: GetBuyerWidgetSummaryResponseDataPriceDrops;
+  deals: GetBuyerWidgetSummaryResponseDataDeals;
+  refreshAfterSeconds: number;
+  links: GetBuyerWidgetSummaryResponseDataLinks;
+};
+
+export type GetBuyerWidgetSummaryResponseDataDeals = {
+  items: GetBuyerWidgetSummaryResponseDataDealsItems[];
+  nextDrop?: GetBuyerWidgetSummaryResponseDataDealsNextDrop;
+};
+
+export type GetBuyerWidgetSummaryResponseDataDealsItems = {
+  slug: string;
+  title: string;
+  thumbnail?: string | null;
+  priceCents: number;
+  /** The price it is marked down from. */
+  wasCents: number;
+  appPath: string;
+  webUrl: string;
+};
+
+export type GetBuyerWidgetSummaryResponseDataDealsNextDrop = {
+  id: string;
+  name: string;
+  sellerName?: string | null;
+  coverImageUrl?: string | null;
+  dropAt: string;
+  appPath: string;
+  webUrl: string;
+} | null;
+
+/** `priceDropsPath` is the watchlist, or the wishlists when every drop shown is a wishlist item. */
+export type GetBuyerWidgetSummaryResponseDataLinks = {
+  ordersPath: string;
+  priceDropsPath: string;
+  dealsPath: string;
+  webUrl: string;
+};
+
+export type GetBuyerWidgetSummaryResponseDataOrders = {
+  activeCount: number;
+  items: GetBuyerWidgetSummaryResponseDataOrdersItems[];
+};
+
+export type GetBuyerWidgetSummaryResponseDataOrdersItems = {
+  /** The purchase id: the app's /orders/<id>. */
+  id: string;
+  orderNumber: string;
+  title: string;
+  thumbnail?: string | null;
+  stage: "shipped" | "delivered" | "processing" | "in_transit" | "out_for_delivery" | "problem";
+  carrier?: string | null;
+  /** The carrier's own latest line ("Arrived at facility"), when there is one. */
+  statusDetail?: string | null;
+  /** The day it should arrive (YYYY-MM-DD), when the carrier or the label says. */
+  estimatedDelivery?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  /** The buyer app's screen for it (the widget opens `crosslyshop:/` + this). */
+  appPath: string;
+  webUrl: string;
+};
+
+export type GetBuyerWidgetSummaryResponseDataPriceDrops = {
+  count: number;
+  items: GetBuyerWidgetSummaryResponseDataPriceDropsItems[];
+};
+
+export type GetBuyerWidgetSummaryResponseDataPriceDropsItems = {
+  slug: string;
+  title: string;
+  thumbnail?: string | null;
+  source: "wishlist" | "watchlist";
+  /** The wishlist it is on (source `wishlist`); null for a watched item. */
+  wishlistId?: string | null;
+  wishlistName?: string | null;
+  /** What it cost when you started watching it, or saved it to the wishlist. */
+  wasCents: number;
+  nowCents: number;
+  dropCents: number;
+  /** The product for a watched item; the wishlist it is on for a wishlist item. */
+  appPath: string;
+  webUrl: string;
+};
+
 export type ListBuyerActivityItem = {
   id: string;
   namespace: string;
@@ -7495,6 +7660,7 @@ export type ListBuyerWishlistItemsItem = {
   id: string;
   platformListingId: string;
   addedAt: string;
+  priceAtAddCents?: number | null;
   slug?: string | null;
   title?: string | null;
 };
@@ -9048,6 +9214,20 @@ export interface ApiOperations {
     query: never;
     body: never;
     response: ListBuyerGiftSentResponse;
+  };
+  /** Buyer glance: orders on the way, offers waiting on you, price drops and unread messages (watches). */
+  getBuyerGlance: {
+    method: 'GET';
+    path: "/v1/buyer/glance";
+    pathParams: never;
+    query: {
+      /** How many orders to list, most pressing first. 0 = the count only. */
+      orders?: number;
+      /** How many offers and how many price drops to list (each). 0 = the counts only. */
+      limit?: number;
+    };
+    body: never;
+    response: GetBuyerGlanceResponse;
   };
   /** Join a group buy with a quantity (up to its per-buyer max): a hold (or, for pay-now pools, a charge refunded the difference) at the starting price, settled at the price the group reaches. `linkToken` opens a link-only pool. Checked against this key’s spending controls; send an Idempotency-Key. */
   createBuyerGroupBuyJoin: {
@@ -11451,6 +11631,15 @@ export interface ApiOperations {
     body: never;
     response: CreateBuyerWholesaleUploadValidateResponse;
   };
+  /** The glance the phone widgets of the buyer app show: up to three orders worth watching, most pressing first, each with its stage (processing, shipped, in_transit, out_for_delivery, delivered, problem), carrier and estimated delivery day; up to three saved items that cost less than when you started watching them or saved them to a wishlist (`source` says which; was and now, in cents); up to three of the deals of the day; and the next public drop. Each entry carries the app screen (`appPath`) and the web page (`webUrl`) for it. The price-drops section is filled only when the token also holds buyer:wishlist:read. Cached for five minutes. */
+  getBuyerWidgetSummary: {
+    method: 'GET';
+    path: "/v1/buyer/widget/summary";
+    pathParams: never;
+    query: never;
+    body: never;
+    response: GetBuyerWidgetSummaryResponse;
+  };
   /** Your wishlists. */
   listBuyerWishlists: {
     method: 'GET';
@@ -11711,6 +11900,7 @@ export interface ApiRoutes {
   "GET /v1/buyer/gift-finder": ApiOperations["listBuyerGiftFinder"];
   "GET /v1/buyer/gift-finder/options": ApiOperations["getBuyerGiftFinderOption"];
   "GET /v1/buyer/gifts/sent": ApiOperations["listBuyerGiftSent"];
+  "GET /v1/buyer/glance": ApiOperations["getBuyerGlance"];
   "POST /v1/buyer/group-buys/{id}/join": ApiOperations["createBuyerGroupBuyJoin"];
   "POST /v1/buyer/group-buys/{id}/leave": ApiOperations["createBuyerGroupBuyLeave"];
   "GET /v1/buyer/group-buys/{id}/share-link": ApiOperations["getBuyerGroupBuyShareLink"];
@@ -11943,6 +12133,7 @@ export interface ApiRoutes {
   "GET /v1/buyer/wholesale/statement": ApiOperations["listBuyerWholesaleStatement"];
   "GET /v1/buyer/wholesale/suppliers": ApiOperations["listBuyerWholesaleSuppliers"];
   "POST /v1/buyer/wholesale/upload/validate": ApiOperations["createBuyerWholesaleUploadValidate"];
+  "GET /v1/buyer/widget/summary": ApiOperations["getBuyerWidgetSummary"];
   "GET /v1/buyer/wishlists": ApiOperations["listBuyerWishlists"];
   "POST /v1/buyer/wishlists": ApiOperations["createBuyerWishlist"];
   "POST /v1/buyer/wishlists/join/{token}": ApiOperations["createBuyerWishlistJoin"];
