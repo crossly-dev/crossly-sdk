@@ -20521,7 +20521,7 @@ export type GetActionLogExportDownloadResponse = {
    */
   tee: { [key: string]: unknown };
   values: { [key: string]: unknown };
-  "__@asyncIterator@1351": { [key: string]: unknown };
+  "__@asyncIterator@1352": { [key: string]: unknown };
 };
 
 export type GetActionLogExportResponse = {
@@ -26556,6 +26556,7 @@ export type GetHubCapabilityResponseData = {
   staking: GetHubCapabilityResponseDataStaking;
   invoiceAdvance: GetHubCapabilityResponseDataInvoiceAdvance;
   decor: GetHubCapabilityResponseDataDecor;
+  shopifyEdition?: GetHubCapabilityResponseDataShopifyEdition;
 };
 
 export type GetHubCapabilityResponseDataDecor = {
@@ -26582,6 +26583,14 @@ export type GetHubCapabilityResponseDataFundingWaitlist = {
 export type GetHubCapabilityResponseDataInvoiceAdvance = {
   live: boolean;
 };
+
+/**
+ * The account is linked to a Shopify store through the App Store app (docs/platforms/shopify-edition.md): Funding
+ * and Store payouts are not offered. Absent = it is not. The api refuses the same things.
+ */
+export type GetHubCapabilityResponseDataShopifyEdition = {
+  shop: string;
+} | null;
 
 export type GetHubCapabilityResponseDataStaking = {
   /** Staker deposits are open (the pool is live and an operator opened staker shares). */
